@@ -6,22 +6,31 @@ use App\Repository\UserRepository;
 use App\Ui\Projects\ProjectsPage;
 use Phem\Attribute\{Page, State};
 use Phem\{Event, Node, RedirectTo};
-use Phem\Ui\{Button, Field};
+use Phem\Ui\{Button, Field, Fieldset};
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
-use function App\Ui\Layout\Document;
-use function Phem\Ui\{FieldControl, FieldError, FieldLabel, Form};
+use function App\Ui\Layout\{Document, ThemeToggle};
+use function Phem\Ui\{FieldControl, FieldError, FieldLabel, FieldsetLegend, Form};
 
 /**
  * The login page. Its submit handler checks the password and signs the user in with
  * Security::login(), so the firewall needs no form_login.
+ *
+ * The page is made for a demo: it lists the users, and the fields hold the email of the chosen
+ * user and the password that the fixtures give to each user.
  */
 #[Page('/login')]
 final class LoginPage
 {
+    /** The password of each user of AppFixtures. */
+    private const string DEMO_PASSWORD = 'phem-demo';
+
     #[State] public string $email = '';
     #[State] public ?string $error = null;
+
+    /** @var list<array{email: string, name: string, initials: string}> */
+    #[State] public array $demoUsers = [];
 
     public function __construct(
         private readonly UserRepository $users,
@@ -36,7 +45,19 @@ final class LoginPage
             return new RedirectTo(ProjectsPage::class);
         }
 
+        foreach ($this->users->findBy([], ['name' => 'ASC']) as $user) {
+            $this->demoUsers[] = ['email' => $user->getEmail(), 'name' => $user->getName(), 'initials' => $user->getInitials()];
+        }
+
+        $this->email = $this->demoUsers[0]['email'] ?? '';
+
         return null;
+    }
+
+    public function chooseUser(string $email): void
+    {
+        $this->email = $email;
+        $this->error = null;
     }
 
     public function logIn(Event $e): ?RedirectTo
@@ -60,33 +81,57 @@ final class LoginPage
 
     public function render(): Node
     {
+        $password = [] === $this->demoUsers ? null : self::DEMO_PASSWORD;
+
         return (
             <Document title="Sign in">
-                <main className="mx-auto flex min-h-screen max-w-[480px] flex-col justify-center gap-8 px-4 py-12">
-                    <div className="flex items-center gap-4">
-                        <h1 className="m-0 font-display text-[clamp(36px,8vw,52px)] leading-none">TASKS MANAGER</h1>
-                        <span className="-rotate-4 border-4 border-ink bg-signal px-3 py-1 font-display text-lg text-coal shadow-hard-sm">DEMO</span>
+                <div className="relative flex min-h-screen flex-col">
+                    <div className="flex justify-end px-4 pt-4 sm:px-8 sm:pt-8 lg:absolute lg:top-0 lg:right-0">
+                        <ThemeToggle />
                     </div>
-                    <Form onSubmit={{ logIn }} className="flex flex-col gap-5 border-4 border-ink bg-card p-6 shadow-hard">
-                        <h2 className="m-0 font-display text-2xl">SIGN IN</h2>
-                        <Field id="email">
-                            <FieldLabel>Email</FieldLabel>
-                            <FieldControl type="email" name="email" autocomplete="username" required defaultValue={{ email }} aria-describedby={{ error ? 'login-error' : null }} />
-                            <FieldError match="valueMissing">Enter your email.</FieldError>
-                            <FieldError match="typeMismatch">Enter an email address.</FieldError>
-                        </Field>
-                        <Field id="password">
-                            <FieldLabel>Password</FieldLabel>
-                            <FieldControl type="password" name="password" autocomplete="current-password" required aria-describedby={{ error ? 'login-error' : null }} />
-                            <FieldError match="valueMissing">Enter your password.</FieldError>
-                        </Field>
-                        {% if error %}
-                            <p id="login-error" role="alert" className="m-0 border-3 border-ink bg-signal px-3 py-2 font-medium text-coal">{{ error }}</p>
+                    <main className="mx-auto flex w-full max-w-[520px] flex-1 flex-col justify-center gap-6 px-4 py-6">
+                        <div className="flex items-center gap-4">
+                            <h1 className="m-0 font-display text-[clamp(36px,8vw,52px)] leading-none">TASKS MANAGER</h1>
+                            <span className="-rotate-4 border-4 border-ink bg-signal px-3 py-1 font-display text-lg text-coal shadow-hard-sm">DEMO</span>
+                        </div>
+                        <Form onSubmit={{ logIn }} className="flex max-w-none flex-col gap-0 border-4 border-ink bg-card shadow-hard">
+                            <h2 className="m-0 border-b-4 border-ink bg-board px-8 py-5 font-display text-4xl text-coal">SIGN IN</h2>
+                            <div className="flex flex-col gap-6 p-8">
+                                {% if demoUsers %}
+                                    <Fieldset className="max-w-none [--fieldset-gap:0.25rem]">
+                                        <FieldsetLegend className="border-0 text-sm">Demo user</FieldsetLegend>
+                                        <div className="grid grid-cols-3 border-3 border-ink">
+                                            {% for user in demoUsers %}
+                                                <button key={{ user.email }} type="button" onClick={{ chooseUser(user.email) }} aria-pressed={{ user.email == email ? 'true' : 'false' }} className="flex cursor-pointer flex-col items-center gap-2 border-ink bg-card px-2 py-3 text-sm font-medium not-first:border-l-3 hover:bg-paper aria-pressed:bg-ink aria-pressed:text-paper">
+                                                    <span aria-hidden="true" className="flex size-9 items-center justify-center bg-paper font-display text-[13px] text-ink outline-3 outline-ink">{{ user.initials }}</span>
+                                                    {{ user.name }}
+                                                </button>
+                                            {% endfor %}
+                                        </div>
+                                    </Fieldset>
+                                {% endif %}
+                                <Field id="email" className="max-w-none">
+                                    <FieldLabel>Email</FieldLabel>
+                                    <FieldControl type="email" name="email" autocomplete="username" required phem:bind={{ email }} aria-describedby={{ error ? 'login-error' : null }} />
+                                    <FieldError match="valueMissing">Enter your email.</FieldError>
+                                    <FieldError match="typeMismatch">Enter an email address.</FieldError>
+                                </Field>
+                                <Field id="password" className="max-w-none">
+                                    <FieldLabel>Password</FieldLabel>
+                                    <FieldControl type="password" name="password" autocomplete="current-password" required defaultValue={{ password }} aria-describedby={{ error ? 'login-error' : null }} />
+                                    <FieldError match="valueMissing">Enter your password.</FieldError>
+                                </Field>
+                                {% if error %}
+                                    <p id="login-error" role="alert" className="m-0 border-3 border-ink bg-signal px-3 py-2 font-medium text-coal">{{ error }}</p>
+                                {% endif %}
+                                <Button type="submit" className="h-14 bg-mint text-base text-coal hover:bg-mint">Sign in</Button>
+                            </div>
+                        </Form>
+                        {% if demoUsers %}
+                            <p className="m-0 text-faded">The password of each demo user is <code className="font-bold text-ink">{{ password }}</code>. Sign in as a second user in another browser to see the board change live.</p>
                         {% endif %}
-                        <Button type="submit" className="bg-mint text-coal hover:bg-mint">Sign in</Button>
-                    </Form>
-                    <p className="m-0 text-faded">Demo users: ana@example.com, mo@example.com and yonel@example.com. The password of each one is <code className="font-bold text-ink">phem-demo</code>.</p>
-                </main>
+                    </main>
+                </div>
             </Document>
         );
     }

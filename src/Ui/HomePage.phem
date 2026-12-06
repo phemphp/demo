@@ -6,7 +6,7 @@ use Phem\Attribute\{Component, Page};
 use Phem\{Node, Reply};
 use Phem\Ui\{Button, Field, Meter, Select, SwitchRoot, ToastViewport, ToggleGroup};
 
-use function App\Ui\Layout\Document;
+use function App\Ui\Layout\{Document, ThemeToggle};
 use function Phem\Ui\{FieldControl, FieldError, FieldLabel, MeterIndicator, MeterLabel, MeterTrack, MeterValue, SelectIcon, SelectItem, SelectItemIndicator, SelectItemText, SelectLabel, SelectList, SelectPopup, SelectTrigger, SelectValue, SwitchThumb, Toggle};
 
 #[Page('/')]
@@ -31,15 +31,15 @@ final class BoardPreview
             ['key' => 'PHEM-48', 'title' => 'Assignee combobox', 'points' => 3, 'who' => 'MO', 'labels' => ['Forms']],
             ['key' => 'PHEM-55', 'title' => 'Offline page', 'points' => 1, 'who' => null, 'labels' => ['PWA']],
         ]],
-        ['name' => 'In progress', 'head' => 'bg-board', 'tasks' => [
+        ['name' => 'In progress', 'head' => 'bg-board text-coal', 'tasks' => [
             ['key' => 'PHEM-44', 'title' => 'Drag cards between lanes', 'points' => 5, 'who' => 'YC', 'labels' => ['Sortable', 'P1']],
             ['key' => 'PHEM-46', 'title' => 'Task page in a modal', 'points' => 3, 'who' => 'MO', 'labels' => ['Pages']],
         ]],
-        ['name' => 'Review', 'head' => 'bg-signal', 'tasks' => [
+        ['name' => 'Review', 'head' => 'bg-signal text-coal', 'tasks' => [
             ['key' => 'PHEM-42', 'title' => 'Sync moves live', 'points' => 3, 'who' => 'AN', 'labels' => ['Mercure', 'P1'], 'moving' => true],
             ['key' => 'PHEM-39', 'title' => 'Filters in the URL', 'points' => 2, 'who' => 'AN', 'labels' => ['State']],
         ]],
-        ['name' => 'Done', 'head' => 'bg-mint', 'tasks' => [
+        ['name' => 'Done', 'head' => 'bg-mint text-coal', 'tasks' => [
             ['key' => 'PHEM-31', 'title' => 'Sign in with a code', 'points' => 2, 'who' => 'MO', 'labels' => ['Security']],
             ['key' => 'PHEM-28', 'title' => 'Cached public page', 'points' => 3, 'who' => 'YC', 'labels' => ['Cache']],
         ]],
@@ -79,7 +79,10 @@ final class BoardPreview
                             <a href="#" className="px-3.5 py-3 no-underline hover:bg-paper">SETTINGS</a>
                         </nav>
                     </div>
-                    <span aria-label="Yonel" className="flex size-11 items-center justify-center border-3 border-ink bg-board font-display">YC</span>
+                    <div className="flex flex-wrap items-center gap-4">
+                        <ThemeToggle />
+                        <span aria-label="Yonel" className="flex size-11 items-center justify-center border-3 border-ink bg-board font-display text-coal">YC</span>
+                    </div>
                 </header>
 
                 <div className="flex flex-wrap items-end justify-between gap-5">
@@ -88,7 +91,7 @@ final class BoardPreview
                             <h1 className="m-0 font-display text-[clamp(40px,5vw,64px)] leading-none">PHEM DEMO</h1>
                             <p className="m-0 text-lg font-medium">Sprint 12 · 18 tasks · ends Friday</p>
                         </div>
-                        <span className="-rotate-4 border-4 border-ink bg-signal px-4 py-2 font-display text-[22px] shadow-[6px_6px_0_var(--color-ink)]">2 HERE · LIVE</span>
+                        <span className="-rotate-4 border-4 border-ink bg-signal px-4 py-2 font-display text-[22px] text-coal shadow-hard-md">2 HERE · LIVE</span>
                     </div>
                     <ToggleGroup aria-label="Assignee" defaultValue={{ ['anyone'] }}>
                         <Toggle value="mine" className="h-control w-auto px-4">Mine</Toggle>
@@ -103,19 +106,19 @@ final class BoardPreview
                             <section key={{ lane.name }} className="flex flex-col border-4 border-ink bg-card shadow-hard">
                                 <div className="flex items-center justify-between border-b-4 border-ink px-4 py-3.5 {{ lane.head }}">
                                     <h2 className="m-0 font-display text-lg tracking-wide uppercase">{{ lane.name }}</h2>
-                                    <span className="border-3 border-ink bg-card px-2 font-display text-[15px]">{{ lane.tasks|length }}</span>
+                                    <span className="border-3 border-ink bg-card px-2 font-display text-[15px] text-ink">{{ lane.tasks|length }}</span>
                                 </div>
                                 <ul className="m-0 flex list-none flex-col gap-4 p-4">
                                     {% for task in lane.tasks %}
-                                        <li key={{ task.key }} className="flex flex-col gap-2.5 border-3 border-ink p-3.5 {{ task.moving ?? false ? 'bg-signal shadow-[6px_6px_0_var(--color-ink)]' : 'bg-card shadow-hard-sm' }}">
+                                        <li key={{ task.key }} className="flex flex-col gap-2.5 border-3 border-ink p-3.5 {{ task.moving ?? false ? 'bg-signal text-coal shadow-hard-md' : 'bg-card shadow-hard-sm' }}">
                                             <div className="flex items-start justify-between gap-3">
                                                 <a href="#" className="font-display text-[17px] leading-tight uppercase no-underline">{{ task.title }}</a>
-                                                <span className="flex size-9 shrink-0 items-center justify-center border-3 border-ink bg-paper font-display text-[13px]">{{ task.who ?? '—' }}</span>
+                                                <span className="flex size-9 shrink-0 items-center justify-center border-3 border-ink bg-paper font-display text-[13px] text-ink">{{ task.who ?? '—' }}</span>
                                             </div>
                                             <span className="text-sm">{{ task.key }} · {{ task.points }} points{{ task.moving ?? false ? ' · Ana moves it now' : '' }}</span>
                                             <div className="flex flex-wrap gap-2">
                                                 {% for label in task.labels %}
-                                                    <span key={{ label }} className="border-3 border-ink px-1.5 py-0.5 font-display text-xs tracking-wide uppercase {{ label == 'P1' ? 'bg-signal' : 'bg-paper' }}">{{ label }}</span>
+                                                    <span key={{ label }} className="border-3 border-ink px-1.5 py-0.5 font-display text-xs tracking-wide uppercase {{ label == 'P1' ? 'bg-signal text-coal' : 'bg-paper text-ink' }}">{{ label }}</span>
                                                 {% endfor %}
                                             </div>
                                         </li>
@@ -156,13 +159,13 @@ final class BoardPreview
                                 </SwitchRoot>
                                 Notify the assignee
                             </label>
-                            <Button type="button" onClick={{ create }} className="bg-signal hover:bg-signal">Create task</Button>
+                            <Button type="button" onClick={{ create }} className="bg-signal text-coal hover:bg-signal">Create task</Button>
                         </form>
 
-                        <div className="flex flex-col gap-3 border-4 border-ink bg-mint p-6 shadow-hard">
+                        <div className="flex flex-col gap-3 border-4 border-ink bg-mint p-6 text-coal shadow-hard">
                             <Meter id="sprint" value={{ 33 }}>
-                                <MeterLabel>Sprint progress</MeterLabel>
-                                <MeterValue />
+                                <MeterLabel className="text-coal">Sprint progress</MeterLabel>
+                                <MeterValue className="text-coal" />
                                 <MeterTrack>
                                     <MeterIndicator className="bg-ink" />
                                 </MeterTrack>

@@ -54,11 +54,7 @@ function AppShell(string $title, User $user, Html $children): Node
                         </Menubar>
                     </div>
                     <div className="flex flex-wrap items-center gap-4">
-                        <div data-controller="phem-theme" role="group" aria-label="Theme" className="flex border-3 border-ink shadow-hard-sm">
-                            <button type="button" className="theme-option" data-phem-theme-target="option" data-action="phem-theme#choose" data-phem-theme-theme-param="light">Light</button>
-                            <button type="button" className="theme-option border-x-3 border-ink" data-phem-theme-target="option" data-action="phem-theme#choose" data-phem-theme-theme-param="dark">Dark</button>
-                            <button type="button" className="theme-option" data-phem-theme-target="option" data-action="phem-theme#choose" data-phem-theme-theme-param="system">Auto</button>
-                        </div>
+                        <ThemeToggle />
                         <Menubar aria-label="Account" className="app-menubar">
                             <Menu sideOffset={{ 8 }} align="end">
                                 <MenuTrigger aria-label="Account of {{ user.name }}" className="size-11 p-0">
