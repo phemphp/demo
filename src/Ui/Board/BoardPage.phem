@@ -1,0 +1,160 @@
+<?phem
+
+namespace App\Ui\Board;
+
+use App\Board\TaskMover;
+use App\Entity\{Column, Project, Task, User};
+use App\Repository\TaskRepository;
+use App\Security\{ProjectVoter, TaskVoter};
+use Phem\Attribute\{Page, Path};
+use Phem\{Event, Node, Reply, ToastType};
+use Phem\Ui\ToastViewport;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+use function App\Ui\Layout\AppShell;
+
+/**
+ * The board of a project: its columns and their cards. The menu of a card moves it to another
+ * column or archives it, and the toast of an archive has an Undo button.
+ */
+#[Page('/p/{key:project}'), IsGranted('ROLE_USER')]
+final class BoardPage
+{
+    #[Path] public Project $project;
+
+    public User $user;
+
+    /** @var list<Column> */
+    public array $columns = [];
+
+    /** @var array<int, list<Task>> the tasks by column id */
+    public array $tasks = [];
+
+    public bool $canEdit = false;
+
+    public function __construct(
+        private readonly Security $security,
+        private readonly TaskRepository $repository,
+        private readonly TaskMover $mover,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        // Only the members of the project see its board, and send its events.
+        if (!$this->security->isGranted(ProjectVoter::VIEW, $this->project)) {
+            throw new AccessDeniedException('You are not a member of this project.');
+        }
+
+        $user = $this->security->getUser();
+        \assert($user instanceof User);
+
+        $this->user = $user;
+        $this->load();
+    }
+
+    public function move(Task $task, Column $column, Reply $reply): void
+    {
+        $this->denyUnlessEditable($task);
+
+        if ($column->getProject() !== $this->project) {
+            throw new AccessDeniedException('The column is not in this project.');
+        }
+
+        $this->mover->moveToEnd($task, $column);
+        $this->load();
+
+        $reply->toast(\sprintf('It is in %s now.', $column->getName()), ToastType::Success, title: $task->getKey().' moved');
+    }
+
+    public function archive(Task $task, Reply $reply): void
+    {
+        $this->denyUnlessEditable($task);
+
+        $this->mover->archive($task);
+        $this->load();
+
+        $reply->toast($task->getTitle(), title: $task->getKey().' archived', id: 'archive-'.$task->getId(), action: 'Undo', data: ['task' => $task->getId()]);
+    }
+
+    /**
+     * The Undo button of the archive toast. The browser builds the detail, so check the task again.
+     */
+    public function undo(Event $e, Reply $reply): void
+    {
+        $id = $e->detail['data']['task'] ?? null;
+        $task = \is_int($id) ? $this->repository->find($id) : null;
+
+        if (null === $task) {
+            return;
+        }
+
+        $this->denyUnlessEditable($task);
+
+        $this->mover->restore($task);
+        $this->load();
+
+        $reply->toast($task->getTitle(), ToastType::Success, title: $task->getKey().' is back');
+    }
+
+    public function render(): Node
+    {
+        $heads = ['bg-card', 'bg-board text-coal', 'bg-signal text-coal', 'bg-mint text-coal'];
+        $open = array_sum(array_map(count(...), $this->tasks));
+
+        return (
+            <AppShell title={{ project.name }} user={{ user }}>
+                <div className="flex flex-wrap items-end justify-between gap-5">
+                    <div className="flex flex-wrap items-center gap-6">
+                        <div className="flex flex-col gap-1">
+                            <h1 className="m-0 font-display text-[clamp(40px,5vw,64px)] leading-none uppercase">{{ project.name }}</h1>
+                            <p className="m-0 text-lg font-medium">{{ project.key }} · {{ open }} open tasks</p>
+                        </div>
+                        {% if not canEdit %}
+                            <span className="-rotate-4 border-4 border-ink bg-signal px-4 py-2 font-display text-[22px] text-coal shadow-[6px_6px_0_var(--color-ink)]">READ ONLY</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(260px,1fr))] items-start gap-6">
+                    {% for column in columns %}
+                        {% set cards = tasks[column.id] ?? [] %}
+                        <section key={{ column.id }} aria-labelledby="column-{{ column.id }}" className="flex min-w-0 flex-col border-4 border-ink bg-card shadow-hard">
+                            <div className="flex items-center justify-between gap-3 border-b-4 border-ink px-4 py-3.5 {{ heads[loop.index0 % 4] }}">
+                                <h2 id="column-{{ column.id }}" className="m-0 font-display text-lg tracking-wide uppercase">{{ column.name }}</h2>
+                                <span className="border-3 border-ink px-2 font-display text-[15px] {{ column.wipLimit and cards|length > column.wipLimit ? 'bg-ink text-paper' : 'bg-card text-ink' }}" title={{ column.wipLimit ? 'Work in progress limit: ' ~ column.wipLimit : null }}>
+                                    {{ cards|length }}{{ column.wipLimit ? ' / ' ~ column.wipLimit : '' }}
+                                </span>
+                            </div>
+                            <ul className="m-0 flex list-none flex-col gap-4 p-4">
+                                {% for task in cards %}
+                                    <TaskCard key={{ task.id }} task={{ task }} columns={{ columns }} canEdit={{ canEdit }} onMove={{ move(task) }} onArchive={{ archive(task) }} />
+                                {% else %}
+                                    <li className="border-3 border-dashed border-ink p-4 text-center text-faded">No tasks</li>
+                                {% endfor %}
+                            </ul>
+                        </section>
+                    {% endfor %}
+                </div>
+
+                <ToastViewport onCall={{ undo }} duration={{ 8000 }} />
+            </AppShell>
+        );
+    }
+
+    private function load(): void
+    {
+        $this->columns = $this->project->getColumns();
+        $this->tasks = $this->repository->findOnBoard($this->project);
+        $this->canEdit = null !== ($role = $this->project->roleOf($this->user)) && $role->canEditTasks();
+    }
+
+    private function denyUnlessEditable(Task $task): void
+    {
+        if ($task->getProject() !== $this->project || !$this->security->isGranted(TaskVoter::EDIT, $task)) {
+            throw new AccessDeniedException('You cannot change this task.');
+        }
+    }
+}

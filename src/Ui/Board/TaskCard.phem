@@ -1,0 +1,97 @@
+<?phem
+
+namespace App\Ui\Board;
+
+use App\Entity\{Column, Task};
+use Phem\Attribute\Component;
+use Phem\Node;
+use Phem\Ui\{Align, ContextMenu, Menu, MenuSubmenu};
+
+use function Phem\Ui\{AlertDialog, AlertDialogClose, AlertDialogDescription, AlertDialogPopup, AlertDialogTitle, Avatar, AvatarFallback, ContextMenuTrigger, MenuItem, MenuPopup, MenuSeparator, MenuSubmenuTrigger, MenuTrigger};
+
+/**
+ * A card of the board. A right click (or a long press) and the ⋮ button open the same actions:
+ * move the task to another column, or archive it after a confirmation.
+ *
+ * @param list<Column> $columns the columns of the board
+ */
+#[Component]
+function TaskCard(Task $task, array $columns, bool $canEdit, \Closure $onMove, \Closure $onArchive): Node
+{
+    $labelColors = ['paper' => 'bg-paper', 'board' => 'bg-board text-coal', 'mint' => 'bg-mint text-coal', 'signal' => 'bg-signal text-coal'];
+    $dialog = 'archive-task-'.$task->getId();
+
+    return (
+        <li className="group relative">
+            <ContextMenu disabled={{ not canEdit }}>
+                <ContextMenuTrigger aria-label={{ canEdit ? task.key ~ ': right click or long press for actions' : null }} className="flex aspect-auto w-full max-w-none flex-col items-stretch justify-start gap-2.5 border-3 border-ink bg-card p-3.5 text-left shadow-hard-sm select-none">
+                    <div className="flex items-start justify-between gap-3 {{ canEdit ? 'pr-11' : '' }}">
+                        <span className="font-display text-[17px] leading-tight uppercase">{{ task.title }}</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-3">
+                        <span className="text-sm">{{ task.key }}{{ task.estimate ? ' · ' ~ task.estimate ~ (task.estimate == 1 ? ' point' : ' points') : '' }}{{ task.priority == 1 ? ' · P1' : '' }}</span>
+                        <Avatar title={{ task.assignee ? task.assignee.name : 'Nobody' }} className="size-9 shrink-0 rounded-none border-3 border-ink bg-paper text-[13px]">
+                            <AvatarFallback className="font-display">{{ task.assignee ? task.assignee.initials : '—' }}</AvatarFallback>
+                        </Avatar>
+                    </div>
+                    {% if task.labels is not empty %}
+                        <div className="flex flex-wrap gap-2">
+                            {% for label in task.labels %}
+                                <span key={{ label.id }} className="border-3 border-ink px-1.5 py-0.5 font-display text-xs tracking-wide uppercase {{ labelColors[label.color.value] }}">{{ label.name }}</span>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                </ContextMenuTrigger>
+                <TaskActions task={{ task }} columns={{ columns }} dialog={{ dialog }} onMove={{ onMove }} />
+            </ContextMenu>
+            {% if canEdit %}
+                <Menu align={{ Align.End }} sideOffset={{ 6 }}>
+                    <MenuTrigger caret={{ false }} aria-label="Actions of {{ task.key }}" className="task-menu-trigger absolute top-2.5 right-2.5 size-9 p-0">
+                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                            <circle cx="8" cy="3" r="1.6" />
+                            <circle cx="8" cy="8" r="1.6" />
+                            <circle cx="8" cy="13" r="1.6" />
+                        </svg>
+                    </MenuTrigger>
+                    <TaskActions task={{ task }} columns={{ columns }} dialog={{ dialog }} onMove={{ onMove }} />
+                </Menu>
+                <AlertDialog handle={{ dialog }}>
+                    <AlertDialogPopup>
+                        <div className="flex flex-col gap-2">
+                            <AlertDialogTitle className="font-display uppercase">Archive {{ task.key }}?</AlertDialogTitle>
+                            <AlertDialogDescription>“{{ task.title }}” leaves the board. You can undo it from the toast.</AlertDialogDescription>
+                        </div>
+                        <div className="flex justify-end gap-3">
+                            <AlertDialogClose>Cancel</AlertDialogClose>
+                            <AlertDialogClose onClick={{ onArchive }} className="bg-signal text-coal hover:bg-signal">Archive</AlertDialogClose>
+                        </div>
+                    </AlertDialogPopup>
+                </AlertDialog>
+            {% endif %}
+        </li>
+    );
+}
+
+/**
+ * The actions of a card, for its context menu and its ⋮ menu.
+ *
+ * @param list<Column> $columns the columns of the board
+ */
+#[Component]
+function TaskActions(Task $task, array $columns, string $dialog, \Closure $onMove): Node
+{
+    return (
+        <MenuPopup>
+            <MenuSubmenu sideOffset={{ -4 }} alignOffset={{ -4 }}>
+                <MenuSubmenuTrigger>Move to</MenuSubmenuTrigger>
+                <MenuPopup>
+                    {% for column in columns %}
+                        <MenuItem key={{ column.id }} disabled={{ column == task.column }} onClick={{ onMove(column) }}>{{ column.name }}</MenuItem>
+                    {% endfor %}
+                </MenuPopup>
+            </MenuSubmenu>
+            <MenuSeparator />
+            <MenuItem data-phem-dialog-for={{ dialog }}>Archive…</MenuItem>
+        </MenuPopup>
+    );
+}

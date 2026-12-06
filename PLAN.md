@@ -246,6 +246,10 @@ Each milestone is a usable app, so you can stop or demo after any of them.
 2. **Data and board (1–2 days):** entities, fixtures (3 users, 2 projects, 40 tasks),
    `BoardPage` with columns and cards, ContextMenu and Menu on a card, AlertDialog to archive,
    Toast with undo. *Done:* move a card with the Menu ("Move to…").
+   *State:* done. The fixtures are plain Doctrine fixtures (Foundry can come with the tests).
+   `Comment`, `Activity` and `Attachment` come with the milestones that show them (4 and 5).
+   The board checks `PROJECT_VIEW` in `mount()`: a subject on the `#[IsGranted]` of a page
+   class does not reach the first render.
 3. **Drag and drop and real time (1 day):** sortable with the keyboard, `#[Broadcast(on:)]`, a
    toast in the other browser, tab sync without a hub, view transitions. *Done:* two browsers
    stay in sync.
