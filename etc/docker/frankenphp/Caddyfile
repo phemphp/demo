@@ -1,0 +1,25 @@
+# The dev server: the app and the Mercure hub of phem on the same host, so the page sends the
+# cookie of the hub. Plain HTTP on localhost: browsers accept the __Secure- cookie there.
+{
+	auto_https off
+	frankenphp
+}
+
+{$SERVER_NAME::80} {
+	log
+	encode zstd gzip
+
+	# The hub of the #[Broadcast] pages. The issuer name must match phem.mercure.issuer.
+	mercure {
+		name phem
+		transport local
+		issuer phem {
+			subscriber {
+				jwt {$MERCURE_SUBSCRIBER_JWT_KEY}
+			}
+		}
+	}
+
+	root * /app/public
+	php_server
+}

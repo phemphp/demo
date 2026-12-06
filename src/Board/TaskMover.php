@@ -37,6 +37,28 @@ final class TaskMover
         $this->renumber($from);
     }
 
+    /**
+     * Moves the task to a position in a column of its project, for a drop of the board. A position
+     * out of the column puts the task at its start or its end.
+     */
+    public function moveTo(Task $task, Column $column, int $position): void
+    {
+        $from = $task->getColumn();
+        $tasks = array_values(array_filter($this->tasks->findInColumn($column), static fn (Task $other): bool => $other !== $task));
+
+        array_splice($tasks, max(0, min($position, \count($tasks))), 0, [$task]);
+
+        foreach ($tasks as $index => $each) {
+            $each->placeIn($column, $index);
+        }
+
+        $this->em->flush();
+
+        if ($from !== $column) {
+            $this->renumber($from);
+        }
+    }
+
     public function archive(Task $task): void
     {
         $task->archive($this->clock->now());

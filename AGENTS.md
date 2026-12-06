@@ -33,13 +33,14 @@ Messenger, Scheduler, RateLimiter, Workflow... Usually there is one, and
 
 ## Running the app
 
-- If `etc/docker/compose.yaml` runs services (database, mailer...), run
-  commands through the Symfony CLI: `symfony console ...`,
-  `symfony php bin/phpunit`. The CLI exposes the env vars of the running
-  containers, and `bin/console` alone doesn't see them. The compose files are
-  not in the project root, so the CLI finds the containers only when
-  `COMPOSE_PROJECT_NAME=phem-demo` is set in the shell: the CLI doesn't read
-  this variable from `.env`. `symfony serve -d` starts a web server.
+- Everything runs in Docker (`etc/docker/compose.yaml`): the app in FrankenPHP
+  with the Mercure hub (http://localhost:8000), the `phemc` and `tailwind`
+  watchers, and Postgres. `make up` starts them, and `make logs` follows them.
+- Run PHP, Composer and the console in the `php` container, never on the host:
+  `make console c="debug:router"`, `make composer c="require foo/bar"`, or
+  `docker compose exec php <command>`. The compose files are not in the project
+  root: `.env` sets `COMPOSE_FILE` and `COMPOSE_PROJECT_NAME`, so run
+  `docker compose` from the project root.
 - There's no need to clear the cache in dev: the kernel rebuilds what changed.
 - When something fails, read `var/log/dev.log` and the profiler (`/_profiler`
   lists the last requests) before changing code.
@@ -49,7 +50,7 @@ Messenger, Scheduler, RateLimiter, Workflow... Usually there is one, and
 
 ## Tests
 
-`symfony/test-pack` provides PHPUnit: run `php bin/phpunit`. Extend
+`symfony/test-pack` provides PHPUnit: run `make test`. Extend
 `WebTestCase` to test HTTP requests and `KernelTestCase` to test services. These
 helpers replace a lot of setup code:
 

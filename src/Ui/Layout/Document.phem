@@ -30,7 +30,7 @@ function Document(string $title, Html $children): Node
                 {% endif %}
             </head>
             <body className="min-h-screen bg-paper font-sans text-ink antialiased">
-                <Root>{{ children }}</Root>
+                <Root data-phem-sync-tabs-value="true">{{ children }}</Root>
             </body>
         </html>
     );

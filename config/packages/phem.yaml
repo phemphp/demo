@@ -1,0 +1,4 @@
+phem:
+    mercure:
+        # With a key, the updates of the hub are private: each page gets a cookie for its own topics.
+        subscriber_key: '%env(MERCURE_SUBSCRIBER_JWT_KEY)%'

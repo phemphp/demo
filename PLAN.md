@@ -49,7 +49,7 @@ Remove the path repository before you commit. CI installs `phem/phem` from Packa
 | Database | PostgreSQL (SQLite for tests), Doctrine, Foundry fixtures |
 | Security | Symfony Security (form login, `scheb/2fa-totp` for the OTP step), RateLimiter |
 | Tests | PHPUnit, Phem component tests, Playwright for the real-time and drag-and-drop flows |
-| Dev | `etc/docker/compose.yaml` (FrankenPHP and Postgres), `make up`, `make seed` |
+| Dev | Docker only, with a dev image and no prod image: `etc/docker/compose.yaml` runs FrankenPHP with Mercure, the phemc and Tailwind watchers, and Postgres. `make up`, `make seed`, `make check` |
 
 ## 4. Domain model
 
@@ -239,9 +239,7 @@ Each milestone is a usable app, so you can stop or demo after any of them.
 1. **Skeleton (½ day):** Symfony `--webapp` and `phem/phem` (done), Tailwind and the UI theme,
    FrankenPHP and Postgres in Docker, `AppShell` with Menubar and the theme Switch, login.
    *Done:* sign in and see an empty projects page.
-   *State:* done, except FrankenPHP: Postgres runs in Docker (`make up`), and the app runs on
-   `symfony serve` with the phemc and Tailwind workers. The FrankenPHP container comes with
-   Mercure in milestone 3. The theme switch is three buttons on `phem-theme`: a `SwitchRoot`
+   *State:* done. The app runs in Docker (see milestone 3). The theme switch is three buttons on `phem-theme`: a `SwitchRoot`
    cannot follow the theme controller yet.
 2. **Data and board (1–2 days):** entities, fixtures (3 users, 2 projects, 40 tasks),
    `BoardPage` with columns and cards, ContextMenu and Menu on a card, AlertDialog to archive,
@@ -253,6 +251,12 @@ Each milestone is a usable app, so you can stop or demo after any of them.
 3. **Drag and drop and real time (1 day):** sortable with the keyboard, `#[Broadcast(on:)]`, a
    toast in the other browser, tab sync without a hub, view transitions. *Done:* two browsers
    stay in sync.
+   *State:* done, except the toast in the other browser: a stream cannot push a toast yet, and
+   the demo writes no JavaScript, so it waits for a phem core feature. All the services run in
+   Docker with one dev image (FrankenPHP with the built-in Mercure hub, the phemc and Tailwind
+   watchers, Postgres). The updates are private: `phem.mercure.subscriber_key` signs the
+   subscriber cookie. A card has a grip handle: a press drags at once, also on a phone, and
+   Space picks it up for the keyboard. A viewer gets no handles and no drop target.
 4. **Task modal and forms (1–2 days):** `TaskPage` with `phem:modal`, Tabs, `TaskForm` with
    validation while typing, Combobox with server results for the assignee, multi-select labels,
    Slider, NumberField, uploads with preview, the unsaved-changes warning, a Drawer on mobile.

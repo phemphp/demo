@@ -6,7 +6,7 @@ use App\Board\TaskMover;
 use App\Entity\{Column, Project, Task, User};
 use App\Repository\TaskRepository;
 use App\Security\{ProjectVoter, TaskVoter};
-use Phem\Attribute\{Page, Path};
+use Phem\Attribute\{Broadcast, Page, Path};
 use Phem\{Event, Node, Reply, ToastType};
 use Phem\Ui\ToastViewport;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -16,10 +16,11 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use function App\Ui\Layout\AppShell;
 
 /**
- * The board of a project: its columns and their cards. The menu of a card moves it to another
- * column or archives it, and the toast of an archive has an Undo button.
+ * The board of a project: its columns and their cards. A drag (or the keyboard) moves a card, and
+ * so does the menu of a card, which also archives it. The toast of an archive has an Undo button.
+ * A change of a task of the project refreshes the board in the other browsers.
  */
-#[Page('/p/{key:project}'), IsGranted('ROLE_USER')]
+#[Page('/p/{key:project}'), IsGranted('ROLE_USER'), Broadcast(on: [Task::class])]
 final class BoardPage
 {
     #[Path] public Project $project;
@@ -67,6 +68,32 @@ final class BoardPage
         $this->load();
 
         $reply->toast(\sprintf('It is in %s now.', $column->getName()), ToastType::Success, title: $task->getKey().' moved');
+    }
+
+    /**
+     * A drop of the board. The browser builds the detail, so check each value.
+     */
+    public function drop(Event $e): void
+    {
+        $id = $e->detail['id'] ?? null;
+        $index = $e->detail['index'] ?? null;
+        $list = $e->detail['list'] ?? null;
+
+        if (!\is_string($id) || !ctype_digit($id) || !\is_int($index) || !\is_string($list) || !ctype_digit($list)) {
+            return;
+        }
+
+        $task = $this->repository->find((int) $id);
+        $column = $this->column((int) $list);
+
+        if (null === $task || null === $column) {
+            return;
+        }
+
+        $this->denyUnlessEditable($task);
+
+        $this->mover->moveTo($task, $column, $index);
+        $this->load();
     }
 
     public function archive(Task $task, Reply $reply): void
@@ -118,7 +145,7 @@ final class BoardPage
                     </div>
                 </div>
 
-                <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(260px,1fr))] items-start gap-6">
+                <div data-phem-transition className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(260px,1fr))] items-start gap-6">
                     {% for column in columns %}
                         {% set cards = tasks[column.id] ?? [] %}
                         <section key={{ column.id }} aria-labelledby="column-{{ column.id }}" className="flex min-w-0 flex-col border-4 border-ink bg-card shadow-hard">
@@ -128,13 +155,19 @@ final class BoardPage
                                     {{ cards|length }}{{ column.wipLimit ? ' / ' ~ column.wipLimit : '' }}
                                 </span>
                             </div>
-                            <ul className="m-0 flex list-none flex-col gap-4 p-4">
-                                {% for task in cards %}
-                                    <TaskCard key={{ task.id }} task={{ task }} columns={{ columns }} canEdit={{ canEdit }} onMove={{ move(task) }} onArchive={{ archive(task) }} />
-                                {% else %}
-                                    <li className="border-3 border-dashed border-ink p-4 text-center text-faded">No tasks</li>
-                                {% endfor %}
-                            </ul>
+                            {% if canEdit %}
+                                <ul aria-label={{ column.name }} data-controller="phem-sortable" data-phem-sortable-group-value="board" data-phem-sortable-list-value={{ column.id }} onCall={{ drop }} className="board-list m-0 flex min-h-24 list-none flex-col gap-4 p-4">
+                                    {% for task in cards %}
+                                        <TaskCard key={{ task.id }} task={{ task }} columns={{ columns }} canEdit={{ true }} onMove={{ move(task) }} onArchive={{ archive(task) }} />
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <ul aria-label={{ column.name }} className="m-0 flex min-h-24 list-none flex-col gap-4 p-4">
+                                    {% for task in cards %}
+                                        <TaskCard key={{ task.id }} task={{ task }} columns={{ columns }} canEdit={{ false }} onMove={{ move(task) }} onArchive={{ archive(task) }} />
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
                         </section>
                     {% endfor %}
                 </div>
@@ -149,6 +182,17 @@ final class BoardPage
         $this->columns = $this->project->getColumns();
         $this->tasks = $this->repository->findOnBoard($this->project);
         $this->canEdit = null !== ($role = $this->project->roleOf($this->user)) && $role->canEditTasks();
+    }
+
+    private function column(int $id): ?Column
+    {
+        foreach ($this->project->getColumns() as $column) {
+            if ($column->getId() === $id) {
+                return $column;
+            }
+        }
+
+        return null;
     }
 
     private function denyUnlessEditable(Task $task): void

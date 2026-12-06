@@ -1,23 +1,48 @@
-# The Symfony CLI finds the containers only with this variable in the environment.
-export COMPOSE_PROJECT_NAME := phem-demo
+# Everything runs in the containers of etc/docker/compose.yaml: the app (FrankenPHP and the
+# Mercure hub), the phemc and Tailwind watchers, and Postgres. The host needs Docker only.
+DC := docker compose
+EXEC := $(DC) exec php
 
-.PHONY: up down seed serve check
+.PHONY: up down logs sh console composer seed check test
 
-## Start Postgres, then the web server with the phemc and Tailwind watchers.
-up:
-	docker compose up -d --wait
-	symfony serve -d
+## Build the image, install the dependencies and start the services: http://localhost:8000
+up: vendor/autoload.php
+	$(DC) up -d --build --wait
 
-## Stop the web server and the containers.
+vendor/autoload.php: composer.lock
+	$(DC) build php
+	$(DC) run --rm --no-deps php composer install --no-interaction
+	@touch $@
+
+## Stop the services.
 down:
-	-symfony server:stop
-	docker compose down
+	$(DC) down
 
-## Create the schema and load the demo users (this empties the database).
+## Follow the logs of the services.
+logs:
+	$(DC) logs -f
+
+## Open a shell in the app container.
+sh:
+	$(EXEC) bash
+
+## Run a console command: make console c="debug:router"
+console:
+	$(EXEC) bin/console $(c)
+
+## Run Composer: make composer c="require foo/bar"
+composer:
+	$(EXEC) composer $(c)
+
+## Create the schema and load the demo data (this empties the database).
 seed:
-	symfony console doctrine:migrations:migrate -n
-	symfony console doctrine:fixtures:load -n
+	$(EXEC) bin/console doctrine:migrations:migrate -n
+	$(EXEC) bin/console doctrine:fixtures:load -n
 
 ## Check the .phem files.
 check:
-	vendor/bin/phemc check src
+	$(EXEC) vendor/bin/phemc check src
+
+## Run the tests.
+test:
+	$(EXEC) bin/phpunit
