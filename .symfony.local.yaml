@@ -6,6 +6,9 @@ http:
 
 # Processes that automatically run with the server (https://symfony.com/doc/current/setup/symfony_cli.html#configuring-workers)
 workers:
+    # Compiles the .phem files, and compiles them again when you save them.
+    phemc:
+        cmd: ['vendor/bin/phemc', 'watch', 'src']
     # Watch and build CSS files using Tailwind CSS
     tailwind:
         cmd: ['symfony', 'console', 'tailwind:build', '--watch']
