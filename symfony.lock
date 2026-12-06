@@ -22,6 +22,18 @@
             "src/Repository/.gitignore"
         ]
     },
+    "doctrine/doctrine-fixtures-bundle": {
+        "version": "4.3",
+        "recipe": {
+            "repo": "github.com/symfony/recipes",
+            "branch": "main",
+            "version": "3.0",
+            "ref": "1f5514cfa15b947298df4d771e694e578d4c204d"
+        },
+        "files": [
+            "src/DataFixtures/AppFixtures.php"
+        ]
+    },
     "doctrine/doctrine-migrations-bundle": {
         "version": "4.0",
         "recipe": {
@@ -150,18 +162,6 @@
             "AGENTS.md"
         ]
     },
-    "symfony/mailer": {
-        "version": "8.2",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "main",
-            "version": "8.2",
-            "ref": "7060663d821eba7c76091060693c98744ff37bf8"
-        },
-        "files": [
-            "config/packages/mailer.yaml"
-        ]
-    },
     "symfony/maker-bundle": {
         "version": "1.68",
         "recipe": {
@@ -193,18 +193,6 @@
         },
         "files": [
             "config/packages/monolog.yaml"
-        ]
-    },
-    "symfony/notifier": {
-        "version": "8.2",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "main",
-            "version": "8.2",
-            "ref": "59a850f2e18e98b324e6bfcaf84081c0cef39426"
-        },
-        "files": [
-            "config/packages/notifier.yaml"
         ]
     },
     "symfony/property-info": {
@@ -269,19 +257,6 @@
             "assets/stimulus_bootstrap.js"
         ]
     },
-    "symfony/translation": {
-        "version": "8.2",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "main",
-            "version": "8.2",
-            "ref": "30050bb35d10c0195a1500199a97c8c04085d2be"
-        },
-        "files": [
-            "config/packages/translation.yaml",
-            "translations/.gitignore"
-        ]
-    },
     "symfony/twig-bundle": {
         "version": "8.2",
         "recipe": {
@@ -293,18 +268,6 @@
         "files": [
             "config/packages/twig.yaml",
             "templates/base.html.twig"
-        ]
-    },
-    "symfony/ux-turbo": {
-        "version": "3.8",
-        "recipe": {
-            "repo": "github.com/symfony/recipes",
-            "branch": "main",
-            "version": "3.7",
-            "ref": "678d2b36bb363f7d68087deb6ffec2b64733174c"
-        },
-        "files": [
-            "config/packages/ux_turbo.yaml"
         ]
     },
     "symfony/validator": {
@@ -352,8 +315,5 @@
             "version": "0.14",
             "ref": "b8af60cec7149fd0cde0ec9d89ccb32335c4d9bd"
         }
-    },
-    "twig/extra-bundle": {
-        "version": "v3.31.0"
     }
 }

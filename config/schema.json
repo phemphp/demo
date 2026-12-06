@@ -3039,13 +3039,13 @@
                         "$ref": "#/$defs/nodes/asset_mapper"
                     },
                     "translator": {
-                        "$ref": "#/$defs/nodes/translation"
+                        "$ref": "#/$defs/types/variable"
                     },
                     "validation": {
                         "$ref": "#/$defs/nodes/validation"
                     },
                     "serializer": {
-                        "$ref": "#/$defs/nodes/serializer"
+                        "$ref": "#/$defs/types/variable"
                     },
                     "property_access": {
                         "$ref": "#/$defs/nodes/property_access"
@@ -3060,7 +3060,7 @@
                         "$ref": "#/$defs/nodes/cache"
                     },
                     "web_link": {
-                        "$ref": "#/$defs/nodes/web_link"
+                        "$ref": "#/$defs/types/variable"
                     },
                     "lock": {
                         "$ref": "#/$defs/types/variable"
@@ -3078,10 +3078,10 @@
                         "$ref": "#/$defs/nodes/http_client"
                     },
                     "mailer": {
-                        "$ref": "#/$defs/nodes/mailer"
+                        "$ref": "#/$defs/types/variable"
                     },
                     "notifier": {
-                        "$ref": "#/$defs/nodes/notifier"
+                        "$ref": "#/$defs/types/variable"
                     },
                     "rate_limiter": {
                         "$ref": "#/$defs/types/variable"
@@ -4213,621 +4213,6 @@
                         "redact_except": []
                     },
                     "scoped_clients": []
-                }
-            },
-            "mailer": {
-                "anyOf": [
-                    {
-                        "$ref": "#/$defs/types/object_null",
-                        "properties": {
-                            "enabled": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": true
-                            },
-                            "message_bus": {
-                                "$ref": "#/$defs/types/scalar",
-                                "default": null,
-                                "description": "The message bus to use. Defaults to the default bus if the Messenger component is installed."
-                            },
-                            "dsn": {
-                                "$ref": "#/$defs/types/scalar",
-                                "default": null
-                            },
-                            "transports": {
-                                "$ref": "#/$defs/types/object_null",
-                                "additionalProperties": {
-                                    "anyOf": [
-                                        {
-                                            "$ref": "#/$defs/types/object_null",
-                                            "properties": {
-                                                "dsn": {
-                                                    "$ref": "#/$defs/types/scalar"
-                                                },
-                                                "rate_limiter": {
-                                                    "$ref": "#/$defs/types/scalar",
-                                                    "default": null,
-                                                    "description": "Rate limiter name used to limit the number of messages sent through this transport; when the limit is exceeded, sending fails with a RateLimitExceededException."
-                                                }
-                                            },
-                                            "additionalProperties": false
-                                        },
-                                        {
-                                            "type": [
-                                                "string"
-                                            ]
-                                        }
-                                    ]
-                                }
-                            },
-                            "envelope": {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "sender": {
-                                        "$ref": "#/$defs/types/scalar"
-                                    },
-                                    "recipients": {
-                                        "anyOf": [
-                                            {
-                                                "$ref": "#/$defs/types/array_null",
-                                                "items": {
-                                                    "$ref": "#/$defs/types/scalar"
-                                                }
-                                            },
-                                            {
-                                                "type": [
-                                                    "string"
-                                                ]
-                                            }
-                                        ]
-                                    },
-                                    "allowed_recipients": {
-                                        "anyOf": [
-                                            {
-                                                "$ref": "#/$defs/types/array_null",
-                                                "items": {
-                                                    "$ref": "#/$defs/types/scalar"
-                                                }
-                                            },
-                                            {
-                                                "type": [
-                                                    "string"
-                                                ]
-                                            }
-                                        ],
-                                        "description": "A list of regular expressions that allow recipients when \"recipients\" option is defined.",
-                                        "examples": [
-                                            [
-                                                ".*@example\\.com"
-                                            ]
-                                        ]
-                                    }
-                                },
-                                "patternProperties": {
-                                    "^recipient$": {
-                                        "anyOf": [
-                                            {
-                                                "$ref": "#/$defs/types/scalar"
-                                            },
-                                            {
-                                                "anyOf": [
-                                                    {
-                                                        "$ref": "#/$defs/types/array_null",
-                                                        "items": {
-                                                            "$ref": "#/$defs/types/scalar"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": [
-                                                            "string"
-                                                        ]
-                                                    }
-                                                ]
-                                            }
-                                        ]
-                                    },
-                                    "^allowed_recipient$": {
-                                        "anyOf": [
-                                            {
-                                                "$ref": "#/$defs/types/scalar"
-                                            },
-                                            {
-                                                "anyOf": [
-                                                    {
-                                                        "$ref": "#/$defs/types/array_null",
-                                                        "items": {
-                                                            "$ref": "#/$defs/types/scalar"
-                                                        }
-                                                    },
-                                                    {
-                                                        "type": [
-                                                            "string"
-                                                        ]
-                                                    }
-                                                ],
-                                                "description": "A list of regular expressions that allow recipients when \"recipients\" option is defined.",
-                                                "examples": [
-                                                    [
-                                                        ".*@example\\.com"
-                                                    ]
-                                                ]
-                                            }
-                                        ]
-                                    }
-                                },
-                                "additionalProperties": false,
-                                "description": "Mailer Envelope configuration"
-                            },
-                            "headers": {
-                                "$ref": "#/$defs/types/object_null",
-                                "additionalProperties": {
-                                    "anyOf": [
-                                        {
-                                            "$ref": "#/$defs/types/object_null",
-                                            "properties": {
-                                                "value": {
-                                                    "$ref": "#/$defs/types/variable"
-                                                }
-                                            },
-                                            "additionalProperties": false
-                                        },
-                                        {
-                                            "type": [
-                                                "string"
-                                            ]
-                                        }
-                                    ]
-                                }
-                            },
-                            "tracking": {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "opens": {
-                                        "anyOf": [
-                                            {
-                                                "enum": [
-                                                    true,
-                                                    false,
-                                                    null
-                                                ]
-                                            },
-                                            {
-                                                "$ref": "#/$defs/types/param"
-                                            }
-                                        ],
-                                        "default": null
-                                    },
-                                    "clicks": {
-                                        "anyOf": [
-                                            {
-                                                "enum": [
-                                                    true,
-                                                    false,
-                                                    null
-                                                ]
-                                            },
-                                            {
-                                                "$ref": "#/$defs/types/param"
-                                            }
-                                        ],
-                                        "default": null
-                                    }
-                                },
-                                "additionalProperties": false,
-                                "default": {
-                                    "opens": null,
-                                    "clicks": null
-                                },
-                                "description": "Default open/click tracking for every message that does not carry an explicit \"X-Track\" header; null keeps each provider's default. An \"X-Track\" entry in the \"headers\" option wins over this one."
-                            },
-                            "dkim_signer": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/$defs/types/object_null",
-                                        "properties": {
-                                            "enabled": {
-                                                "$ref": "#/$defs/types/boolean",
-                                                "default": false
-                                            },
-                                            "key": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": "",
-                                                "description": "Key content, or path to key (in PEM format with the `file://` prefix)"
-                                            },
-                                            "domain": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": ""
-                                            },
-                                            "select": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": ""
-                                            },
-                                            "passphrase": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": "",
-                                                "description": "The private key passphrase"
-                                            },
-                                            "options": {
-                                                "$ref": "#/$defs/types/object_null",
-                                                "additionalProperties": {
-                                                    "$ref": "#/$defs/types/variable"
-                                                }
-                                            }
-                                        },
-                                        "patternProperties": {
-                                            "^option$": {
-                                                "$ref": "#/$defs/types/variable"
-                                            }
-                                        },
-                                        "additionalProperties": false
-                                    },
-                                    {
-                                        "type": [
-                                            "boolean"
-                                        ]
-                                    }
-                                ],
-                                "default": {
-                                    "enabled": false,
-                                    "key": "",
-                                    "domain": "",
-                                    "select": "",
-                                    "passphrase": "",
-                                    "options": []
-                                },
-                                "description": "DKIM signer configuration"
-                            },
-                            "smime_signer": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/$defs/types/object_null",
-                                        "properties": {
-                                            "enabled": {
-                                                "$ref": "#/$defs/types/boolean",
-                                                "default": false
-                                            },
-                                            "key": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": "",
-                                                "description": "Path to key (in PEM format)"
-                                            },
-                                            "certificate": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": "",
-                                                "description": "Path to certificate (in PEM format without the `file://` prefix)"
-                                            },
-                                            "passphrase": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": null,
-                                                "description": "The private key passphrase"
-                                            },
-                                            "extra_certificates": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": null
-                                            },
-                                            "sign_options": {
-                                                "$ref": "#/$defs/types/integer_null",
-                                                "default": null
-                                            }
-                                        },
-                                        "additionalProperties": false
-                                    },
-                                    {
-                                        "type": [
-                                            "boolean"
-                                        ]
-                                    }
-                                ],
-                                "default": {
-                                    "enabled": false,
-                                    "key": "",
-                                    "certificate": "",
-                                    "passphrase": null,
-                                    "extra_certificates": null,
-                                    "sign_options": null
-                                },
-                                "description": "S/MIME signer configuration"
-                            },
-                            "smime_encrypter": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/$defs/types/object_null",
-                                        "properties": {
-                                            "enabled": {
-                                                "$ref": "#/$defs/types/boolean",
-                                                "default": false
-                                            },
-                                            "repository": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": "",
-                                                "description": "S/MIME certificate repository service. This service shall implement the `Symfony\\Component\\Mailer\\EventListener\\SmimeCertificateRepositoryInterface`."
-                                            },
-                                            "certificates": {
-                                                "$ref": "#/$defs/types/object_null",
-                                                "additionalProperties": {
-                                                    "$ref": "#/$defs/types/scalar"
-                                                },
-                                                "description": "Recipient S/MIME certificates, as a map of email address to certificate file path. Cannot be used together with \"repository\"."
-                                            },
-                                            "on_missing_certificate": {
-                                                "anyOf": [
-                                                    {
-                                                        "enum": [
-                                                            "send_unencrypted",
-                                                            "fail",
-                                                            "encrypt",
-                                                            "skip"
-                                                        ]
-                                                    },
-                                                    {
-                                                        "$ref": "#/$defs/types/param"
-                                                    }
-                                                ],
-                                                "default": "send_unencrypted",
-                                                "description": "Default behavior when a recipient has no S/MIME certificate: \"send_unencrypted\" (send the message unencrypted, deprecated since 8.2), \"fail\" (throw an exception), \"encrypt\" (encrypt for the recipients that have a certificate, the others receive an unreadable message), \"skip\" (encrypt for the recipients that have a certificate and drop the others from the envelope; note that \"mailer.envelope.recipients\" is applied afterwards and overrides that list). Can be overridden per message by setting the \"X-SMime-Encrypt\" header to one of these values."
-                                            },
-                                            "encrypt_for_sender": {
-                                                "$ref": "#/$defs/types/boolean",
-                                                "default": false,
-                                                "description": "Also encrypt for the sender, when a certificate is available for its address, so that the sender can read the messages it sent."
-                                            },
-                                            "cipher": {
-                                                "$ref": "#/$defs/types/integer_null",
-                                                "default": null,
-                                                "description": "A set of algorithms used to encrypt the message"
-                                            }
-                                        },
-                                        "additionalProperties": false
-                                    },
-                                    {
-                                        "type": [
-                                            "boolean"
-                                        ]
-                                    }
-                                ],
-                                "default": {
-                                    "enabled": false,
-                                    "repository": "",
-                                    "certificates": [],
-                                    "on_missing_certificate": "send_unencrypted",
-                                    "encrypt_for_sender": false,
-                                    "cipher": null
-                                },
-                                "description": "S/MIME encrypter configuration"
-                            },
-                            "pgp_signer": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/$defs/types/object_null",
-                                        "properties": {
-                                            "enabled": {
-                                                "$ref": "#/$defs/types/boolean",
-                                                "default": false
-                                            },
-                                            "secret_key": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": "",
-                                                "description": "Path to the secret key (ASCII armored format without the `file://` prefix)"
-                                            },
-                                            "public_key": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": null,
-                                                "description": "Path to the public key (ASCII armored format without the `file://` prefix)"
-                                            },
-                                            "passphrase": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": null,
-                                                "description": "The secret key passphrase"
-                                            },
-                                            "binary": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": "gpg",
-                                                "description": "Path to the GnuPG binary"
-                                            },
-                                            "digest_algorithm": {
-                                                "anyOf": [
-                                                    {
-                                                        "enum": [
-                                                            "SHA224",
-                                                            "SHA256",
-                                                            "SHA384",
-                                                            "SHA512"
-                                                        ]
-                                                    },
-                                                    {
-                                                        "$ref": "#/$defs/types/param"
-                                                    }
-                                                ],
-                                                "default": "SHA512",
-                                                "description": "The digest algorithm used to sign the message"
-                                            }
-                                        },
-                                        "additionalProperties": false
-                                    },
-                                    {
-                                        "type": [
-                                            "boolean"
-                                        ]
-                                    }
-                                ],
-                                "default": {
-                                    "enabled": false,
-                                    "secret_key": "",
-                                    "public_key": null,
-                                    "passphrase": null,
-                                    "binary": "gpg",
-                                    "digest_algorithm": "SHA512"
-                                },
-                                "description": "PGP/MIME signer configuration"
-                            },
-                            "pgp_encrypter": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/$defs/types/object_null",
-                                        "properties": {
-                                            "enabled": {
-                                                "$ref": "#/$defs/types/boolean",
-                                                "default": false
-                                            },
-                                            "repository": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": "",
-                                                "description": "Service or class implementing `Symfony\\Component\\Mailer\\EventListener\\PgpPublicKeyRepositoryInterface` to provide recipient PGP public keys."
-                                            },
-                                            "keys": {
-                                                "$ref": "#/$defs/types/object_null",
-                                                "additionalProperties": {
-                                                    "$ref": "#/$defs/types/scalar"
-                                                },
-                                                "description": "Recipient PGP public keys, as a map of email address to the path of a file holding exactly one key with a user ID for that address. Cannot be used together with \"repository\"."
-                                            },
-                                            "binary": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": "gpg",
-                                                "description": "Path to the GnuPG binary"
-                                            },
-                                            "cipher_algorithm": {
-                                                "anyOf": [
-                                                    {
-                                                        "enum": [
-                                                            "AES",
-                                                            "AES192",
-                                                            "AES256",
-                                                            "TWOFISH",
-                                                            "CAMELLIA128",
-                                                            "CAMELLIA192",
-                                                            "CAMELLIA256"
-                                                        ]
-                                                    },
-                                                    {
-                                                        "$ref": "#/$defs/types/param"
-                                                    }
-                                                ],
-                                                "default": "AES256",
-                                                "description": "The cipher algorithm used to encrypt the message"
-                                            },
-                                            "timeout": {
-                                                "$ref": "#/$defs/types/number",
-                                                "default": 60,
-                                                "description": "Timeout in seconds for the GPG process (null for no timeout)"
-                                            },
-                                            "hide_recipients": {
-                                                "$ref": "#/$defs/types/boolean",
-                                                "default": false,
-                                                "description": "Hide every recipient's key ID in the encrypted message (gpg --hidden-recipient-file). Recipients listed in the Bcc header are always hidden regardless of this option; set it to true to also hide To and Cc recipients."
-                                            },
-                                            "on_missing_key": {
-                                                "anyOf": [
-                                                    {
-                                                        "enum": [
-                                                            "fail",
-                                                            "encrypt",
-                                                            "skip"
-                                                        ]
-                                                    },
-                                                    {
-                                                        "$ref": "#/$defs/types/param"
-                                                    }
-                                                ],
-                                                "default": "fail",
-                                                "description": "Default behavior when a recipient has no PGP public key: \"fail\" (throw an exception), \"encrypt\" (encrypt for the recipients that have a key, the others receive an unreadable message), \"skip\" (encrypt for the recipients that have a key and drop the others from the envelope; note that \"mailer.envelope.recipients\" is applied afterwards and overrides that list). The message is never sent unencrypted. Can be overridden per message by setting the \"X-Pgp-Encrypt\" header to one of these values."
-                                            },
-                                            "encrypt_for_sender": {
-                                                "$ref": "#/$defs/types/boolean",
-                                                "default": false,
-                                                "description": "Also encrypt for the sender, when a public key is available for its address, so that the sender can read the messages it sent."
-                                            }
-                                        },
-                                        "additionalProperties": false
-                                    },
-                                    {
-                                        "type": [
-                                            "boolean"
-                                        ]
-                                    }
-                                ],
-                                "default": {
-                                    "enabled": false,
-                                    "repository": "",
-                                    "keys": [],
-                                    "binary": "gpg",
-                                    "cipher_algorithm": "AES256",
-                                    "timeout": 60,
-                                    "hide_recipients": false,
-                                    "on_missing_key": "fail",
-                                    "encrypt_for_sender": false
-                                },
-                                "description": "PGP/MIME encrypter configuration"
-                            }
-                        },
-                        "patternProperties": {
-                            "^transport$": {
-                                "$ref": "#/$defs/types/variable"
-                            },
-                            "^header$": {
-                                "$ref": "#/$defs/types/variable"
-                            }
-                        },
-                        "additionalProperties": false
-                    },
-                    {
-                        "type": [
-                            "boolean"
-                        ]
-                    }
-                ],
-                "default": {
-                    "enabled": true,
-                    "message_bus": null,
-                    "dsn": null,
-                    "transports": [],
-                    "headers": [],
-                    "tracking": {
-                        "opens": null,
-                        "clicks": null
-                    },
-                    "dkim_signer": {
-                        "enabled": false,
-                        "key": "",
-                        "domain": "",
-                        "select": "",
-                        "passphrase": "",
-                        "options": []
-                    },
-                    "smime_signer": {
-                        "enabled": false,
-                        "key": "",
-                        "certificate": "",
-                        "passphrase": null,
-                        "extra_certificates": null,
-                        "sign_options": null
-                    },
-                    "smime_encrypter": {
-                        "enabled": false,
-                        "repository": "",
-                        "certificates": [],
-                        "on_missing_certificate": "send_unencrypted",
-                        "encrypt_for_sender": false,
-                        "cipher": null
-                    },
-                    "pgp_signer": {
-                        "enabled": false,
-                        "secret_key": "",
-                        "public_key": null,
-                        "passphrase": null,
-                        "binary": "gpg",
-                        "digest_algorithm": "SHA512"
-                    },
-                    "pgp_encrypter": {
-                        "enabled": false,
-                        "repository": "",
-                        "keys": [],
-                        "binary": "gpg",
-                        "cipher_algorithm": "AES256",
-                        "timeout": 60,
-                        "hide_recipients": false,
-                        "on_missing_key": "fail",
-                        "encrypt_for_sender": false
-                    }
                 }
             },
             "maker": {
@@ -6252,130 +5637,6 @@
                     }
                 },
                 "additionalProperties": false
-            },
-            "notifier": {
-                "anyOf": [
-                    {
-                        "$ref": "#/$defs/types/object_null",
-                        "properties": {
-                            "enabled": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": true
-                            },
-                            "message_bus": {
-                                "$ref": "#/$defs/types/scalar",
-                                "default": null,
-                                "description": "The message bus to use. Defaults to the default bus if the Messenger component is installed."
-                            },
-                            "chatter_transports": {
-                                "$ref": "#/$defs/types/object_null",
-                                "additionalProperties": {
-                                    "$ref": "#/$defs/types/scalar"
-                                }
-                            },
-                            "texter_transports": {
-                                "$ref": "#/$defs/types/object_null",
-                                "additionalProperties": {
-                                    "$ref": "#/$defs/types/scalar"
-                                }
-                            },
-                            "notification_on_failed_messages": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": false
-                            },
-                            "channel_policy": {
-                                "$ref": "#/$defs/types/object_null",
-                                "additionalProperties": {
-                                    "anyOf": [
-                                        {
-                                            "$ref": "#/$defs/types/array_null",
-                                            "items": {
-                                                "$ref": "#/$defs/types/scalar"
-                                            }
-                                        },
-                                        {
-                                            "type": [
-                                                "string"
-                                            ]
-                                        }
-                                    ]
-                                }
-                            },
-                            "admin_recipients": {
-                                "$ref": "#/$defs/types/array_null",
-                                "items": {
-                                    "$ref": "#/$defs/types/object_null",
-                                    "properties": {
-                                        "email": {
-                                            "$ref": "#/$defs/types/scalar"
-                                        },
-                                        "phone": {
-                                            "$ref": "#/$defs/types/scalar",
-                                            "default": ""
-                                        }
-                                    },
-                                    "additionalProperties": false
-                                }
-                            }
-                        },
-                        "patternProperties": {
-                            "^chatter_transport$": {
-                                "$ref": "#/$defs/types/variable"
-                            },
-                            "^texter_transport$": {
-                                "$ref": "#/$defs/types/variable"
-                            },
-                            "^admin_recipient$": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/$defs/types/object_null",
-                                        "properties": {
-                                            "email": {
-                                                "$ref": "#/$defs/types/scalar"
-                                            },
-                                            "phone": {
-                                                "$ref": "#/$defs/types/scalar",
-                                                "default": ""
-                                            }
-                                        },
-                                        "additionalProperties": false
-                                    },
-                                    {
-                                        "$ref": "#/$defs/types/array_null",
-                                        "items": {
-                                            "$ref": "#/$defs/types/object_null",
-                                            "properties": {
-                                                "email": {
-                                                    "$ref": "#/$defs/types/scalar"
-                                                },
-                                                "phone": {
-                                                    "$ref": "#/$defs/types/scalar",
-                                                    "default": ""
-                                                }
-                                            },
-                                            "additionalProperties": false
-                                        }
-                                    }
-                                ]
-                            }
-                        },
-                        "additionalProperties": false
-                    },
-                    {
-                        "type": [
-                            "boolean"
-                        ]
-                    }
-                ],
-                "default": {
-                    "enabled": true,
-                    "message_bus": null,
-                    "chatter_transports": [],
-                    "texter_transports": [],
-                    "notification_on_failed_messages": false,
-                    "channel_policy": [],
-                    "admin_recipients": []
-                }
             },
             "phem": {
                 "$ref": "#/$defs/types/object_null",
@@ -10368,116 +9629,6 @@
                 },
                 "additionalProperties": false
             },
-            "serializer": {
-                "anyOf": [
-                    {
-                        "$ref": "#/$defs/types/object_null",
-                        "properties": {
-                            "enabled": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": true
-                            },
-                            "enable_attributes": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": true
-                            },
-                            "name_converter": {
-                                "$ref": "#/$defs/types/scalar"
-                            },
-                            "circular_reference_handler": {
-                                "$ref": "#/$defs/types/scalar"
-                            },
-                            "max_depth_handler": {
-                                "$ref": "#/$defs/types/scalar"
-                            },
-                            "mapping": {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "paths": {
-                                        "$ref": "#/$defs/types/array_null",
-                                        "items": {
-                                            "$ref": "#/$defs/types/scalar"
-                                        }
-                                    }
-                                },
-                                "patternProperties": {
-                                    "^path$": {
-                                        "anyOf": [
-                                            {
-                                                "$ref": "#/$defs/types/scalar"
-                                            },
-                                            {
-                                                "$ref": "#/$defs/types/array_null",
-                                                "items": {
-                                                    "$ref": "#/$defs/types/scalar"
-                                                }
-                                            }
-                                        ]
-                                    }
-                                },
-                                "additionalProperties": false,
-                                "default": {
-                                    "paths": []
-                                }
-                            },
-                            "default_context": {
-                                "$ref": "#/$defs/types/object_null",
-                                "additionalProperties": {
-                                    "$ref": "#/$defs/types/variable"
-                                }
-                            },
-                            "named_serializers": {
-                                "$ref": "#/$defs/types/object_null",
-                                "additionalProperties": {
-                                    "$ref": "#/$defs/types/object_null",
-                                    "properties": {
-                                        "name_converter": {
-                                            "$ref": "#/$defs/types/scalar"
-                                        },
-                                        "default_context": {
-                                            "$ref": "#/$defs/types/object_null",
-                                            "additionalProperties": {
-                                                "$ref": "#/$defs/types/variable"
-                                            }
-                                        },
-                                        "include_built_in_normalizers": {
-                                            "$ref": "#/$defs/types/boolean",
-                                            "default": true,
-                                            "description": "Whether to include the built-in normalizers"
-                                        },
-                                        "include_built_in_encoders": {
-                                            "$ref": "#/$defs/types/boolean",
-                                            "default": true,
-                                            "description": "Whether to include the built-in encoders"
-                                        }
-                                    },
-                                    "additionalProperties": false
-                                }
-                            }
-                        },
-                        "patternProperties": {
-                            "^named_serializer$": {
-                                "$ref": "#/$defs/types/variable"
-                            }
-                        },
-                        "additionalProperties": false
-                    },
-                    {
-                        "type": [
-                            "boolean"
-                        ]
-                    }
-                ],
-                "default": {
-                    "enabled": true,
-                    "enable_attributes": true,
-                    "mapping": {
-                        "paths": []
-                    },
-                    "default_context": [],
-                    "named_serializers": []
-                }
-            },
             "stimulus": {
                 "$ref": "#/$defs/types/object_null",
                 "properties": {
@@ -10557,365 +9708,6 @@
                         "$ref": "#/$defs/types/integer",
                         "default": 60,
                         "description": "Timeout in seconds for the Tailwind build process - use \"0\" to disable"
-                    }
-                },
-                "additionalProperties": false
-            },
-            "translation": {
-                "anyOf": [
-                    {
-                        "$ref": "#/$defs/types/object_null",
-                        "properties": {
-                            "enabled": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": true
-                            },
-                            "fallbacks": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/$defs/types/array_null",
-                                        "items": {
-                                            "$ref": "#/$defs/types/scalar"
-                                        }
-                                    },
-                                    {
-                                        "type": [
-                                            "string"
-                                        ]
-                                    }
-                                ],
-                                "description": "Defaults to the value of \"default_locale\"."
-                            },
-                            "logging": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": false
-                            },
-                            "formatter": {
-                                "$ref": "#/$defs/types/scalar",
-                                "default": "translator.formatter.default"
-                            },
-                            "cache_dir": {
-                                "$ref": "#/$defs/types/scalar",
-                                "default": "%kernel.cache_dir%/translations"
-                            },
-                            "default_path": {
-                                "$ref": "#/$defs/types/scalar",
-                                "default": "%kernel.project_dir%/translations",
-                                "description": "The default path used to load translations."
-                            },
-                            "paths": {
-                                "$ref": "#/$defs/types/array_null",
-                                "items": {
-                                    "$ref": "#/$defs/types/scalar"
-                                }
-                            },
-                            "pseudo_localization": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/$defs/types/object_null",
-                                        "properties": {
-                                            "enabled": {
-                                                "$ref": "#/$defs/types/boolean",
-                                                "default": false
-                                            },
-                                            "accents": {
-                                                "$ref": "#/$defs/types/boolean",
-                                                "default": true
-                                            },
-                                            "expansion_factor": {
-                                                "$ref": "#/$defs/types/number",
-                                                "minimum": 1,
-                                                "default": 1
-                                            },
-                                            "brackets": {
-                                                "$ref": "#/$defs/types/boolean",
-                                                "default": true
-                                            },
-                                            "parse_html": {
-                                                "$ref": "#/$defs/types/boolean",
-                                                "default": false
-                                            },
-                                            "localizable_html_attributes": {
-                                                "$ref": "#/$defs/types/array_null",
-                                                "items": {
-                                                    "$ref": "#/$defs/types/scalar"
-                                                }
-                                            }
-                                        },
-                                        "patternProperties": {
-                                            "^localizable_html_attribute$": {
-                                                "anyOf": [
-                                                    {
-                                                        "$ref": "#/$defs/types/scalar"
-                                                    },
-                                                    {
-                                                        "$ref": "#/$defs/types/array_null",
-                                                        "items": {
-                                                            "$ref": "#/$defs/types/scalar"
-                                                        }
-                                                    }
-                                                ]
-                                            }
-                                        },
-                                        "additionalProperties": false
-                                    },
-                                    {
-                                        "type": [
-                                            "boolean"
-                                        ]
-                                    }
-                                ],
-                                "default": {
-                                    "enabled": false,
-                                    "accents": true,
-                                    "expansion_factor": 1,
-                                    "brackets": true,
-                                    "parse_html": false,
-                                    "localizable_html_attributes": []
-                                }
-                            },
-                            "providers": {
-                                "$ref": "#/$defs/types/object_null",
-                                "additionalProperties": {
-                                    "$ref": "#/$defs/types/object_null",
-                                    "properties": {
-                                        "dsn": {
-                                            "$ref": "#/$defs/types/scalar"
-                                        },
-                                        "domains": {
-                                            "$ref": "#/$defs/types/object_null",
-                                            "additionalProperties": {
-                                                "$ref": "#/$defs/types/scalar"
-                                            }
-                                        },
-                                        "locales": {
-                                            "$ref": "#/$defs/types/array_null",
-                                            "items": {
-                                                "$ref": "#/$defs/types/scalar"
-                                            },
-                                            "description": "If not set, all locales listed under framework.enabled_locales are used."
-                                        }
-                                    },
-                                    "patternProperties": {
-                                        "^domain$": {
-                                            "$ref": "#/$defs/types/variable"
-                                        },
-                                        "^locale$": {
-                                            "anyOf": [
-                                                {
-                                                    "$ref": "#/$defs/types/scalar"
-                                                },
-                                                {
-                                                    "$ref": "#/$defs/types/array_null",
-                                                    "items": {
-                                                        "$ref": "#/$defs/types/scalar"
-                                                    },
-                                                    "description": "If not set, all locales listed under framework.enabled_locales are used."
-                                                }
-                                            ]
-                                        }
-                                    },
-                                    "additionalProperties": false
-                                },
-                                "description": "Translation providers you can read/write your translations from."
-                            },
-                            "globals": {
-                                "$ref": "#/$defs/types/object_null",
-                                "additionalProperties": {
-                                    "anyOf": [
-                                        {
-                                            "$ref": "#/$defs/types/object_null",
-                                            "properties": {
-                                                "value": {
-                                                    "$ref": "#/$defs/types/variable"
-                                                },
-                                                "message": {
-                                                    "$ref": "#/$defs/types/string_null"
-                                                },
-                                                "parameters": {
-                                                    "$ref": "#/$defs/types/object_null",
-                                                    "additionalProperties": {
-                                                        "$ref": "#/$defs/types/scalar"
-                                                    }
-                                                },
-                                                "domain": {
-                                                    "$ref": "#/$defs/types/string_null"
-                                                }
-                                            },
-                                            "patternProperties": {
-                                                "^parameter$": {
-                                                    "$ref": "#/$defs/types/variable"
-                                                }
-                                            },
-                                            "additionalProperties": false
-                                        },
-                                        {
-                                            "type": [
-                                                "string"
-                                            ]
-                                        }
-                                    ]
-                                },
-                                "description": "Global parameters.",
-                                "examples": [
-                                    {
-                                        "app_version": 3.14
-                                    }
-                                ]
-                            }
-                        },
-                        "patternProperties": {
-                            "^fallback$": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/$defs/types/scalar"
-                                    },
-                                    {
-                                        "anyOf": [
-                                            {
-                                                "$ref": "#/$defs/types/array_null",
-                                                "items": {
-                                                    "$ref": "#/$defs/types/scalar"
-                                                }
-                                            },
-                                            {
-                                                "type": [
-                                                    "string"
-                                                ]
-                                            }
-                                        ],
-                                        "description": "Defaults to the value of \"default_locale\"."
-                                    }
-                                ]
-                            },
-                            "^path$": {
-                                "anyOf": [
-                                    {
-                                        "$ref": "#/$defs/types/scalar"
-                                    },
-                                    {
-                                        "$ref": "#/$defs/types/array_null",
-                                        "items": {
-                                            "$ref": "#/$defs/types/scalar"
-                                        }
-                                    }
-                                ]
-                            },
-                            "^provider$": {
-                                "$ref": "#/$defs/types/variable"
-                            },
-                            "^global$": {
-                                "$ref": "#/$defs/types/variable"
-                            }
-                        },
-                        "additionalProperties": false
-                    },
-                    {
-                        "type": [
-                            "boolean"
-                        ]
-                    }
-                ],
-                "default": {
-                    "enabled": true,
-                    "fallbacks": [],
-                    "logging": false,
-                    "formatter": "translator.formatter.default",
-                    "cache_dir": "%kernel.cache_dir%/translations",
-                    "default_path": "%kernel.project_dir%/translations",
-                    "paths": [],
-                    "pseudo_localization": {
-                        "enabled": false,
-                        "accents": true,
-                        "expansion_factor": 1,
-                        "brackets": true,
-                        "parse_html": false,
-                        "localizable_html_attributes": []
-                    },
-                    "providers": [],
-                    "globals": []
-                }
-            },
-            "turbo": {
-                "$ref": "#/$defs/types/object_null",
-                "properties": {
-                    "broadcast": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "enabled": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": true
-                                    },
-                                    "entity_template_prefixes": {
-                                        "$ref": "#/$defs/types/array_null",
-                                        "items": {
-                                            "$ref": "#/$defs/types/scalar"
-                                        },
-                                        "default": {
-                                            "App\\Entity\\": "broadcast/"
-                                        }
-                                    },
-                                    "doctrine_orm": {
-                                        "anyOf": [
-                                            {
-                                                "$ref": "#/$defs/types/object_null",
-                                                "properties": {
-                                                    "enabled": {
-                                                        "$ref": "#/$defs/types/boolean",
-                                                        "default": true
-                                                    }
-                                                },
-                                                "additionalProperties": false
-                                            },
-                                            {
-                                                "type": [
-                                                    "boolean"
-                                                ]
-                                            }
-                                        ],
-                                        "default": {
-                                            "enabled": true
-                                        },
-                                        "description": "Enable the Doctrine ORM integration"
-                                    }
-                                },
-                                "additionalProperties": false
-                            },
-                            {
-                                "type": [
-                                    "boolean"
-                                ]
-                            }
-                        ],
-                        "default": {
-                            "enabled": true,
-                            "entity_template_prefixes": {
-                                "App\\Entity\\": "broadcast/"
-                            },
-                            "doctrine_orm": {
-                                "enabled": true
-                            }
-                        }
-                    },
-                    "default_transport": {
-                        "$ref": "#/$defs/types/scalar",
-                        "default": "default"
-                    },
-                    "mercure": {
-                        "$ref": "#/$defs/types/object_null",
-                        "properties": {
-                            "ignore_cookie_domain_errors": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": false,
-                                "description": "Render nothing and log a warning, instead of failing, when the authorization cookie of a private stream source cannot be created because the page is served on another domain than the hub"
-                            }
-                        },
-                        "additionalProperties": false,
-                        "default": {
-                            "ignore_cookie_domain_errors": false
-                        }
                     }
                 },
                 "additionalProperties": false
@@ -11111,271 +9903,6 @@
                     },
                     "^path$": {
                         "$ref": "#/$defs/types/variable"
-                    }
-                },
-                "additionalProperties": false
-            },
-            "twig_extra": {
-                "$ref": "#/$defs/types/object_null",
-                "properties": {
-                    "cache": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "enabled": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": false
-                                    }
-                                },
-                                "additionalProperties": false
-                            },
-                            {
-                                "type": [
-                                    "boolean"
-                                ]
-                            }
-                        ],
-                        "default": {
-                            "enabled": false
-                        }
-                    },
-                    "html": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "enabled": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": false
-                                    }
-                                },
-                                "additionalProperties": false
-                            },
-                            {
-                                "type": [
-                                    "boolean"
-                                ]
-                            }
-                        ],
-                        "default": {
-                            "enabled": false
-                        }
-                    },
-                    "markdown": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "enabled": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": false
-                                    }
-                                },
-                                "additionalProperties": false
-                            },
-                            {
-                                "type": [
-                                    "boolean"
-                                ]
-                            }
-                        ],
-                        "default": {
-                            "enabled": false
-                        }
-                    },
-                    "intl": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "enabled": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": false
-                                    }
-                                },
-                                "additionalProperties": false
-                            },
-                            {
-                                "type": [
-                                    "boolean"
-                                ]
-                            }
-                        ],
-                        "default": {
-                            "enabled": false
-                        }
-                    },
-                    "cssinliner": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "enabled": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": false
-                                    }
-                                },
-                                "additionalProperties": false
-                            },
-                            {
-                                "type": [
-                                    "boolean"
-                                ]
-                            }
-                        ],
-                        "default": {
-                            "enabled": false
-                        }
-                    },
-                    "inky": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "enabled": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": false
-                                    }
-                                },
-                                "additionalProperties": false
-                            },
-                            {
-                                "type": [
-                                    "boolean"
-                                ]
-                            }
-                        ],
-                        "default": {
-                            "enabled": false
-                        }
-                    },
-                    "string": {
-                        "anyOf": [
-                            {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "enabled": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": false
-                                    }
-                                },
-                                "additionalProperties": false
-                            },
-                            {
-                                "type": [
-                                    "boolean"
-                                ]
-                            }
-                        ],
-                        "default": {
-                            "enabled": false
-                        }
-                    },
-                    "commonmark": {
-                        "$ref": "#/$defs/types/object_null",
-                        "properties": {
-                            "renderer": {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "block_separator": {
-                                        "$ref": "#/$defs/types/scalar"
-                                    },
-                                    "inner_separator": {
-                                        "$ref": "#/$defs/types/scalar"
-                                    },
-                                    "soft_break": {
-                                        "$ref": "#/$defs/types/scalar"
-                                    }
-                                },
-                                "additionalProperties": false,
-                                "description": "Array of options for rendering HTML."
-                            },
-                            "html_input": {
-                                "anyOf": [
-                                    {
-                                        "enum": [
-                                            "strip",
-                                            "allow",
-                                            "escape"
-                                        ]
-                                    },
-                                    {
-                                        "$ref": "#/$defs/types/param"
-                                    }
-                                ],
-                                "description": "How to handle HTML input."
-                            },
-                            "allow_unsafe_links": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": true,
-                                "description": "Remove risky link and image URLs by setting this to false."
-                            },
-                            "max_nesting_level": {
-                                "$ref": "#/$defs/types/integer",
-                                "default": 9223372036854775807,
-                                "description": "The maximum nesting level for blocks."
-                            },
-                            "max_delimiters_per_line": {
-                                "$ref": "#/$defs/types/integer",
-                                "default": 9223372036854775807,
-                                "description": "The maximum number of strong/emphasis delimiters per line."
-                            },
-                            "slug_normalizer": {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "instance": {
-                                        "$ref": "#/$defs/types/variable"
-                                    },
-                                    "max_length": {
-                                        "$ref": "#/$defs/types/integer",
-                                        "default": 255
-                                    },
-                                    "unique": {
-                                        "$ref": "#/$defs/types/variable"
-                                    }
-                                },
-                                "additionalProperties": false,
-                                "description": "Array of options for configuring how URL-safe slugs are created."
-                            },
-                            "commonmark": {
-                                "$ref": "#/$defs/types/object_null",
-                                "properties": {
-                                    "enable_em": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": true
-                                    },
-                                    "enable_strong": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": true
-                                    },
-                                    "use_asterisk": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": true
-                                    },
-                                    "use_underscore": {
-                                        "$ref": "#/$defs/types/boolean",
-                                        "default": true
-                                    },
-                                    "unordered_list_markers": {
-                                        "$ref": "#/$defs/types/array_null",
-                                        "items": {
-                                            "$ref": "#/$defs/types/scalar"
-                                        },
-                                        "default": [
-                                            [
-                                                "-",
-                                                "*",
-                                                "+"
-                                            ]
-                                        ]
-                                    }
-                                },
-                                "additionalProperties": false,
-                                "description": "Array of options for configuring the CommonMark core extension."
-                            }
-                        },
-                        "additionalProperties": true
                     }
                 },
                 "additionalProperties": false
@@ -11601,29 +10128,6 @@
                     "auto_mapping": []
                 }
             },
-            "web_link": {
-                "anyOf": [
-                    {
-                        "$ref": "#/$defs/types/object_null",
-                        "properties": {
-                            "enabled": {
-                                "$ref": "#/$defs/types/boolean",
-                                "default": true
-                            }
-                        },
-                        "additionalProperties": false
-                    },
-                    {
-                        "type": [
-                            "boolean"
-                        ]
-                    }
-                ],
-                "default": {
-                    "enabled": true
-                },
-                "description": "Web links configuration"
-            },
             "web_profiler": {
                 "$ref": "#/$defs/types/object_null",
                 "properties": {
@@ -11692,17 +10196,11 @@
         "http_client": {
             "$ref": "#/$defs/nodes/http_client"
         },
-        "mailer": {
-            "$ref": "#/$defs/nodes/mailer"
-        },
         "messenger": {
             "$ref": "#/$defs/nodes/messenger"
         },
         "monolog": {
             "$ref": "#/$defs/nodes/monolog"
-        },
-        "notifier": {
-            "$ref": "#/$defs/nodes/notifier"
         },
         "phem": {
             "$ref": "#/$defs/nodes/phem"
@@ -11719,35 +10217,20 @@
         "security": {
             "$ref": "#/$defs/nodes/security"
         },
-        "serializer": {
-            "$ref": "#/$defs/nodes/serializer"
-        },
         "stimulus": {
             "$ref": "#/$defs/nodes/stimulus"
         },
         "symfonycasts_tailwind": {
             "$ref": "#/$defs/nodes/symfonycasts_tailwind"
         },
-        "translation": {
-            "$ref": "#/$defs/nodes/translation"
-        },
-        "turbo": {
-            "$ref": "#/$defs/nodes/turbo"
-        },
         "twig": {
             "$ref": "#/$defs/nodes/twig"
-        },
-        "twig_extra": {
-            "$ref": "#/$defs/nodes/twig_extra"
         },
         "type_info": {
             "$ref": "#/$defs/nodes/type_info"
         },
         "validation": {
             "$ref": "#/$defs/nodes/validation"
-        },
-        "web_link": {
-            "$ref": "#/$defs/nodes/web_link"
         },
         "when@dev": {
             "$ref": "#/$defs/types/object_null",
@@ -11777,9 +10260,6 @@
                     "$ref": "#/$defs/nodes/http_client"
                 },
                 "imports": true,
-                "mailer": {
-                    "$ref": "#/$defs/nodes/mailer"
-                },
                 "maker": {
                     "$ref": "#/$defs/nodes/maker"
                 },
@@ -11788,9 +10268,6 @@
                 },
                 "monolog": {
                     "$ref": "#/$defs/nodes/monolog"
-                },
-                "notifier": {
-                    "$ref": "#/$defs/nodes/notifier"
                 },
                 "parameters": true,
                 "phem": {
@@ -11808,9 +10285,6 @@
                 "security": {
                     "$ref": "#/$defs/nodes/security"
                 },
-                "serializer": {
-                    "$ref": "#/$defs/nodes/serializer"
-                },
                 "services": true,
                 "stimulus": {
                     "$ref": "#/$defs/nodes/stimulus"
@@ -11818,26 +10292,14 @@
                 "symfonycasts_tailwind": {
                     "$ref": "#/$defs/nodes/symfonycasts_tailwind"
                 },
-                "translation": {
-                    "$ref": "#/$defs/nodes/translation"
-                },
-                "turbo": {
-                    "$ref": "#/$defs/nodes/turbo"
-                },
                 "twig": {
                     "$ref": "#/$defs/nodes/twig"
-                },
-                "twig_extra": {
-                    "$ref": "#/$defs/nodes/twig_extra"
                 },
                 "type_info": {
                     "$ref": "#/$defs/nodes/type_info"
                 },
                 "validation": {
                     "$ref": "#/$defs/nodes/validation"
-                },
-                "web_link": {
-                    "$ref": "#/$defs/nodes/web_link"
                 },
                 "web_profiler": {
                     "$ref": "#/$defs/nodes/web_profiler"
@@ -11870,17 +10332,11 @@
                     "$ref": "#/$defs/nodes/http_client"
                 },
                 "imports": true,
-                "mailer": {
-                    "$ref": "#/$defs/nodes/mailer"
-                },
                 "messenger": {
                     "$ref": "#/$defs/nodes/messenger"
                 },
                 "monolog": {
                     "$ref": "#/$defs/nodes/monolog"
-                },
-                "notifier": {
-                    "$ref": "#/$defs/nodes/notifier"
                 },
                 "parameters": true,
                 "phem": {
@@ -11898,9 +10354,6 @@
                 "security": {
                     "$ref": "#/$defs/nodes/security"
                 },
-                "serializer": {
-                    "$ref": "#/$defs/nodes/serializer"
-                },
                 "services": true,
                 "stimulus": {
                     "$ref": "#/$defs/nodes/stimulus"
@@ -11908,26 +10361,14 @@
                 "symfonycasts_tailwind": {
                     "$ref": "#/$defs/nodes/symfonycasts_tailwind"
                 },
-                "translation": {
-                    "$ref": "#/$defs/nodes/translation"
-                },
-                "turbo": {
-                    "$ref": "#/$defs/nodes/turbo"
-                },
                 "twig": {
                     "$ref": "#/$defs/nodes/twig"
-                },
-                "twig_extra": {
-                    "$ref": "#/$defs/nodes/twig_extra"
                 },
                 "type_info": {
                     "$ref": "#/$defs/nodes/type_info"
                 },
                 "validation": {
                     "$ref": "#/$defs/nodes/validation"
-                },
-                "web_link": {
-                    "$ref": "#/$defs/nodes/web_link"
                 },
                 "web_profiler": {
                     "$ref": "#/$defs/nodes/web_profiler"
@@ -11961,17 +10402,11 @@
                 "http_client": {
                     "$ref": "#/$defs/nodes/http_client"
                 },
-                "mailer": {
-                    "$ref": "#/$defs/nodes/mailer"
-                },
                 "messenger": {
                     "$ref": "#/$defs/nodes/messenger"
                 },
                 "monolog": {
                     "$ref": "#/$defs/nodes/monolog"
-                },
-                "notifier": {
-                    "$ref": "#/$defs/nodes/notifier"
                 },
                 "phem": {
                     "$ref": "#/$defs/nodes/phem"
@@ -11988,35 +10423,20 @@
                 "security": {
                     "$ref": "#/$defs/nodes/security"
                 },
-                "serializer": {
-                    "$ref": "#/$defs/nodes/serializer"
-                },
                 "stimulus": {
                     "$ref": "#/$defs/nodes/stimulus"
                 },
                 "symfonycasts_tailwind": {
                     "$ref": "#/$defs/nodes/symfonycasts_tailwind"
                 },
-                "translation": {
-                    "$ref": "#/$defs/nodes/translation"
-                },
-                "turbo": {
-                    "$ref": "#/$defs/nodes/turbo"
-                },
                 "twig": {
                     "$ref": "#/$defs/nodes/twig"
-                },
-                "twig_extra": {
-                    "$ref": "#/$defs/nodes/twig_extra"
                 },
                 "type_info": {
                     "$ref": "#/$defs/nodes/type_info"
                 },
                 "validation": {
                     "$ref": "#/$defs/nodes/validation"
-                },
-                "web_link": {
-                    "$ref": "#/$defs/nodes/web_link"
                 }
             }
         }

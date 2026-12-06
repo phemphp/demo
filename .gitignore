@@ -12,7 +12,7 @@
 ###< symfony/framework-bundle ###
 
 ###> phpunit/phpunit ###
-/phpunit.xml
+/etc/phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
 
@@ -20,3 +20,7 @@
 /public/assets/
 /assets/vendor/
 ###< symfony/asset-mapper ###
+
+# Regenerated when the container is rebuilt in debug mode
+/config/reference.php
+/config/schema.json

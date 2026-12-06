@@ -20,7 +20,14 @@ function Document(string $title, Html $children): Node
                     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;700&display=swap" />
                 </Head>
                 {{ head() }}
+                {{ theme_script() }}
                 {{ importmap('app') }}
+                {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
+                {% if frankenphp_hot_reload %}
+                    <meta name="frankenphp-hot-reload:url" content={{ frankenphp_hot_reload }} />
+                    <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
+                    <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
+                {% endif %}
             </head>
             <body className="min-h-screen bg-paper font-sans text-ink antialiased">
                 <Root>{{ children }}</Root>

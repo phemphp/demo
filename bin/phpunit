@@ -1,4 +1,8 @@
 #!/usr/bin/env php
 <?php
 
+// PHPUnit looks for its configuration in the working directory only.
+// An option given on the command line comes later and replaces this one.
+array_splice($_SERVER['argv'], 1, 0, ['--configuration', dirname(__DIR__).'/etc']);
+
 require dirname(__DIR__).'/vendor/phpunit/phpunit/phpunit';

@@ -189,23 +189,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         base_urls?: Param|string|list<scalar|Param|null>,
  *     }>,
  * }
- * @psalm-type SerializerConfig = bool|array{
- *     enabled?: bool|Param, // Resolved at compile time // Default: true
- *     enable_attributes?: bool|Param, // Resolved at compile time // Default: true
- *     name_converter?: scalar|Param|null, // Resolved at compile time
- *     circular_reference_handler?: scalar|Param|null, // Resolved at compile time
- *     max_depth_handler?: scalar|Param|null, // Resolved at compile time
- *     mapping?: array{
- *         paths?: list<scalar|Param|null>,
- *     },
- *     default_context?: array<string, mixed>,
- *     named_serializers?: array<string, array{ // Default: []
- *         name_converter?: scalar|Param|null, // Resolved at compile time
- *         default_context?: array<string, mixed>,
- *         include_built_in_normalizers?: bool|Param, // Whether to include the built-in normalizers // Resolved at compile time // Default: true
- *         include_built_in_encoders?: bool|Param, // Whether to include the built-in encoders // Resolved at compile time // Default: true
- *     }>,
- * }
  * @psalm-type ValidationConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
  *     enable_attributes?: bool|Param, // Resolved at compile time // Default: true
@@ -224,37 +207,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     auto_mapping?: array<string, array{ // Default: []
  *         services?: list<scalar|Param|null>,
  *     }>,
- * }
- * @psalm-type TranslationConfig = bool|array{
- *     enabled?: bool|Param, // Resolved at compile time // Default: true
- *     fallbacks?: Param|string|list<scalar|Param|null>,
- *     logging?: bool|Param, // Resolved at compile time // Default: false
- *     formatter?: scalar|Param|null, // Resolved at compile time // Default: "translator.formatter.default"
- *     cache_dir?: scalar|Param|null, // Default: "%kernel.cache_dir%/translations"
- *     default_path?: scalar|Param|null, // The default path used to load translations. // Resolved at compile time // Default: "%kernel.project_dir%/translations"
- *     paths?: list<scalar|Param|null>,
- *     pseudo_localization?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         accents?: bool|Param, // Default: true
- *         expansion_factor?: float|Param, // Default: 1.0
- *         brackets?: bool|Param, // Default: true
- *         parse_html?: bool|Param, // Default: false
- *         localizable_html_attributes?: list<scalar|Param|null>,
- *     },
- *     providers?: array<string, array{ // Default: []
- *         dsn?: scalar|Param|null,
- *         domains?: array<string, scalar|Param|null>,
- *         locales?: list<scalar|Param|null>,
- *     }>,
- *     globals?: array<string, Param|string|array{ // Default: []
- *         value?: mixed,
- *         message?: string|Param,
- *         parameters?: array<string, scalar|Param|null>,
- *         domain?: string|Param,
- *     }>,
- * }
- * @psalm-type WebLinkConfig = bool|array{ // Web links configuration
- *     enabled?: bool|Param, // Resolved at compile time // Default: true
  * }
  * @psalm-type MessengerConfig = bool|array{
  *     enabled?: bool|Param, // Resolved at compile time // Default: true
@@ -482,82 +434,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         },
  *     }>,
  * }
- * @psalm-type MailerConfig = bool|array{
- *     enabled?: bool|Param, // Resolved at compile time // Default: true
- *     message_bus?: scalar|Param|null, // The message bus to use. Defaults to the default bus if the Messenger component is installed. // Resolved at compile time // Default: null
- *     dsn?: scalar|Param|null, // Default: null
- *     transports?: array<string, Param|string|array{ // Default: []
- *         dsn?: scalar|Param|null,
- *         rate_limiter?: scalar|Param|null, // Rate limiter name used to limit the number of messages sent through this transport; when the limit is exceeded, sending fails with a RateLimitExceededException. // Resolved at compile time // Default: null
- *     }>,
- *     envelope?: array{ // Mailer Envelope configuration
- *         sender?: scalar|Param|null,
- *         recipients?: Param|string|list<scalar|Param|null>,
- *         allowed_recipients?: Param|string|list<scalar|Param|null>,
- *     },
- *     headers?: array<string, Param|string|array{ // Default: []
- *         value?: mixed,
- *     }>,
- *     tracking?: array{ // Default open/click tracking for every message that does not carry an explicit "X-Track" header; null keeps each provider's default. An "X-Track" entry in the "headers" option wins over this one.
- *         opens?: true|false|Param|null, // Default: null
- *         clicks?: true|false|Param|null, // Default: null
- *     },
- *     dkim_signer?: bool|array{ // DKIM signer configuration
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         key?: scalar|Param|null, // Key content, or path to key (in PEM format with the `file://` prefix) // Default: ""
- *         domain?: scalar|Param|null, // Default: ""
- *         select?: scalar|Param|null, // Default: ""
- *         passphrase?: scalar|Param|null, // The private key passphrase // Default: ""
- *         options?: array<string, mixed>,
- *     },
- *     smime_signer?: bool|array{ // S/MIME signer configuration
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         key?: scalar|Param|null, // Path to key (in PEM format) // Default: ""
- *         certificate?: scalar|Param|null, // Path to certificate (in PEM format without the `file://` prefix) // Default: ""
- *         passphrase?: scalar|Param|null, // The private key passphrase // Default: null
- *         extra_certificates?: scalar|Param|null, // Default: null
- *         sign_options?: int|Param, // Default: null
- *     },
- *     smime_encrypter?: bool|array{ // S/MIME encrypter configuration
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         repository?: scalar|Param|null, // S/MIME certificate repository service. This service shall implement the `Symfony\Component\Mailer\EventListener\SmimeCertificateRepositoryInterface`. // Resolved at compile time // Default: ""
- *         certificates?: array<string, scalar|Param|null>,
- *         on_missing_certificate?: "send_unencrypted"|"fail"|"encrypt"|"skip"|Param, // Default behavior when a recipient has no S/MIME certificate: "send_unencrypted" (send the message unencrypted, deprecated since 8.2), "fail" (throw an exception), "encrypt" (encrypt for the recipients that have a certificate, the others receive an unreadable message), "skip" (encrypt for the recipients that have a certificate and drop the others from the envelope; note that "mailer.envelope.recipients" is applied afterwards and overrides that list). Can be overridden per message by setting the "X-SMime-Encrypt" header to one of these values. // Default: "send_unencrypted"
- *         encrypt_for_sender?: bool|Param, // Also encrypt for the sender, when a certificate is available for its address, so that the sender can read the messages it sent. // Default: false
- *         cipher?: int|Param, // A set of algorithms used to encrypt the message // Default: null
- *     },
- *     pgp_signer?: bool|array{ // PGP/MIME signer configuration
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         secret_key?: scalar|Param|null, // Path to the secret key (ASCII armored format without the `file://` prefix) // Default: ""
- *         public_key?: scalar|Param|null, // Path to the public key (ASCII armored format without the `file://` prefix) // Default: null
- *         passphrase?: scalar|Param|null, // The secret key passphrase // Default: null
- *         binary?: scalar|Param|null, // Path to the GnuPG binary // Default: "gpg"
- *         digest_algorithm?: "SHA224"|"SHA256"|"SHA384"|"SHA512"|Param, // The digest algorithm used to sign the message // Default: "SHA512"
- *     },
- *     pgp_encrypter?: bool|array{ // PGP/MIME encrypter configuration
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         repository?: scalar|Param|null, // Service or class implementing `Symfony\Component\Mailer\EventListener\PgpPublicKeyRepositoryInterface` to provide recipient PGP public keys. // Resolved at compile time // Default: ""
- *         keys?: array<string, scalar|Param|null>,
- *         binary?: scalar|Param|null, // Path to the GnuPG binary // Default: "gpg"
- *         cipher_algorithm?: "AES"|"AES192"|"AES256"|"TWOFISH"|"CAMELLIA128"|"CAMELLIA192"|"CAMELLIA256"|Param, // The cipher algorithm used to encrypt the message // Default: "AES256"
- *         timeout?: float|Param, // Timeout in seconds for the GPG process (null for no timeout) // Default: 60.0
- *         hide_recipients?: bool|Param, // Hide every recipient's key ID in the encrypted message (gpg --hidden-recipient-file). Recipients listed in the Bcc header are always hidden regardless of this option; set it to true to also hide To and Cc recipients. // Default: false
- *         on_missing_key?: "fail"|"encrypt"|"skip"|Param, // Default behavior when a recipient has no PGP public key: "fail" (throw an exception), "encrypt" (encrypt for the recipients that have a key, the others receive an unreadable message), "skip" (encrypt for the recipients that have a key and drop the others from the envelope; note that "mailer.envelope.recipients" is applied afterwards and overrides that list). The message is never sent unencrypted. Can be overridden per message by setting the "X-Pgp-Encrypt" header to one of these values. // Default: "fail"
- *         encrypt_for_sender?: bool|Param, // Also encrypt for the sender, when a public key is available for its address, so that the sender can read the messages it sent. // Default: false
- *     },
- * }
- * @psalm-type NotifierConfig = bool|array{
- *     enabled?: bool|Param, // Resolved at compile time // Default: true
- *     message_bus?: scalar|Param|null, // The message bus to use. Defaults to the default bus if the Messenger component is installed. // Resolved at compile time // Default: null
- *     chatter_transports?: array<string, scalar|Param|null>,
- *     texter_transports?: array<string, scalar|Param|null>,
- *     notification_on_failed_messages?: bool|Param, // Resolved at compile time // Default: false
- *     channel_policy?: array<string, Param|string|list<scalar|Param|null>>,
- *     admin_recipients?: list<array{ // Default: []
- *         email?: scalar|Param|null,
- *         phone?: scalar|Param|null, // Default: ""
- *     }>,
- * }
  * @psalm-type FrameworkConfig = array{
  *     secret?: scalar|Param|null, // A secret that must not change. The options that sign data default to it and take a list of secrets to rotate theirs.
  *     http_method_override?: bool|Param, // Set true to enable support for the '_method' request parameter to determine the intended HTTP method on POST requests. // Resolved at compile time // Default: false
@@ -634,21 +510,21 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     router?: RouterConfig,
  *     assets?: AssetConfig,
  *     asset_mapper?: AssetMapperConfig,
- *     translator?: TranslationConfig,
+ *     translator?: mixed,
  *     validation?: ValidationConfig,
- *     serializer?: SerializerConfig,
+ *     serializer?: mixed,
  *     property_access?: PropertyAccessConfig,
  *     type_info?: TypeInfoConfig,
  *     property_info?: PropertyInfoConfig,
  *     cache?: CacheConfig,
- *     web_link?: WebLinkConfig,
+ *     web_link?: mixed,
  *     lock?: mixed,
  *     semaphore?: mixed,
  *     messenger?: MessengerConfig,
  *     scheduler?: mixed,
  *     http_client?: HttpClientConfig,
- *     mailer?: MailerConfig,
- *     notifier?: NotifierConfig,
+ *     mailer?: mixed,
+ *     notifier?: mixed,
  *     rate_limiter?: mixed,
  *     uid?: mixed,
  *     html_sanitizer?: mixed,
@@ -1145,66 +1021,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  * @psalm-type StimulusConfig = array{
  *     controller_paths?: list<scalar|Param|null>,
  *     controllers_json?: scalar|Param|null, // Default: "%kernel.project_dir%/assets/controllers.json"
- * }
- * @psalm-type TurboConfig = array{
- *     broadcast?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: true
- *         entity_template_prefixes?: list<scalar|Param|null>,
- *         doctrine_orm?: bool|array{ // Enable the Doctrine ORM integration
- *             enabled?: bool|Param, // Resolved at compile time // Default: true
- *         },
- *     },
- *     default_transport?: scalar|Param|null, // Default: "default"
- *     mercure?: array{
- *         ignore_cookie_domain_errors?: bool|Param, // Render nothing and log a warning, instead of failing, when the authorization cookie of a private stream source cannot be created because the page is served on another domain than the hub // Default: false
- *     },
- * }
- * @psalm-type TwigExtraConfig = array{
- *     cache?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     html?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     markdown?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     intl?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     cssinliner?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     inky?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     string?: bool|array{
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *     },
- *     commonmark?: array{
- *         renderer?: array{ // Array of options for rendering HTML.
- *             block_separator?: scalar|Param|null,
- *             inner_separator?: scalar|Param|null,
- *             soft_break?: scalar|Param|null,
- *         },
- *         html_input?: "strip"|"allow"|"escape"|Param, // How to handle HTML input.
- *         allow_unsafe_links?: bool|Param, // Remove risky link and image URLs by setting this to false. // Default: true
- *         max_nesting_level?: int|Param, // The maximum nesting level for blocks. // Default: 9223372036854775807
- *         max_delimiters_per_line?: int|Param, // The maximum number of strong/emphasis delimiters per line. // Default: 9223372036854775807
- *         slug_normalizer?: array{ // Array of options for configuring how URL-safe slugs are created.
- *             instance?: mixed,
- *             max_length?: int|Param, // Default: 255
- *             unique?: mixed,
- *         },
- *         commonmark?: array{ // Array of options for configuring the CommonMark core extension.
- *             enable_em?: bool|Param, // Default: true
- *             enable_strong?: bool|Param, // Default: true
- *             use_asterisk?: bool|Param, // Default: true
- *             use_underscore?: bool|Param, // Default: true
- *             unordered_list_markers?: list<scalar|Param|null>,
- *         },
- *         ...<string, mixed>
- *     },
  * }
  * @psalm-type SecurityConfig = array{
  *     access_denied_url?: scalar|Param|null, // Default: null
@@ -1897,25 +1713,18 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     router?: RouterConfig,
  *     cache?: CacheConfig,
  *     asset?: AssetConfig,
- *     serializer?: SerializerConfig,
  *     validation?: ValidationConfig,
- *     translation?: TranslationConfig,
- *     web_link?: WebLinkConfig,
  *     messenger?: MessengerConfig,
  *     type_info?: TypeInfoConfig,
  *     property_access?: PropertyAccessConfig,
  *     property_info?: PropertyInfoConfig,
  *     asset_mapper?: AssetMapperConfig,
  *     http_client?: HttpClientConfig,
- *     mailer?: MailerConfig,
- *     notifier?: NotifierConfig,
  *     framework?: FrameworkConfig,
  *     doctrine?: DoctrineConfig,
  *     doctrine_migrations?: DoctrineMigrationsConfig,
  *     twig?: TwigConfig,
  *     stimulus?: StimulusConfig,
- *     turbo?: TurboConfig,
- *     twig_extra?: TwigExtraConfig,
  *     security?: SecurityConfig,
  *     monolog?: MonologConfig,
  *     phem?: PhemConfig,
@@ -1927,18 +1736,13 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
  *         asset?: AssetConfig,
- *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
- *         translation?: TranslationConfig,
- *         web_link?: WebLinkConfig,
  *         messenger?: MessengerConfig,
  *         type_info?: TypeInfoConfig,
  *         property_access?: PropertyAccessConfig,
  *         property_info?: PropertyInfoConfig,
  *         asset_mapper?: AssetMapperConfig,
  *         http_client?: HttpClientConfig,
- *         mailer?: MailerConfig,
- *         notifier?: NotifierConfig,
  *         framework?: FrameworkConfig,
  *         doctrine?: DoctrineConfig,
  *         doctrine_migrations?: DoctrineMigrationsConfig,
@@ -1946,8 +1750,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         twig?: TwigConfig,
  *         web_profiler?: WebProfilerConfig,
  *         stimulus?: StimulusConfig,
- *         turbo?: TurboConfig,
- *         twig_extra?: TwigExtraConfig,
  *         security?: SecurityConfig,
  *         monolog?: MonologConfig,
  *         maker?: MakerConfig,
@@ -1961,25 +1763,18 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
  *         asset?: AssetConfig,
- *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
- *         translation?: TranslationConfig,
- *         web_link?: WebLinkConfig,
  *         messenger?: MessengerConfig,
  *         type_info?: TypeInfoConfig,
  *         property_access?: PropertyAccessConfig,
  *         property_info?: PropertyInfoConfig,
  *         asset_mapper?: AssetMapperConfig,
  *         http_client?: HttpClientConfig,
- *         mailer?: MailerConfig,
- *         notifier?: NotifierConfig,
  *         framework?: FrameworkConfig,
  *         doctrine?: DoctrineConfig,
  *         doctrine_migrations?: DoctrineMigrationsConfig,
  *         twig?: TwigConfig,
  *         stimulus?: StimulusConfig,
- *         turbo?: TurboConfig,
- *         twig_extra?: TwigExtraConfig,
  *         security?: SecurityConfig,
  *         monolog?: MonologConfig,
  *         phem?: PhemConfig,
@@ -1992,26 +1787,19 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         router?: RouterConfig,
  *         cache?: CacheConfig,
  *         asset?: AssetConfig,
- *         serializer?: SerializerConfig,
  *         validation?: ValidationConfig,
- *         translation?: TranslationConfig,
- *         web_link?: WebLinkConfig,
  *         messenger?: MessengerConfig,
  *         type_info?: TypeInfoConfig,
  *         property_access?: PropertyAccessConfig,
  *         property_info?: PropertyInfoConfig,
  *         asset_mapper?: AssetMapperConfig,
  *         http_client?: HttpClientConfig,
- *         mailer?: MailerConfig,
- *         notifier?: NotifierConfig,
  *         framework?: FrameworkConfig,
  *         doctrine?: DoctrineConfig,
  *         doctrine_migrations?: DoctrineMigrationsConfig,
  *         twig?: TwigConfig,
  *         web_profiler?: WebProfilerConfig,
  *         stimulus?: StimulusConfig,
- *         turbo?: TurboConfig,
- *         twig_extra?: TwigExtraConfig,
  *         security?: SecurityConfig,
  *         monolog?: MonologConfig,
  *         phem?: PhemConfig,

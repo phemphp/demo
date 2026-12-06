@@ -13,6 +13,6 @@ workers:
     tailwind:
         cmd: ['symfony', 'console', 'tailwind:build', '--watch']
     # Consume async messages, and restart the worker when the code changes
-    #messenger_consume_async:
-    #    cmd: ['symfony', 'console', 'messenger:consume', 'async']
-    #    watch: ['config', 'src', 'templates', 'vendor/composer/installed.json']
+    # messenger_consume_async:
+    #     cmd: ['symfony', 'console', 'messenger:consume', 'async']
+    #     watch: ['config', 'src', 'templates', 'vendor/composer/installed.json']

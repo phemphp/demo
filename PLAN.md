@@ -12,12 +12,12 @@ and accessible app without hand-written JavaScript. Every screen uses the Base U
 ## 2. Repository and dependency
 
 - This is a separate repository (`phemphp/demo`). It gets Phem only through Composer:
-  `phem/phem:^0.15` from Packagist.
+  `phem/phem:^0.16` from Packagist.
 - The demo uses only the public API of `phem/phem` and `Phem\Ui`, the same as a real app.
 - A feature that is not released yet waits for the next phem release. Then run
   `composer update phem/phem`. Each phem release gives the demo a small upgrade, and the demo
   works as a smoke test of that release.
-- Deferred until a release: `phem:prefetch` (milestones 4 and 7) and `#[Id]`.
+- Since 0.16: `phem:prefetch` (milestones 4 and 7) and `#[Id]` are available.
 
 ### Work against a local phem checkout (optional, never committed)
 
@@ -49,7 +49,7 @@ Remove the path repository before you commit. CI installs `phem/phem` from Packa
 | Database | PostgreSQL (SQLite for tests), Doctrine, Foundry fixtures |
 | Security | Symfony Security (form login, `scheb/2fa-totp` for the OTP step), RateLimiter |
 | Tests | PHPUnit, Phem component tests, Playwright for the real-time and drag-and-drop flows |
-| Dev | `compose.yaml` (FrankenPHP and Postgres), `make up`, `make seed` |
+| Dev | `etc/docker/compose.yaml` (FrankenPHP and Postgres), `make up`, `make seed` |
 
 ## 4. Domain model
 
@@ -239,6 +239,10 @@ Each milestone is a usable app, so you can stop or demo after any of them.
 1. **Skeleton (½ day):** Symfony `--webapp` and `phem/phem` (done), Tailwind and the UI theme,
    FrankenPHP and Postgres in Docker, `AppShell` with Menubar and the theme Switch, login.
    *Done:* sign in and see an empty projects page.
+   *State:* done, except FrankenPHP: Postgres runs in Docker (`make up`), and the app runs on
+   `symfony serve` with the phemc and Tailwind workers. The FrankenPHP container comes with
+   Mercure in milestone 3. The theme switch is three buttons on `phem-theme`: a `SwitchRoot`
+   cannot follow the theme controller yet.
 2. **Data and board (1–2 days):** entities, fixtures (3 users, 2 projects, 40 tasks),
    `BoardPage` with columns and cards, ContextMenu and Menu on a card, AlertDialog to archive,
    Toast with undo. *Done:* move a card with the Menu ("Move to…").
@@ -262,7 +266,7 @@ Each milestone is a usable app, so you can stop or demo after any of them.
    coding agents (points to `vendor/bin/phemc docs cheatsheet` and the phem MCP server),
    deployment.
 
-After the next phem release: add `phem:prefetch="mount"` to the task links and to the main
+Add `phem:prefetch="mount"` to the task links and to the main
 navigation.
 
 ## 10. Demo script (5 minutes)
