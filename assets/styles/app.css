@@ -6,7 +6,7 @@
 @import "../../vendor/phem/phem/assets/ui/theme.css";
 
 /*
- * Phem Tasks design system: cream paper, black ink, thick borders, hard shadows, square corners.
+ * Tasks Manager design system: cream paper, black ink, thick borders, hard shadows, square corners.
  * Text on every color is ink. White text on board blue does not have enough contrast.
  *
  * Paper is the page and ink is the lines and the text, so the dark theme swaps them. Board, mint
@@ -200,6 +200,18 @@
 }
 
 .app-menubar [data-slot="menu-trigger"][data-pressed] {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+}
+
+/* The ⋮ button of a card: on the card, with no shadow. */
+.task-menu-trigger[data-slot="menu-trigger"] {
+    box-shadow: none;
+    background-color: var(--color-card);
+}
+
+.task-menu-trigger[data-slot="menu-trigger"][data-pressed],
+.task-menu-trigger[data-slot="menu-trigger"]:hover {
     background-color: var(--color-ink);
     color: var(--color-paper);
 }

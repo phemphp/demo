@@ -20,8 +20,9 @@ use Symfony\Component\Security\Http\EntryPoint\AuthenticationEntryPointInterface
  */
 final class LoginAuthenticator extends AbstractAuthenticator implements AuthenticationEntryPointInterface
 {
-    public function __construct(private readonly PageUrlGenerator $urls)
-    {
+    public function __construct(
+        private readonly PageUrlGenerator $urls,
+    ) {
     }
 
     public function supports(Request $request): bool
