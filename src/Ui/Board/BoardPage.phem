@@ -21,6 +21,8 @@ use function App\Ui\Layout\AppShell;
  * A change of a task of the project refreshes the board in the other browsers.
  */
 #[Page('/p/{key:project}'), IsGranted('ROLE_USER'), Broadcast(on: [Task::class])]
+// Only the members of the project see its board, and send its events.
+#[IsGranted(ProjectVoter::VIEW, subject: 'project', message: 'You are not a member of this project.')]
 final class BoardPage
 {
     #[Path] public Project $project;
@@ -44,11 +46,6 @@ final class BoardPage
 
     public function mount(): void
     {
-        // Only the members of the project see its board, and send its events.
-        if (!$this->security->isGranted(ProjectVoter::VIEW, $this->project)) {
-            throw new AccessDeniedException('You are not a member of this project.');
-        }
-
         $user = $this->security->getUser();
         \assert($user instanceof User);
 
