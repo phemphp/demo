@@ -1,0 +1,30 @@
+<?phem
+
+namespace App\Ui\Layout;
+
+use Phem\Attribute\Component;
+use Phem\{Head, Html, Node, Root};
+
+#[Component]
+function Document(string $title, Html $children): Node
+{
+    return (
+        <html lang="en">
+            <head>
+                <meta charset="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <Head>
+                    <title>{{ title }} · Phem Tasks</title>
+                    <link rel="preconnect" href="https://fonts.googleapis.com" />
+                    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
+                    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;700&display=swap" />
+                </Head>
+                {{ head() }}
+                {{ importmap('app') }}
+            </head>
+            <body className="min-h-screen bg-paper font-sans text-ink antialiased">
+                <Root>{{ children }}</Root>
+            </body>
+        </html>
+    );
+}

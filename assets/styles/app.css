@@ -1,0 +1,151 @@
+@import "tailwindcss";
+@import "../../vendor/phem/phem/assets/ui/theme.css";
+
+/*
+ * Phem Tasks design system: cream paper, black ink, thick borders, hard shadows, square corners.
+ * Text on every color is ink. White text on board blue does not have enough contrast.
+ */
+@theme {
+    --color-paper: #f4ead7;
+    --color-ink: #141414;
+    --color-card: #ffffff;
+    --color-board: #5b8def;
+    --color-mint: #34c38f;
+    --color-signal: #ffcb2f;
+    --color-faded: #5f5847;
+
+    --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Archivo Black", ui-sans-serif, system-ui, sans-serif;
+
+    --shadow-hard: 8px 8px 0 var(--color-ink);
+    --shadow-hard-sm: 4px 4px 0 var(--color-ink);
+}
+
+/* The Base UI theme variables (see docs/ui.md of phem). */
+:root {
+    --background: var(--color-card);
+    --foreground: var(--color-ink);
+    --popover: var(--color-card);
+    --popover-foreground: var(--color-ink);
+    --primary: var(--color-mint);
+    --primary-foreground: var(--color-ink);
+    --muted: var(--color-paper);
+    --muted-foreground: var(--color-faded);
+    --accent: var(--color-paper);
+    --accent-foreground: var(--color-ink);
+    --destructive: #b42318;
+    --border: var(--color-ink);
+    --input: var(--color-ink);
+    --ring: var(--color-ink);
+    --radius: 0rem;
+
+    --highlight: var(--color-signal);
+    --highlight-foreground: var(--color-ink);
+    --separator: var(--color-ink);
+    --overlay: rgb(20 20 20 / 45%);
+    --link: var(--color-ink);
+    --match: #1f4fbf;
+    --popup-shadow: var(--shadow-hard);
+    --control-height: 3rem;
+}
+
+/*
+ * The shape of the components. These rules are not in a layer, so they win over the classes of
+ * the components: 3 px borders on controls, 4 px on popups, hard offset shadows.
+ */
+[data-slot="button"],
+[data-slot="select-trigger"],
+[data-slot="menu-trigger"],
+[data-slot="toggle-group"],
+[data-slot="toast"] {
+    border-width: 3px;
+    box-shadow: var(--shadow-hard-sm);
+}
+
+[data-slot="button"],
+[data-slot="select-trigger"],
+[data-slot="menu-trigger"],
+[data-slot="toggle"],
+[data-slot="tabs-tab"],
+[data-slot="toast-action"] {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* A pressed button moves onto its shadow. */
+[data-slot="button"]:active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+}
+
+[data-slot="input"],
+[data-slot="field-control"],
+[data-slot="number-field-group"],
+[data-slot="combobox-input-group"],
+[data-slot="checkbox"],
+[data-slot="radio"],
+[data-slot="switch"],
+[data-slot="meter-track"],
+[data-slot="progress-track"],
+[data-slot="slider-track"] {
+    border-width: 3px;
+    border-color: var(--color-ink);
+}
+
+[data-slot="dialog-popup"],
+[data-slot="alert-dialog-popup"],
+[data-slot="popover-popup"],
+[data-slot="menu-popup"],
+[data-slot="select-popup"],
+[data-slot="combobox-popup"],
+[data-slot="preview-card-popup"],
+[data-slot="drawer-popup"] {
+    border-width: 4px;
+    border-color: var(--color-ink);
+}
+
+[data-slot="field-label"],
+[data-slot="select-label"],
+[data-slot="meter-label"],
+[data-slot="progress-label"] {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+/* The focus outline: ink, away from the control, so it shows on every color. */
+:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+}
+
+/* A pressed toggle is ink, like the active link of the menu. */
+[data-slot="toggle"][data-pressed] {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+}
+
+/* A toast is ink with paper text, and its buttons are Signal. */
+[data-slot="toast"] {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+}
+
+[data-slot="toast-title"] {
+    font-family: var(--font-display);
+    text-transform: uppercase;
+    color: var(--color-paper);
+}
+
+[data-slot="toast-description"] {
+    color: var(--color-paper);
+}
+
+[data-slot="toast-close"],
+[data-slot="toast-action"] {
+    background-color: var(--color-signal);
+    color: var(--color-ink);
+    border-color: var(--color-paper);
+    box-shadow: none;
+}
