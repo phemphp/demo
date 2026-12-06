@@ -1,0 +1,87 @@
+<?phem
+
+namespace App\Ui\Layout;
+
+use App\Entity\User;
+use App\Ui\Projects\ProjectsPage;
+use Phem\Attribute\Component;
+use Phem\{Html, Node};
+use Phem\Ui\{Menu, Menubar};
+
+use function Phem\Ui\{Avatar, AvatarFallback, AvatarImage, MenuGroup, MenuGroupLabel, MenuItem, MenuLinkItem, MenuPopup, MenuSeparator, MenuTrigger};
+
+/**
+ * The frame of the signed-in pages: the header with the Menubar, the theme switch and the
+ * account menu, then the page.
+ */
+#[Component]
+function AppShell(string $title, User $user, Html $children): Node
+{
+    $docs = 'https://github.com/phemphp/phem/blob/main/docs/';
+
+    return (
+        <Document title={{ title }}>
+            <div className="mx-auto flex max-w-[1440px] flex-col gap-7 px-4 pt-8 pb-12 sm:px-8">
+                <header className="flex flex-wrap items-center justify-between gap-5 border-4 border-ink bg-card px-5 py-3.5 shadow-hard">
+                    <div className="flex flex-wrap items-center gap-6">
+                        <a href={{ path(ProjectsPage) }} className="flex items-center gap-3 no-underline">
+                            <span className="flex size-11 items-center justify-center border-3 border-ink" aria-hidden="true">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+                                    <circle cx="12" cy="6" r="3" />
+                                    <path d="M9 10h6l-1 5h-4z" />
+                                    <path d="M7 20c0-2.5 2-4 5-4s5 1.5 5 4z" />
+                                </svg>
+                            </span>
+                            <span className="font-display text-[22px]">PHEM TASKS</span>
+                        </a>
+                        <Menubar aria-label="App" className="app-menubar">
+                            <Menu sideOffset={{ 8 }}>
+                                <MenuTrigger>Projects</MenuTrigger>
+                                <MenuPopup>
+                                    <MenuLinkItem href={{ path(ProjectsPage) }}>All projects</MenuLinkItem>
+                                    <MenuItem disabled>New project</MenuItem>
+                                </MenuPopup>
+                            </Menu>
+                            <Menu sideOffset={{ 8 }}>
+                                <MenuTrigger>Help</MenuTrigger>
+                                <MenuPopup>
+                                    <MenuLinkItem href="{{ docs }}introduction.md" target="_blank" rel="noopener">How Phem works</MenuLinkItem>
+                                    <MenuLinkItem href="{{ docs }}ui.md" target="_blank" rel="noopener">Base UI components</MenuLinkItem>
+                                    <MenuLinkItem href="https://github.com/phemphp/demo" target="_blank" rel="noopener">Source of this demo</MenuLinkItem>
+                                </MenuPopup>
+                            </Menu>
+                        </Menubar>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4">
+                        <div data-controller="phem-theme" role="group" aria-label="Theme" className="flex border-3 border-ink shadow-hard-sm">
+                            <button type="button" className="theme-option" data-phem-theme-target="option" data-action="phem-theme#choose" data-phem-theme-theme-param="light">Light</button>
+                            <button type="button" className="theme-option border-x-3 border-ink" data-phem-theme-target="option" data-action="phem-theme#choose" data-phem-theme-theme-param="dark">Dark</button>
+                            <button type="button" className="theme-option" data-phem-theme-target="option" data-action="phem-theme#choose" data-phem-theme-theme-param="system">Auto</button>
+                        </div>
+                        <Menubar aria-label="Account" className="app-menubar">
+                            <Menu sideOffset={{ 8 }} align="end">
+                                <MenuTrigger aria-label="Account of {{ user.name }}" className="size-11 p-0">
+                                    <Avatar className="size-full rounded-none border-3 border-ink bg-board text-coal">
+                                        {% if user.avatarUrl %}
+                                            <AvatarImage src={{ user.avatarUrl }} alt="" />
+                                        {% endif %}
+                                        <AvatarFallback className="font-display">{{ user.initials }}</AvatarFallback>
+                                    </Avatar>
+                                </MenuTrigger>
+                                <MenuPopup>
+                                    <MenuGroup>
+                                        <MenuGroupLabel>{{ user.name }}</MenuGroupLabel>
+                                        <MenuItem disabled>{{ user.email }}</MenuItem>
+                                    </MenuGroup>
+                                    <MenuSeparator />
+                                    <MenuLinkItem href="/logout" phem:prefetch={{ false }}>Sign out</MenuLinkItem>
+                                </MenuPopup>
+                            </Menu>
+                        </Menubar>
+                    </div>
+                </header>
+                <main className="flex flex-col gap-7">{{ children }}</main>
+            </div>
+        </Document>
+    );
+}

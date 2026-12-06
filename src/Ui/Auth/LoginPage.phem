@@ -1,0 +1,93 @@
+<?phem
+
+namespace App\Ui\Auth;
+
+use App\Repository\UserRepository;
+use App\Ui\Projects\ProjectsPage;
+use Phem\Attribute\{Page, State};
+use Phem\{Event, Node, RedirectTo};
+use Phem\Ui\{Button, Field};
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
+use function App\Ui\Layout\Document;
+use function Phem\Ui\{FieldControl, FieldError, FieldLabel, Form};
+
+/**
+ * The login page. Its submit handler checks the password and signs the user in with
+ * Security::login(), so the firewall needs no form_login.
+ */
+#[Page('/login')]
+final class LoginPage
+{
+    #[State] public string $email = '';
+    #[State] public ?string $error = null;
+
+    public function __construct(
+        private readonly UserRepository $users,
+        private readonly UserPasswordHasherInterface $hasher,
+        private readonly Security $security,
+    ) {
+    }
+
+    public function mount(): ?RedirectTo
+    {
+        if (null !== $this->security->getUser()) {
+            return new RedirectTo(ProjectsPage::class);
+        }
+
+        return null;
+    }
+
+    public function logIn(Event $e): ?RedirectTo
+    {
+        $this->email = trim((string) ($e->form['email'] ?? ''));
+        $password = (string) ($e->form['password'] ?? '');
+
+        $user = $this->users->findOneByEmail($this->email);
+
+        // The same message for an unknown email and a wrong password.
+        if (null === $user || !$this->hasher->isPasswordValid($user, $password)) {
+            $this->error = 'The email or the password is not correct.';
+
+            return null;
+        }
+
+        $this->security->login($user);
+
+        return new RedirectTo(ProjectsPage::class);
+    }
+
+    public function render(): Node
+    {
+        return (
+            <Document title="Sign in">
+                <main className="mx-auto flex min-h-screen max-w-[480px] flex-col justify-center gap-8 px-4 py-12">
+                    <div className="flex items-center gap-4">
+                        <h1 className="m-0 font-display text-[clamp(36px,8vw,52px)] leading-none">PHEM TASKS</h1>
+                        <span className="-rotate-4 border-4 border-ink bg-signal px-3 py-1 font-display text-lg text-coal shadow-hard-sm">DEMO</span>
+                    </div>
+                    <Form onSubmit={{ logIn }} className="flex flex-col gap-5 border-4 border-ink bg-card p-6 shadow-hard">
+                        <h2 className="m-0 font-display text-2xl">SIGN IN</h2>
+                        <Field id="email">
+                            <FieldLabel>Email</FieldLabel>
+                            <FieldControl type="email" name="email" autocomplete="username" required defaultValue={{ email }} aria-describedby={{ error ? 'login-error' : null }} />
+                            <FieldError match="valueMissing">Enter your email.</FieldError>
+                            <FieldError match="typeMismatch">Enter an email address.</FieldError>
+                        </Field>
+                        <Field id="password">
+                            <FieldLabel>Password</FieldLabel>
+                            <FieldControl type="password" name="password" autocomplete="current-password" required aria-describedby={{ error ? 'login-error' : null }} />
+                            <FieldError match="valueMissing">Enter your password.</FieldError>
+                        </Field>
+                        {% if error %}
+                            <p id="login-error" role="alert" className="m-0 border-3 border-ink bg-signal px-3 py-2 font-medium text-coal">{{ error }}</p>
+                        {% endif %}
+                        <Button type="submit" className="bg-mint text-coal hover:bg-mint">Sign in</Button>
+                    </Form>
+                    <p className="m-0 text-faded">Demo users: ana@example.com, mo@example.com and yonel@example.com. The password of each one is <code className="font-bold text-ink">phem-demo</code>.</p>
+                </main>
+            </Document>
+        );
+    }
+}

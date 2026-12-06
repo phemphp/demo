@@ -1,9 +1,16 @@
 @import "tailwindcss";
+
+/* The phem-theme controller sets data-theme on <html>. The variant must match <html> itself. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 @import "../../vendor/phem/phem/assets/ui/theme.css";
 
 /*
  * Phem Tasks design system: cream paper, black ink, thick borders, hard shadows, square corners.
  * Text on every color is ink. White text on board blue does not have enough contrast.
+ *
+ * Paper is the page and ink is the lines and the text, so the dark theme swaps them. Board, mint
+ * and signal stay bright in both themes: text on them is coal, which does not change.
  */
 @theme {
     --color-paper: #f4ead7;
@@ -13,12 +20,21 @@
     --color-mint: #34c38f;
     --color-signal: #ffcb2f;
     --color-faded: #5f5847;
+    --color-coal: #141414;
 
     --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
     --font-display: "Archivo Black", ui-sans-serif, system-ui, sans-serif;
 
     --shadow-hard: 8px 8px 0 var(--color-ink);
     --shadow-hard-sm: 4px 4px 0 var(--color-ink);
+}
+
+/* The dark theme: cream lines and cream shadows on a black page. */
+:root[data-theme="dark"] {
+    --color-paper: #141414;
+    --color-ink: #f4ead7;
+    --color-card: #24211d;
+    --color-faded: #b8ae98;
 }
 
 /* The Base UI theme variables (see docs/ui.md of phem). */
@@ -33,7 +49,7 @@
     --muted-foreground: var(--color-faded);
     --accent: var(--color-paper);
     --accent-foreground: var(--color-ink);
-    --destructive: #b42318;
+    --destructive: #e5484d;
     --border: var(--color-ink);
     --input: var(--color-ink);
     --ring: var(--color-ink);
@@ -148,4 +164,42 @@
     color: var(--color-ink);
     border-color: var(--color-paper);
     box-shadow: none;
+}
+
+/* The theme switch of the app shell: a pressed option is ink, like a pressed toggle. */
+.theme-option {
+    padding: 0.625rem 0.875rem;
+    background-color: var(--color-card);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+}
+
+.theme-option:hover {
+    background-color: var(--color-paper);
+}
+
+.theme-option[aria-pressed="true"] {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+}
+
+/* The triggers of the app menus: display capitals, ink when the menu is open. */
+.app-menubar {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    gap: 0.375rem;
+}
+
+.app-menubar [data-slot="menu-trigger"] {
+    border: 0;
+    box-shadow: none;
+}
+
+.app-menubar [data-slot="menu-trigger"][data-pressed] {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
 }
