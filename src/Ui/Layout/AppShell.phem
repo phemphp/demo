@@ -17,7 +17,7 @@ use function Phem\Ui\{Avatar, AvatarFallback, AvatarImage, MenuGroup, MenuGroupL
 #[Component]
 function AppShell(string $title, User $user, Html $children): Node
 {
-    $docs = 'https://github.com/phemphp/phem/blob/main/docs/';
+    $docs = 'https://phem.dev/';
 
     return (
         <Document title={{ title }}>
@@ -46,8 +46,8 @@ function AppShell(string $title, User $user, Html $children): Node
                             <Menu sideOffset={{ 8 }}>
                                 <MenuTrigger>Help</MenuTrigger>
                                 <MenuPopup>
-                                    <MenuLinkItem href="{{ docs }}introduction.md" target="_blank" rel="noopener">How Phem works</MenuLinkItem>
-                                    <MenuLinkItem href="{{ docs }}ui.md" target="_blank" rel="noopener">Base UI components</MenuLinkItem>
+                                    <MenuLinkItem href="{{ docs }}introduction/" target="_blank" rel="noopener">How Phem works</MenuLinkItem>
+                                    <MenuLinkItem href="{{ docs }}ui/" target="_blank" rel="noopener">Base UI components</MenuLinkItem>
                                     <MenuLinkItem href="https://github.com/phemphp/demo" target="_blank" rel="noopener">Source of this demo</MenuLinkItem>
                                 </MenuPopup>
                             </Menu>
