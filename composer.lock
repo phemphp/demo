@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "3f2c52d35cf6faebd6bacac19b30f2ee",
+    "content-hash": "b6253a155f1475f911244aad67e4c628",
     "packages": [
         {
             "name": "composer/semver",
@@ -1328,16 +1328,16 @@
         },
         {
             "name": "phem/phem",
-            "version": "v0.16.3",
+            "version": "v0.17.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/phemphp/phem.git",
-                "reference": "1a9faf3f5dc180beabba8a106d773e1ff66633f9"
+                "reference": "2dd1cb331887b0e7db96582129cdb24c6876193b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/phemphp/phem/zipball/1a9faf3f5dc180beabba8a106d773e1ff66633f9",
-                "reference": "1a9faf3f5dc180beabba8a106d773e1ff66633f9",
+                "url": "https://api.github.com/repos/phemphp/phem/zipball/2dd1cb331887b0e7db96582129cdb24c6876193b",
+                "reference": "2dd1cb331887b0e7db96582129cdb24c6876193b",
                 "shasum": ""
             },
             "require": {
@@ -1423,7 +1423,7 @@
             ],
             "support": {
                 "issues": "https://github.com/phemphp/phem/issues",
-                "source": "https://github.com/phemphp/phem/tree/v0.16.3"
+                "source": "https://github.com/phemphp/phem/tree/v0.17.0"
             },
             "funding": [
                 {
@@ -1431,8 +1431,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-06T21:21:39+00:00",
-            "published-time": "2026-12-06T21:21:43+00:00"
+            "time": "2026-12-06T21:59:41+00:00",
+            "published-time": "2026-12-06T21:59:45+00:00"
         },
         {
             "name": "psr/cache",

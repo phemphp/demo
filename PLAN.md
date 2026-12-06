@@ -12,12 +12,13 @@ and accessible app without hand-written JavaScript. Every screen uses the Base U
 ## 2. Repository and dependency
 
 - This is a separate repository (`phemphp/demo`). It gets Phem only through Composer:
-  `phem/phem:^0.16` from Packagist.
+  `phem/phem:^0.17` from Packagist.
 - The demo uses only the public API of `phem/phem` and `Phem\Ui`, the same as a real app.
 - A feature that is not released yet waits for the next phem release. Then run
   `composer update phem/phem`. Each phem release gives the demo a small upgrade, and the demo
   works as a smoke test of that release.
 - Since 0.16: `phem:prefetch` (milestones 4 and 7) and `#[Id]` are available.
+- Since 0.17: a stream pushes a toast to the other browsers (`$streams->toPage(...)->toast(...)`).
 
 ### Work against a local phem checkout (optional, never committed)
 
@@ -246,13 +247,13 @@ Each milestone is a usable app, so you can stop or demo after any of them.
    Toast with undo. *Done:* move a card with the Menu ("Move to…").
    *State:* done. The fixtures are plain Doctrine fixtures (Foundry can come with the tests).
    `Comment`, `Activity` and `Attachment` come with the milestones that show them (4 and 5).
-   The board checks `PROJECT_VIEW` in `mount()`: a subject on the `#[IsGranted]` of a page
-   class does not reach the first render.
+   The board checks `PROJECT_VIEW` with `#[IsGranted(subject: 'project')]` on the page (phem
+   0.16.3).
 3. **Drag and drop and real time (1 day):** sortable with the keyboard, `#[Broadcast(on:)]`, a
    toast in the other browser, tab sync without a hub, view transitions. *Done:* two browsers
    stay in sync.
-   *State:* done, except the toast in the other browser: a stream cannot push a toast yet, and
-   the demo writes no JavaScript, so it waits for a phem core feature. All the services run in
+   *State:* done. A move, an archive and an undo push a toast to the other browsers on the
+   board, such as "Mo moved PHEM-1 to In progress" (phem 0.17). All the services run in
    Docker with one dev image (FrankenPHP with the built-in Mercure hub, the phemc and Tailwind
    watchers, Postgres). The updates are private: `phem.mercure.subscriber_key` signs the
    subscriber cookie. A card has a grip handle: a press drags at once, also on a phone, and

@@ -7,6 +7,7 @@ use App\Entity\{Column, Project, Task, User};
 use App\Repository\TaskRepository;
 use App\Security\{ProjectVoter, TaskVoter};
 use Phem\Attribute\{Broadcast, Page, Path};
+use Phem\Stream\Streams;
 use Phem\{Event, Node, Reply, ToastType};
 use Phem\Ui\ToastViewport;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -18,7 +19,8 @@ use function App\Ui\Layout\AppShell;
 /**
  * The board of a project: its columns and their cards. A drag (or the keyboard) moves a card, and
  * so does the menu of a card, which also archives it. The toast of an archive has an Undo button.
- * A change of a task of the project refreshes the board in the other browsers.
+ * A change of a task of the project refreshes the board in the other browsers, and a toast there
+ * tells who made it.
  */
 #[Page('/p/{key:project}'), IsGranted('ROLE_USER'), Broadcast(on: [Task::class])]
 // Only the members of the project see its board, and send its events.
@@ -41,6 +43,7 @@ final class BoardPage
         private readonly Security $security,
         private readonly TaskRepository $repository,
         private readonly TaskMover $mover,
+        private readonly Streams $streams,
     ) {
     }
 
@@ -65,6 +68,7 @@ final class BoardPage
         $this->load();
 
         $reply->toast(\sprintf('It is in %s now.', $column->getName()), ToastType::Success, title: $task->getKey().' moved');
+        $this->tell($task, 'moved %s to '.$column->getName());
     }
 
     /**
@@ -89,8 +93,11 @@ final class BoardPage
 
         $this->denyUnlessEditable($task);
 
+        $from = $task->getColumn();
         $this->mover->moveTo($task, $column, $index);
         $this->load();
+
+        $this->tell($task, $from === $column ? 'moved %s in '.$column->getName() : 'moved %s to '.$column->getName());
     }
 
     public function archive(Task $task, Reply $reply): void
@@ -101,6 +108,7 @@ final class BoardPage
         $this->load();
 
         $reply->toast($task->getTitle(), title: $task->getKey().' archived', id: 'archive-'.$task->getId(), action: 'Undo', data: ['task' => $task->getId()]);
+        $this->tell($task, 'archived %s');
     }
 
     /**
@@ -121,6 +129,7 @@ final class BoardPage
         $this->load();
 
         $reply->toast($task->getTitle(), ToastType::Success, title: $task->getKey().' is back');
+        $this->tell($task, 'restored %s');
     }
 
     public function render(): Node
@@ -179,6 +188,20 @@ final class BoardPage
         $this->columns = $this->project->getColumns();
         $this->tasks = $this->repository->findOnBoard($this->project);
         $this->canEdit = null !== ($role = $this->project->roleOf($this->user)) && $role->canEditTasks();
+    }
+
+    /**
+     * Tells the other browsers on this board who changed the task. The browser of the user skips
+     * it: it has its own reply.
+     *
+     * @param string $action the action, with %s for the key of the task, like "archived %s"
+     */
+    private function tell(Task $task, string $action): void
+    {
+        $who = explode(' ', $this->user->getName())[0];
+
+        $this->streams->toPage(self::class, ['project' => $this->project])
+            ->toast($task->getTitle(), title: $who.' '.\sprintf($action, $task->getKey()));
     }
 
     private function column(int $id): ?Column
