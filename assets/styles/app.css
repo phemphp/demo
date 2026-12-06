@@ -168,6 +168,7 @@
 [data-slot="menu-link-item"],
 [data-slot="menu-checkbox-item"],
 [data-slot="menu-radio-item"],
+[data-slot="menu-submenu-trigger"],
 [data-slot="menu-group-label"],
 [data-slot="toast-action"] {
     font-family: var(--font-display);
