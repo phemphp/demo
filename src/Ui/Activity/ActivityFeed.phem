@@ -2,11 +2,13 @@
 
 namespace App\Ui\Activity;
 
-use App\Entity\{Activity, Project};
+use App\Entity\{Activity, Project, Task};
 use App\Repository\ActivityRepository;
 use App\Ui\Task\TaskPage;
 use Phem\Attribute\{Broadcast, BroadcastKey, Component, Prop, State};
 use Phem\{Feed, Node};
+
+use function Phem\Ui\{PreviewCard, PreviewCardPopup};
 
 /**
  * The activity of a project, the newest first. The next page loads when the end of the list
@@ -51,12 +53,18 @@ final class ActivityFeed
                     {% for activity in activities %}
                         <li className="flex items-start gap-3 border-b-3 border-ink px-4 py-3 last:border-b-0">
                             <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center border-3 border-ink font-display text-xs {{ marks[activity.type.value] }}">{{ activity.actor ? activity.actor.initials : '?' }}</span>
-                            <p className="m-0 min-w-0 flex-1 leading-snug">
-                                <span className="font-bold">{{ activity.actor ? activity.actor.name : 'A former member' }}</span>
-                                {{ activity.verb }}
-                                <a href={{ path(TaskPage, {project: activity.project, number: activity.task.number}) }} className="font-bold">{{ activity.task.key }}</a>{{ activity.detail }}
-                                <span className="block truncate text-sm text-faded">{{ activity.task.title }}</span>
-                            </p>
+                            <PreviewCard align="start" className="block min-w-0 flex-1">
+                                {# The link has the markup of PreviewCardTrigger: an item of a feed cannot render that component (E066). #}
+                                <p className="m-0 leading-snug">
+                                    <span className="font-bold">{{ activity.actor ? activity.actor.name : 'A former member' }}</span>
+                                    {{ activity.verb }}
+                                    <a href={{ path(TaskPage, {project: activity.project, number: activity.task.number}) }} data-phem-popover-target="trigger" className="font-bold">{{ activity.task.key }}</a>{{ activity.detail }}
+                                    <span className="block truncate text-sm text-faded">{{ activity.task.title }}</span>
+                                </p>
+                                <PreviewCardPopup className="w-[min(92vw,320px)] rounded-none bg-card p-4">
+                                    <TaskPreview task={{ activity.task }} />
+                                </PreviewCardPopup>
+                            </PreviewCard>
                             <time datetime={{ activity.createdAt.format('c') }} className="shrink-0 text-xs text-faded">{{ activity.createdAt.format('M j, H:i') }}</time>
                         </li>
                     {% endfor %}
@@ -78,4 +86,27 @@ final class ActivityFeed
         $this->activities->append(...$page);
         $this->oldest = \count($page) === self::PAGE ? end($page)->getId() : null;
     }
+}
+
+#[Component]
+function TaskPreview(Task $task): Node
+{
+    return (
+        <div className="flex flex-col gap-2.5">
+            <div className="flex flex-wrap items-center gap-2 font-display text-xs uppercase">
+                <span className="border-3 border-ink bg-signal px-1.5 py-0.5 text-coal">{{ task.key }}</span>
+                <span className="border-3 border-ink bg-card px-1.5 py-0.5">{{ task.column.name }}</span>
+                {% if task.archived %}
+                    <span className="border-3 border-ink bg-ink px-1.5 py-0.5 text-paper">Archived</span>
+                {% endif %}
+            </div>
+            <p className="m-0 font-display text-[17px] leading-tight wrap-break-words uppercase">{{ task.title }}</p>
+            {% if task.description %}
+                <p className="m-0 line-clamp-3 text-sm">{{ task.description }}</p>
+            {% endif %}
+            <p className="m-0 text-sm text-faded">
+                {{ task.assignee ? task.assignee.name : 'Nobody' }}{{ task.estimate ? ' · ' ~ task.estimate ~ (task.estimate == 1 ? ' point' : ' points') : '' }}{{ task.priority == 1 ? ' · P1' : '' }}
+            </p>
+        </div>
+    );
 }

@@ -25,6 +25,21 @@ final class ActivityTest extends E2eTestCase
         self::assertStringContainsString('created PHEM-1 in To do', $this->text($items->last()));
     }
 
+    public function testTheLinkOfATaskShowsAPreviewCardOnHover(): void
+    {
+        $page = $this->visit('/p/PHEM/activity', as: 'sam@example.com');
+        $first = $page->getByRole('list', ['name' => 'Activity'])->getByRole('listitem')->first();
+        $link = $first->getByRole('link');
+        $card = $first->locator('[data-slot="preview-card-popup"]');
+        expect($card)->toBeHidden();
+
+        $link->hover();
+
+        expect($card)->toBeVisible();
+        expect($card)->toContainText($this->text($link));
+        self::assertMatchesRegularExpression('/To do|In progress|Review|Done/', $this->text($card));
+    }
+
     public function testAMoveShowsUpAtTheTopOfTheActivityOfAnotherMember(): void
     {
         $ana = $this->visitInNewBrowser('/p/PHEM/activity', as: 'ana@example.com');
