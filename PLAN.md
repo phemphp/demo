@@ -15,9 +15,9 @@ each phem release, require the new version, read the **Breaking** entries of
 | --- | --- |
 | Prefetch of the task links | The main navigation has `phem:prefetch="mount"`. The task links do not: with phem 0.21, a `phem:modal` link does not show a prefetched page, because the modal fetches the page again with `X-Phem-Modal`. Add it to the task links when phem uses the prefetched page for a modal. |
 
-No screen shows these components of the first plan yet: NavigationMenu, Toolbar, ScrollArea,
-Checkbox, and ToggleGroup in the app (only the home page has one). The task modal on a phone is
-the `<dialog>` of `phem:modal` as a bottom sheet, not a Base UI Drawer.
+No screen shows these components of the first plan yet: NavigationMenu, ScrollArea and Checkbox.
+The task modal on a phone is the `<dialog>` of `phem:modal` as a bottom sheet, not a Base UI
+Drawer.
 
 ## 2. Polish (milestone 8)
 

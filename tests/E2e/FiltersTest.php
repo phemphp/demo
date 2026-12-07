@@ -20,6 +20,34 @@ final class FiltersTest extends E2eTestCase
         expect($page->getByText('hidden by the filters'))->toBeVisible();
     }
 
+    public function testTheAssigneeTogglesFilterAndASecondPressShowsAnyoneAgain(): void
+    {
+        $page = $this->visit('/p/PHEM', as: 'ana@example.com');
+        $toolbar = $page->getByRole('toolbar', ['name' => 'Filters']);
+        $mine = $toolbar->getByRole('button', ['name' => 'Mine']);
+        $nobody = $toolbar->getByRole('button', ['name' => 'Nobody']);
+        $all = \count($this->cards($page));
+
+        $mine->click();
+        $page->waitForURL('**/p/PHEM?who=me');
+        expect($mine)->toHaveAttribute('aria-pressed', 'true');
+        expect($page->getByText('hidden by the filters'))->toBeVisible();
+
+        // The arrow keys move the focus in the toolbar, and Space presses the toggle with the focus.
+        $mine->press('ArrowRight');
+        expect($nobody)->toBeFocused();
+        $page->keyboard()->press('Space');
+        $page->waitForURL('**/p/PHEM?who=nobody');
+        expect($nobody)->toHaveAttribute('aria-pressed', 'true');
+        expect($mine)->toHaveAttribute('aria-pressed', 'false');
+
+        $nobody->click();
+        $page->waitForURL('**/p/PHEM');
+        expect($nobody)->toHaveAttribute('aria-pressed', 'false');
+        expect($page->getByText('hidden by the filters'))->toHaveCount(0);
+        self::assertCount($all, $this->cards($page));
+    }
+
     public function testTheLabelSelectFiltersAtOnce(): void
     {
         $page = $this->visit('/p/PHEM', as: 'mo@example.com');

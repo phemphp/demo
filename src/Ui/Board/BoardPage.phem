@@ -7,13 +7,13 @@ use App\Entity\{Label, Project, Task};
 use App\Security\{ProjectVoter, TaskAccess};
 use Phem\Attribute\{Broadcast, Page, Path, State, Url};
 use Phem\Node;
-use Phem\Ui\Select;
+use Phem\Ui\{Select, ToggleGroup, Toolbar};
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\RateLimit;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 use function App\Ui\Layout\AppShell;
-use function Phem\Ui\{SelectIcon, SelectItem, SelectItemIndicator, SelectItemText, SelectLabel, SelectList, SelectPopup, SelectTrigger, SelectValue};
+use function Phem\Ui\{SelectIcon, SelectItem, SelectItemIndicator, SelectItemText, SelectLabel, SelectList, SelectPopup, SelectTrigger, SelectValue, Toggle, ToolbarButton};
 
 /**
  * The board of a project. The filters are in the URL, so a link opens the same view. The board
@@ -45,9 +45,13 @@ final class BoardPage
         $this->canAdd = $this->access->canAddTasks($this->project);
     }
 
+    /**
+     * A press of a toggle of the assignee filter: a second press of the same toggle shows anyone again.
+     */
     public function only(string $who): void
     {
-        $this->who = TaskFilter::who($who);
+        $who = TaskFilter::who($who);
+        $this->who = $who === $this->who ? TaskFilter::ANYONE : $who;
     }
 
     public function clear(): void
@@ -61,7 +65,8 @@ final class BoardPage
     {
         $filter = new TaskFilter($this->query, $this->who, $this->label);
         $labels = array_map(static fn (Label $each): string => $each->getName(), $this->project->getLabels());
-        $people = [TaskFilter::ANYONE => 'Anyone', TaskFilter::MINE => 'Mine', TaskFilter::NOBODY => 'Nobody'];
+        $people = [TaskFilter::MINE => 'Mine', TaskFilter::NOBODY => 'Nobody'];
+        $pressed = TaskFilter::ANYONE === $this->who ? [] : [$this->who];
         $docs = [
             'The changes of the other members' => 'real-time#refresh-the-pages-that-show-an-entity',
             'The drag and drop of the cards' => 'controllers#sort-a-list-with-drag-and-drop',
@@ -81,35 +86,37 @@ final class BoardPage
                             <input type="search" phem:bind={{ query }} phem:live phem:debounce={{ 250 }} phem:shortcut="/" aria-keyshortcuts="/" placeholder="Search tasks" autocomplete="off" />
                             <kbd aria-hidden="true">/</kbd>
                         </label>
-                        <div role="group" aria-label="Assignee" className="flex">
-                            {% for value, name in people %}
-                                <button key={{ name }} type="button" onClick={{ only(value) }} aria-pressed={{ who == value ? 'true' : 'false' }} className="board-chip">{{ name }}</button>
-                            {% endfor %}
-                        </div>
-                        <Select id="board-label" phem:bind={{ label }} live sideOffset={{ 4 }} className="flex-row items-center gap-2">
-                            <SelectLabel className="task-label text-sm">Label</SelectLabel>
-                            <SelectTrigger className="min-w-36">
-                                <SelectValue placeholder="Any" />
-                                <SelectIcon />
-                            </SelectTrigger>
-                            <SelectPopup>
-                                <SelectList>
-                                    <SelectItem value="">
-                                        <SelectItemIndicator />
-                                        <SelectItemText>Any</SelectItemText>
-                                    </SelectItem>
-                                    {% for name in labels %}
-                                        <SelectItem key={{ name }} value={{ name }}>
+                        <Toolbar aria-label="Filters" className="flex-wrap gap-3 rounded-none border-0 bg-transparent p-0">
+                            <ToggleGroup aria-label="Assignee" defaultValue={{ pressed }} className="gap-0 bg-card">
+                                {% for value, name in people %}
+                                    <Toggle key={{ value }} value={{ value }} onClick={{ only(value) }} className="h-10.5">{{ name }}</Toggle>
+                                {% endfor %}
+                            </ToggleGroup>
+                            <Select id="board-label" phem:bind={{ label }} live sideOffset={{ 4 }} className="flex-row items-center gap-2">
+                                <SelectLabel className="task-label text-sm">Label</SelectLabel>
+                                <SelectTrigger className="min-w-36 bg-card">
+                                    <SelectValue placeholder="Any" />
+                                    <SelectIcon />
+                                </SelectTrigger>
+                                <SelectPopup>
+                                    <SelectList>
+                                        <SelectItem value="">
                                             <SelectItemIndicator />
-                                            <SelectItemText>{{ name }}</SelectItemText>
+                                            <SelectItemText>Any</SelectItemText>
                                         </SelectItem>
-                                    {% endfor %}
-                                </SelectList>
-                            </SelectPopup>
-                        </Select>
-                        {% if not filter.empty %}
-                            <button type="button" onClick={{ clear }} className="cursor-pointer border-0 bg-transparent p-0 font-bold underline">Clear filters</button>
-                        {% endif %}
+                                        {% for name in labels %}
+                                            <SelectItem key={{ name }} value={{ name }}>
+                                                <SelectItemIndicator />
+                                                <SelectItemText>{{ name }}</SelectItemText>
+                                            </SelectItem>
+                                        {% endfor %}
+                                    </SelectList>
+                                </SelectPopup>
+                            </Select>
+                            {% if not filter.empty %}
+                                <ToolbarButton onClick={{ clear }} className="h-auto cursor-pointer rounded-none border-0 bg-transparent p-0 font-bold underline hover:bg-transparent">Clear filters</ToolbarButton>
+                            {% endif %}
+                        </Toolbar>
                         {% if canAdd %}
                             <span className="ml-auto">
                                 <QuickAdd project={{ project }} />
