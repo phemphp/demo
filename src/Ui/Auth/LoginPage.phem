@@ -4,6 +4,7 @@ namespace App\Ui\Auth;
 
 use App\Repository\UserRepository;
 use App\Security\{CurrentUser, PasswordLogin, PendingSignIn};
+use App\Ui\HomePage;
 use App\Ui\Projects\ProjectsPage;
 use Phem\Attribute\{Page, State};
 use Phem\{Event, Node, RedirectTo};
@@ -103,9 +104,9 @@ final class LoginPage
                     <div className="flex justify-end px-4 pt-4 sm:px-8 sm:pt-8 lg:absolute lg:top-0 lg:right-0">
                         <ThemeToggle />
                     </div>
-                    <main className="mx-auto flex w-full max-w-[520px] flex-1 flex-col justify-center gap-6 px-4 py-6">
+                    <main className="mx-auto flex w-full max-w-130 flex-1 flex-col justify-center gap-6 px-4 py-6">
                         <div className="flex items-center gap-4">
-                            <h1 className="m-0 font-display text-[clamp(36px,8vw,52px)] leading-none">TASKS MANAGER</h1>
+                            <h1 className="m-0 font-display text-[clamp(36px,8vw,52px)] leading-none"><a href={{ path(HomePage) }} className="no-underline">TASKS MANAGER</a></h1>
                             <span className="-rotate-4 border-4 border-ink bg-signal px-3 py-1 font-display text-lg text-coal shadow-hard-sm">DEMO</span>
                         </div>
                         <Form onSubmit={{ logIn }} className="flex max-w-none flex-col gap-0 border-4 border-ink bg-card shadow-hard">
