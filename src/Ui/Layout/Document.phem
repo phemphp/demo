@@ -22,6 +22,7 @@ function Document(string $title, Html $children): Node
                 </Head>
                 {{ head() }}
                 {{ theme_script() }}
+                {{ palette_script(['classic', 'candy', 'citrus']) }}
                 {{ pwa_head() }}
                 {{ importmap('app') }}
                 {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}

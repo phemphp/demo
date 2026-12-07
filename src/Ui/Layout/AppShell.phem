@@ -5,6 +5,7 @@ namespace App\Ui\Layout;
 use App\Entity\{Project, User};
 use App\Ui\Activity\ActivityPage;
 use App\Ui\Insights\InsightsPage;
+use App\Ui\Profile\ProfilePage;
 use App\Ui\Projects\ProjectsPage;
 use App\Ui\Settings\SettingsPage;
 use Phem\Attribute\Component;
@@ -61,7 +62,7 @@ function AppShell(string $title, User $user, Html $children, ?Project $project =
                         </Menubar>
                     </div>
                     <div className="flex flex-wrap items-center gap-4">
-                        <button type="button" data-controller="phem-install" data-action="phem-install#prompt" hidden className="flex h-11 items-center border-3 border-ink bg-mint px-4 font-display text-[13px] tracking-[0.04em] text-coal uppercase shadow-hard-sm">Install the app</button>
+                        <button type="button" data-controller="phem-install" data-action="phem-install#prompt" hidden className="flex h-11 items-center border-3 border-ink bg-mint px-4 font-display text-[13px] tracking-[0.04em] text-coal uppercase">Install the app</button>
                         <ThemeToggle />
                         <Menubar aria-label="Account" className="app-menubar">
                             <Menu sideOffset={{ 8 }} align="end" openOnHover>
@@ -79,6 +80,7 @@ function AppShell(string $title, User $user, Html $children, ?Project $project =
                                         <MenuItem disabled>{{ user.email }}</MenuItem>
                                     </MenuGroup>
                                     <MenuSeparator />
+                                    <MenuLinkItem href={{ path(ProfilePage) }}>Profile</MenuLinkItem>
                                     <MenuLinkItem href="/logout" phem:prefetch={{ false }}>Sign out</MenuLinkItem>
                                 </MenuPopup>
                             </Menu>

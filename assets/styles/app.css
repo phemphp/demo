@@ -37,6 +37,31 @@
     --color-faded: #b8ae98;
 }
 
+/*
+ * The palettes of the phem-palette controller: the names of palette_script() in Document. A
+ * palette sets the three bright colors, and text on them is coal in each palette. An option of
+ * the picker of ProfilePage shows the colors of its palette with data-palette-preview.
+ */
+[data-palette-preview="classic"] {
+    --color-board: #5b8def;
+    --color-mint: #34c38f;
+    --color-signal: #ffcb2f;
+}
+
+:root[data-palette="candy"],
+[data-palette-preview="candy"] {
+    --color-board: #c084fc;
+    --color-mint: #5eead4;
+    --color-signal: #ff8fab;
+}
+
+:root[data-palette="citrus"],
+[data-palette-preview="citrus"] {
+    --color-board: #fb923c;
+    --color-mint: #a3e635;
+    --color-signal: #fde047;
+}
+
 /* The Base UI theme variables (see docs/ui.md of phem). */
 :root {
     --background: var(--color-card);
