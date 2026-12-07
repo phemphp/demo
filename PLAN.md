@@ -25,8 +25,8 @@ sheet, not a Base UI Drawer.
 
 ## 2. Polish (milestone 8)
 
-- **README:** what the demo shows, how to run it (`make up`, `make seed`), the demo users, the
-  5-minute demo script, and GIFs.
+- **README:** add the 5-minute demo script and GIFs. The README has the steps to start the
+  app, the demo users, the commands and the layout of the code.
 - **`AGENTS.md`:** add the Phem pointers for coding agents: `vendor/bin/phemc docs cheatsheet`,
   `vendor/bin/phemc check` and the phem MCP server.
 - **Deployment:** there is only a dev image. Add a prod image and the deployment.
