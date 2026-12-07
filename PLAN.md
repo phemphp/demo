@@ -30,16 +30,16 @@ sheet, not a Base UI Drawer.
   `vendor/bin/phemc check` and the phem MCP server.
 - **Deployment:** there is only a dev image. Add a prod image and the deployment.
 
-## 3. Tests and CI
+## 3. Tests
 
-`make test` runs the e2e tests (`tests/E2e/`) and the unit test of `Totp`. These parts remain:
+`make test` runs the e2e tests (`tests/E2e/`) and the unit test of `Totp`. The CI
+(`.github/workflows/ci.yaml`) runs `phemc check` and these tests on each pull request and on each
+push to `main`. These parts remain:
 
 - **Component tests:** `TaskCard` (render and archive), the `#[Url]` filters of `BoardPage`,
   and `Board::move` (bad details are ignored, a viewer is refused).
 - **E2e tests:** drag and drop with the keyboard, and the offline page when the browser is
   offline (`PwaTest` loads `/offline` online).
-- **CI** (GitHub Actions): `vendor/bin/phemc check src` and `bin/e2e` in the `e2e` image.
-  Install `phem/phem` from Packagist only.
 
 ## 4. Open questions
 

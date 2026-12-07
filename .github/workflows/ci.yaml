@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      # The e2e service of etc/docker/compose.yaml has this image name, so `docker compose run`
+      # uses the image and does not build it again. The cache keeps the build of FrankenPHP and
+      # the install of Chromium between the runs.
+      - name: Build the e2e image
+        uses: docker/build-push-action@v7
+        with:
+          context: etc/docker/frankenphp
+          target: e2e
+          tags: phem-demo-e2e
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Install the dependencies
+        run: docker compose run --rm --no-deps e2e composer install --no-interaction --no-progress
+
+      - name: Check the .phem files
+        run: docker compose run --rm --no-deps e2e vendor/bin/phemc check src
+
+      - name: Run the tests
+        run: docker compose run --rm e2e bin/e2e
+
+      - name: Upload the pages of the failed tests
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-failures
+          path: var/e2e-failures/
+          if-no-files-found: ignore
