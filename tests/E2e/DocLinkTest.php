@@ -20,6 +20,21 @@ final class DocLinkTest extends E2eTestCase
         self::assertSame(7, $popup->getByRole('link')->count());
     }
 
+    public function testTheOpenTriggerShowsItsMarkWhenThePointerLeavesIt(): void
+    {
+        $page = $this->visit('/p/PHEM', as: 'ana@example.com');
+        $trigger = $page->getByRole('button', ['name' => 'How this works']);
+
+        $trigger->click();
+        expect($page->locator('[data-slot="popover-popup"]'))->toBeVisible();
+        $page->getByRole('heading', ['name' => 'Phem Demo', 'level' => 1])->hover();
+
+        // The open trigger is ink with a paper mark, with or without the pointer on it.
+        expect($trigger)->toHaveCSS('background-color', 'rgb(20, 20, 20)');
+        expect($trigger)->toHaveCSS('color', 'rgb(244, 234, 215)');
+        self::assertSame('true', $trigger->getAttribute('aria-expanded'));
+    }
+
     public function testTheSignInPageHasItsOwnLinks(): void
     {
         $page = $this->visit('/login');

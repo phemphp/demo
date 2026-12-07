@@ -22,7 +22,7 @@ function DocLink(array $docs): Node
 
     return (
         <Popover align="end" sideOffset={{ 8 }}>
-            <PopoverTrigger aria-label="How this works" title="How this works" className="size-11 shrink-0 rounded-none border-3 border-ink bg-card p-0 font-display text-lg hover:bg-paper data-popup-open:bg-ink data-popup-open:text-paper data-popup-open:hover:bg-ink">?</PopoverTrigger>
+            <PopoverTrigger aria-label="How this works" title="How this works" className="size-11 shrink-0 rounded-none border-3 border-ink bg-card p-0 font-display text-lg hover:bg-paper data-pressed:bg-ink data-pressed:text-paper data-pressed:hover:bg-ink">?</PopoverTrigger>
             <PopoverPopup className="w-[min(92vw,340px)] gap-3 rounded-none bg-card p-5">
                 <PopoverTitle className="m-0 font-display text-lg uppercase">How this works</PopoverTitle>
                 <PopoverDescription className="m-0 text-sm">What this screen does with Phem, in the docs:</PopoverDescription>
