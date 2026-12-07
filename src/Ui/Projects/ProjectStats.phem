@@ -1,0 +1,49 @@
+<?phem
+
+namespace App\Ui\Projects;
+
+use App\Board\ProjectInsights;
+use App\Entity\Project;
+use Phem\Attribute\{Component, Prop};
+use Phem\Node;
+use Phem\Ui\Meter;
+
+use function Phem\Ui\{MeterIndicator, MeterLabel, MeterTrack};
+
+#[Component]
+final class ProjectStats
+{
+    #[Prop] public Project $project;
+
+    /** @var array{done: int, total: int} */
+    public array $progress = ['done' => 0, 'total' => 0];
+
+    public function __construct(
+        private readonly ProjectInsights $insights,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        $this->progress = $this->insights->progress($this->project);
+    }
+
+    public function render(): Node
+    {
+        $done = $this->progress['done'];
+        $total = $this->progress['total'];
+        $text = $done.' of '.$total.' tasks are done';
+
+        return (
+            <Meter id="done-{{ project.id }}" value={{ done }} max={{ max(total, 1) }} aria-valuetext={{ text }} className="flex w-full max-w-none flex-col gap-2">
+                <div className="flex items-baseline justify-between gap-3">
+                    <MeterLabel className="font-display text-sm uppercase">Done<span className="sr-only"> in {{ project.name }}</span></MeterLabel>
+                    <span className="text-sm font-bold">{{ done }} of {{ total }} tasks</span>
+                </div>
+                <MeterTrack className="h-3 rounded-none border-3 border-ink bg-paper">
+                    <MeterIndicator className="bg-mint" />
+                </MeterTrack>
+            </Meter>
+        );
+    }
+}

@@ -13,7 +13,6 @@ each phem release, require the new version, read the **Breaking** entries of
 
 | Item | What remains |
 | --- | --- |
-| `/projects`, `ProjectsPage` | The stats of each project in a `<Suspense>` (`ProjectStats`), with Meter and Tooltip. The page shows only the name, the description and the members. |
 | Prefetch | Add `phem:prefetch="mount"` to the task links and to the main navigation. |
 | Optimistic updates | The `optimistic` controller is enabled in `assets/controllers.json`, but no screen uses it. The plan had it on the board. |
 | `DocLink` | A "How this works" Popover on each screen, which links to the Phem doc of the features of the screen. Now only the Help menu links to the docs. |
