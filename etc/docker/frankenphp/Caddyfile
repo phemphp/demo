@@ -2,7 +2,22 @@
 # cookie of the hub. Plain HTTP on localhost: browsers accept the __Secure- cookie there.
 {
 	auto_https off
-	frankenphp
+
+	# Worker mode: each worker boots the kernel once and keeps the loaded code in memory. FrankenPHP
+	# starts the workers again when a watched file changes. var/phem is the output of phemc: the
+	# workers run this compiled code, not the .phem files. var/cache and var/log are not watched,
+	# because the app writes there while it runs.
+	frankenphp {
+		worker {
+			file ./public/index.php
+			watch /app/*.php
+			watch /app/.env*
+			watch /app/config/**/*.{php,yaml}
+			watch /app/src/**/*.{php,phem}
+			watch /app/var/phem
+			watch /app/vendor/**/*.php
+		}
+	}
 
 	# The HTTP cache of the #[Cache] pages. Its API, which phem purges, is on the admin endpoint of
 	# Caddy (localhost:2019): compose does not publish that port.

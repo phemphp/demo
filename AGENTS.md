@@ -41,6 +41,11 @@ Messenger, Scheduler, RateLimiter, Workflow... Usually there is one, and
   `docker compose exec php <command>`. The compose files are not in the project
   root: `.env` sets `COMPOSE_FILE` and `COMPOSE_PROJECT_NAME`, so run
   `docker compose` from the project root.
+- FrankenPHP runs the app in worker mode: the kernel and the services stay in
+  memory between requests. The workers start again when a file changes in
+  `src/`, `config/`, `vendor/` or `var/phem/` (the `watch` lines of
+  `etc/docker/frankenphp/Caddyfile`). A service that keeps the data of a request
+  must implement `ResetInterface`.
 - There's no need to clear the cache in dev: the kernel rebuilds what changed.
 - When something fails, read `var/log/dev.log` and the profiler (`/_profiler`
   lists the last requests) before changing code.
