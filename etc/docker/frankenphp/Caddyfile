@@ -3,6 +3,14 @@
 {
 	auto_https off
 	frankenphp
+
+	# The HTTP cache of the #[Cache] pages. Its API, which phem purges, is on the admin endpoint of
+	# Caddy (localhost:2019): compose does not publish that port.
+	cache {
+		api {
+			souin
+		}
+	}
 }
 
 {$SERVER_NAME::80} {
@@ -20,6 +28,7 @@
 		}
 	}
 
+	cache
 	root * /app/public
 	php_server
 }

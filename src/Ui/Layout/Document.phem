@@ -15,12 +15,14 @@ function Document(string $title, Html $children): Node
                 <meta name="viewport" content="width=device-width, initial-scale=1" />
                 <Head>
                     <title>{{ title }} · Tasks Manager</title>
+                    <link rel="icon" type="image/png" href={{ asset('images/icon-192.png') }} />
                     <link rel="preconnect" href="https://fonts.googleapis.com" />
                     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
                     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=DM+Sans:wght@400;500;700&display=swap" />
                 </Head>
                 {{ head() }}
                 {{ theme_script() }}
+                {{ pwa_head() }}
                 {{ importmap('app') }}
                 {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
                 {% if frankenphp_hot_reload %}

@@ -1,0 +1,25 @@
+<?phem
+
+namespace App\Ui;
+
+use Phem\Attribute\Page;
+use Phem\Node;
+
+use function App\Ui\Layout\Document;
+
+#[Page('/offline')]
+function OfflinePage(): Node
+{
+    return (
+        <Document title="Offline">
+            <main className="mx-auto flex min-h-screen max-w-[640px] flex-col justify-center gap-6 px-4 py-6">
+                <p className="m-0 font-display text-2xl leading-none">TASKS MANAGER</p>
+                <section className="flex flex-col gap-5 border-4 border-ink bg-card p-8 shadow-hard">
+                    <h1 className="m-0 font-display text-[clamp(36px,7vw,56px)] leading-none uppercase">You are offline</h1>
+                    <p className="m-0 text-lg font-medium">The boards need the network. Connect again, and reload the page.</p>
+                    <button type="button" onclick="location.reload()" className="self-start border-3 border-ink bg-signal px-5 py-3 font-display text-[15px] text-coal uppercase shadow-hard-sm">Reload</button>
+                </section>
+            </main>
+        </Document>
+    );
+}

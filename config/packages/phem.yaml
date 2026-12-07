@@ -2,6 +2,29 @@ phem:
     mercure:
         # With a key, the updates of the hub are private: each page gets a cookie for its own topics.
         subscriber_key: '%env(MERCURE_SUBSCRIBER_JWT_KEY)%'
+    # The pages with #[Cache] go into the Souin cache of FrankenPHP (`cache` in the Caddyfile). Its
+    # API is on the admin endpoint of Caddy, not on the site.
+    cache:
+        souin:
+            url: 'http://localhost:2019/souin-api/souin'
+    pwa:
+        name: 'Tasks Manager'
+        short_name: 'Tasks'
+        description: 'The task boards of the phem demo.'
+        lang: en
+        start_url: /projects
+        theme_color: '#ffcb2f'
+        background_color: '#f4ead7'
+        icons:
+            - { src: 'images/icon-192.png', sizes: '192x192' }
+            - { src: 'images/icon-512.png', sizes: '512x512' }
+            - { src: 'images/icon-maskable.png', sizes: '512x512', purpose: maskable }
+        offline_page: /offline
+        cache:
+            # A copy of the pages that read no session (the home page, the public boards), for
+            # a visit without network.
+            pages: true
+            precache: ['/']
 
 when@test:
     phem:

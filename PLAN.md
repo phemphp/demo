@@ -215,7 +215,8 @@ phem:
     mercure:
         hub_url: '/.well-known/mercure'
     cache:
-        purger: phem.cache.souin_purger
+        souin:
+            url: 'http://localhost:2019/souin-api/souin'
     pwa:
         name: 'Phem Tasks'
         short_name: 'Tasks'
@@ -316,6 +317,21 @@ Each milestone is a usable app, so you can stop or demo after any of them.
 7. **Speed and PWA (½ day):** cached public page with purge, early hints, PWA with the offline
    page and the install button. *Done:* the PWA installs, and a second visit to the public page
    is a cache hit.
+   *State:* done. The image builds FrankenPHP with `cache-handler` (Souin) next to Mercure. The
+   home page and `/public/{key}` (`PublicProjectPage`: the columns in an Accordion, and a
+   Collapsible) have `#[Cache(maxAge: 1800)]`; the second visit has
+   `Cache-Status: Souin; hit`. The public page has `on: [Project, Column, Task]`: a flush of the
+   project purges it through the Souin API, which this module serves on the admin endpoint of
+   Caddy (`http://localhost:2019/souin-api/souin`, in `phem.cache.souin.url`), not on the site
+   as the phem doc says. A private project has no public page (404). The settings link the
+   public page. `framework.trusted_hosts` lets phem learn the early hints; the pages send their
+   `Link` header, but the dev server speaks HTTP/1.1, so it sends no `103`. The PWA has the
+   name, the icons (`assets/images/`), `start_url: /projects`, the offline page (`/offline`)
+   and a copy of the pages that read no session (`cache.pages`, `precache: ['/']`). The install
+   button of `AppShell` shows when the browser offers the install. The browser pane of the
+   desktop app does not run service workers: check the PWA in Chrome. In dev, the profiler
+   adds cookies to the cached pages; flush the dev cache with
+   `curl -X PURGE localhost:2019/souin-api/souin/flush` in the php container.
 8. **Polish (1 day):** `DocLink` Popovers on each screen, README with GIFs, `CLAUDE.md` for
    coding agents (points to `vendor/bin/phemc docs cheatsheet` and the phem MCP server),
    deployment.

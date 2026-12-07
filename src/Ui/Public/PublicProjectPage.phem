@@ -1,0 +1,108 @@
+<?phem
+
+namespace App\Ui\Public;
+
+use App\Entity\{Column, Project, Task};
+use App\Repository\TaskRepository;
+use App\Ui\Auth\LoginPage;
+use Phem\Attribute\{Cache, Page, Path};
+use Phem\Node;
+use Phem\Ui\{Accordion, AccordionItem, Collapsible};
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+
+use function App\Ui\Layout\{Document, ThemeToggle};
+use function Phem\Ui\{AccordionHeader, AccordionPanel, AccordionTrigger, Avatar, AvatarFallback, CollapsiblePanel, CollapsibleTrigger};
+
+#[Page('/public/{key:project}'), Cache(maxAge: 1800, on: [Project::class, Column::class, Task::class])]
+final class PublicProjectPage
+{
+    #[Path] public Project $project;
+
+    /** @var array<int, list<Task>> */
+    public array $board = [];
+
+    public function __construct(
+        private readonly TaskRepository $tasks,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        // The HTTP cache gives the same copy to each visitor: the page reads no session.
+        if (!$this->project->isPublic()) {
+            throw new NotFoundHttpException(\sprintf('%s is not a public project.', $this->project->getKey()));
+        }
+
+        $this->board = $this->tasks->findOnBoard($this->project);
+    }
+
+    public function render(): Node
+    {
+        $columns = $this->project->getColumns();
+        $open = array_map(static fn (Column $column): string => (string) $column->getId(), $columns);
+        $labelColors = ['paper' => 'bg-paper', 'board' => 'bg-board text-coal', 'mint' => 'bg-mint text-coal', 'signal' => 'bg-signal text-coal'];
+
+        return (
+            <Document title={{ project.name }}>
+                <div className="mx-auto flex max-w-[960px] flex-col gap-7 px-4 pt-8 pb-12 sm:px-8">
+                    <header className="flex flex-wrap items-center justify-between gap-4">
+                        <p className="m-0 font-display text-2xl leading-none">TASKS MANAGER</p>
+                        <div className="flex items-center gap-3">
+                            <ThemeToggle />
+                            <a href={{ path(LoginPage) }} className="flex h-11 items-center border-3 border-ink bg-signal px-4 font-display text-[15px] text-coal uppercase no-underline shadow-hard-sm">Sign in</a>
+                        </div>
+                    </header>
+                    <div className="flex flex-col gap-2">
+                        <p className="m-0 font-display text-[15px] uppercase">Public board · {{ project.key }}</p>
+                        <h1 className="m-0 font-display text-[clamp(40px,6vw,72px)] leading-none uppercase">{{ project.name }}</h1>
+                        {% if project.description %}
+                            <p className="m-0 max-w-[60ch] text-lg font-medium">{{ project.description }}</p>
+                        {% endif %}
+                    </div>
+                    <Collapsible className="min-h-0 w-full border-3 border-ink bg-card">
+                        <CollapsibleTrigger className="h-12 w-full rounded-none border-0 bg-card px-4 font-display text-[15px] uppercase hover:bg-paper">How this page is fast</CollapsibleTrigger>
+                        <CollapsiblePanel>
+                            <p className="m-0 px-4 pb-4">The HTTP cache keeps this page, so it opens without PHP. When a member changes a task, the app purges the copy, and the next visit renders the new board.</p>
+                        </CollapsiblePanel>
+                    </Collapsible>
+                    <Accordion multiple defaultValue={{ open }} className="max-w-none border-4 border-ink bg-card shadow-hard">
+                        {% for column in columns %}
+                            {% set tasks = board[column.id] ?? [] %}
+                            <AccordionItem key={{ column.id }} value={{ column.id ~ '' }} className="border-ink not-first:border-t-4">
+                                <AccordionHeader>
+                                    <AccordionTrigger className="px-5 font-display text-xl uppercase">
+                                        {{ column.name }} · {{ tasks|length }}
+                                    </AccordionTrigger>
+                                </AccordionHeader>
+                                <AccordionPanel className="px-5">
+                                    {% if tasks is empty %}
+                                        <p className="m-0 pb-5 text-faded">No tasks.</p>
+                                    {% else %}
+                                        <ul aria-label={{ column.name }} className="m-0 flex list-none flex-col gap-3 p-0 pb-5">
+                                            {% for task in tasks %}
+                                                <li key={{ task.id }} className="flex flex-wrap items-center justify-between gap-3 border-3 border-ink bg-paper p-3">
+                                                    <div className="flex flex-col gap-1.5">
+                                                        <span className="font-display text-[17px] leading-tight uppercase">{{ task.title }}</span>
+                                                        <span className="text-sm">{{ task.key }}{{ task.estimate ? ' · ' ~ task.estimate ~ (task.estimate == 1 ? ' point' : ' points') : '' }}</span>
+                                                    </div>
+                                                    <div className="flex items-center gap-2">
+                                                        {% for label in task.labels %}
+                                                            <span key={{ label.id }} className="border-3 border-ink px-1.5 py-0.5 font-display text-xs tracking-wide uppercase {{ labelColors[label.color.value] }}">{{ label.name }}</span>
+                                                        {% endfor %}
+                                                        <Avatar title={{ task.assignee ? task.assignee.name : 'Nobody' }} className="size-9 shrink-0 rounded-none border-3 border-ink bg-card text-[13px]">
+                                                            <AvatarFallback className="font-display">{{ task.assignee ? task.assignee.initials : '—' }}</AvatarFallback>
+                                                        </Avatar>
+                                                    </div>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% endif %}
+                                </AccordionPanel>
+                            </AccordionItem>
+                        {% endfor %}
+                    </Accordion>
+                </div>
+            </Document>
+        );
+    }
+}

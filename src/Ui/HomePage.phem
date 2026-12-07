@@ -2,14 +2,14 @@
 
 namespace App\Ui;
 
-use Phem\Attribute\{Component, Page};
+use Phem\Attribute\{Cache, Component, Page};
 use Phem\{Node, Reply};
 use Phem\Ui\{Button, Field, Meter, Select, SwitchRoot, ToastViewport, ToggleGroup};
 
 use function App\Ui\Layout\{Document, ThemeToggle};
 use function Phem\Ui\{FieldControl, FieldError, FieldLabel, MeterIndicator, MeterLabel, MeterTrack, MeterValue, SelectIcon, SelectItem, SelectItemIndicator, SelectItemText, SelectLabel, SelectList, SelectPopup, SelectTrigger, SelectValue, SwitchThumb, Toggle};
 
-#[Page('/')]
+#[Page('/'), Cache(maxAge: 1800)]
 function HomePage(): Node
 {
     return (

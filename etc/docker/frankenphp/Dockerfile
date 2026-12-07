@@ -1,7 +1,30 @@
 # syntax=docker/dockerfile:1.7
-# The dev image of the app: FrankenPHP (PHP 8.5, Caddy and the Mercure hub) with Composer. The
-# project is mounted at /app, so a change of the code needs no rebuild. There is no prod image yet.
+# FrankenPHP with the HTTP cache of Caddy (Souin, in cache-handler), for the #[Cache] pages. The
+# official binary has Mercure but no cache module.
+FROM dunglas/frankenphp:1-builder-php8.5 AS frankenphp
+
+COPY --from=caddy:2-builder /usr/bin/xcaddy /usr/bin/xcaddy
+
+RUN CGO_ENABLED=1 \
+    XCADDY_SETCAP=1 \
+    XCADDY_GO_BUILD_FLAGS="-ldflags='-w -s' -tags=nobadger,nomysql,nopgx" \
+    CGO_CFLAGS=$(php-config --includes) \
+    CGO_LDFLAGS="$(php-config --ldflags) $(php-config --libs)" \
+    xcaddy build \
+        --output /usr/local/bin/frankenphp \
+        --with github.com/dunglas/frankenphp=./ \
+        --with github.com/dunglas/frankenphp/caddy=./caddy/ \
+        --with github.com/dunglas/caddy-cbrotli \
+        --with github.com/dunglas/mercure/caddy \
+        --with github.com/dunglas/vulcain/caddy \
+        --with github.com/caddyserver/cache-handler
+
+# The dev image of the app: FrankenPHP (PHP 8.5, Caddy, the Mercure hub and the HTTP cache) with
+# Composer. The project is mounted at /app, so a change of the code needs no rebuild. There is no
+# prod image yet.
 FROM dunglas/frankenphp:1-php8.5 AS dev
+
+COPY --from=frankenphp /usr/local/bin/frankenphp /usr/local/bin/frankenphp
 
 RUN apt-get update \
  && apt-get install -y --no-install-recommends git unzip \

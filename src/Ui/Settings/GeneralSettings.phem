@@ -5,6 +5,7 @@ namespace App\Ui\Settings;
 use App\Board\ProjectSettings;
 use App\Entity\Project;
 use App\Security\ProjectVoter;
+use App\Ui\Public\PublicProjectPage;
 use Phem\Attribute\{Component, Prop, State, Transactional, Validated};
 use Phem\{Node, RedirectTo, Reply, ToastType, Validation};
 use Phem\Ui\{Button, Field, Fieldset, SwitchRoot};
@@ -69,6 +70,9 @@ final class GeneralSettings
                             Public board
                         </FieldLabel>
                         <FieldDescription>Anyone with the link can see the board. Only the members can change it.</FieldDescription>
+                        {% if project.public %}
+                            <a href={{ path(PublicProjectPage, {project: project}) }} className="self-start font-display text-[15px] uppercase">Open the public page →</a>
+                        {% endif %}
                     </Field>
                 </Fieldset>
                 {% if admin %}

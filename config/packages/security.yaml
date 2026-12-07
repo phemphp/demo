@@ -30,6 +30,8 @@ security:
     # Note: Only the *first* matching rule is applied
     access_control:
         # The pages protect themselves with #[IsGranted].
+        # The browser fetches the icons and the offline page of the PWA without the cookies.
+        - { path: ^/(manifest\.webmanifest|sw\.js|offline)$, roles: PUBLIC_ACCESS }
 
 when@test:
     security:
