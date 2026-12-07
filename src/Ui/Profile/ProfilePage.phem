@@ -32,9 +32,13 @@ final class ProfilePage
         // The names of palette_script() in Document, and of the palette rules in app.css.
         $palettes = ['classic' => 'Classic', 'candy' => 'Candy', 'citrus' => 'Citrus'];
         $swatch = 'size-7 border-3 border-ink';
+        $docs = [
+            'The light and the dark theme' => 'controllers#switch-between-a-light-and-a-dark-theme',
+            'The palettes' => 'controllers#let-the-user-pick-a-palette',
+        ];
 
         return (
-            <AppShell title="Profile" user={{ user }}>
+            <AppShell title="Profile" user={{ user }} docs={{ docs }}>
                 <div className="flex flex-wrap items-center gap-6">
                     <Avatar className="size-24 rounded-none border-4 border-ink bg-board text-coal">
                         {% if user.avatarUrl %}

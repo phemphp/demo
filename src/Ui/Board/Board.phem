@@ -128,7 +128,7 @@ final class Board
         $open = array_sum(array_map(count(...), $tasks));
 
         return (
-            <div className="flex flex-col gap-6">
+            <div data-controller="phem-optimistic" className="flex flex-col gap-6">
                 <div className="flex flex-wrap items-end justify-between gap-5">
                     <div className="flex flex-wrap items-center gap-6">
                         <div className="flex flex-col gap-1">
@@ -151,13 +151,19 @@ final class Board
                         <section key={{ column.id }} aria-labelledby="column-{{ column.id }}" className="flex min-w-0 flex-col border-4 border-ink bg-card shadow-hard">
                             <div className="flex items-center justify-between gap-3 border-b-4 border-ink px-4 py-3.5 {{ heads[loop.index0 % 4] }}">
                                 <h2 id="column-{{ column.id }}" className="m-0 font-display text-lg tracking-wide uppercase">{{ column.name }}</h2>
-                                <span className="border-3 border-ink bg-card px-2 font-display text-[15px] text-ink">{{ cards|length }}</span>
+                                <span data-phem-optimistic-target="count-{{ column.id }}" className="border-3 border-ink bg-card px-2 font-display text-[15px] text-ink">{{ cards|length }}</span>
                             </div>
                             {% if canEdit %}
                                 <ul aria-label={{ column.name }} data-controller="phem-sortable" data-phem-sortable-group-value="board" data-phem-sortable-list-value={{ column.id }} data-phem-sortable-marker-value="gap" onCall={{ drop }} className="board-list m-0 flex min-h-24 list-none flex-col gap-4 p-4">
                                     {% for task in cards %}
                                         <TaskCard key={{ task.id }} task={{ task }} columns={{ columns }} canEdit={{ true }} onMove={{ move(task) }} onArchive={{ archive(task) }} />
                                     {% endfor %}
+                                    <template data-phem-optimistic-target="new-{{ column.id }}">
+                                        <li className="task-card-pending flex flex-col gap-2.5 border-3 border-dashed border-ink bg-card p-3.5">
+                                            <span data-phem-optimistic-field="title" className="font-display text-[17px] leading-tight wrap-break-words uppercase"></span>
+                                            <span className="text-sm">Adding…</span>
+                                        </li>
+                                    </template>
                                 </ul>
                             {% else %}
                                 <ul aria-label={{ column.name }} className="m-0 flex min-h-24 list-none flex-col gap-4 p-4">

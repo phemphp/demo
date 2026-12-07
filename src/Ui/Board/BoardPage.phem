@@ -62,9 +62,18 @@ final class BoardPage
         $filter = new TaskFilter($this->query, $this->who, $this->label);
         $labels = array_map(static fn (Label $each): string => $each->getName(), $this->project->getLabels());
         $people = [TaskFilter::ANYONE => 'Anyone', TaskFilter::MINE => 'Mine', TaskFilter::NOBODY => 'Nobody'];
+        $docs = [
+            'The changes of the other members' => 'real-time#refresh-the-pages-that-show-an-entity',
+            'The drag and drop of the cards' => 'controllers#sort-a-list-with-drag-and-drop',
+            'A change before the server answers' => 'client-side#update-the-page-before-the-server-answers',
+            'A card that moves to its new place' => 'client-side#animate-changes-with-view-transitions',
+            'The filters in the URL' => 'components#keep-state-in-the-url',
+            'A task in a modal' => 'pages#open-a-page-in-a-modal',
+            'The / and C shortcuts' => 'events#add-keyboard-shortcuts',
+        ];
 
         return (
-            <AppShell title={{ project.name }} user={{ app.user }} project={{ project }}>
+            <AppShell title={{ project.name }} user={{ app.user }} project={{ project }} docs={{ docs }}>
                 <Board project={{ project }} filter={{ filter }}>
                     <div role="search" aria-label="Filter the tasks" className="flex flex-wrap items-center gap-3">
                         <label className="board-search">

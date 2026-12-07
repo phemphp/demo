@@ -109,6 +109,13 @@ final class TaskPage
     public function render(): Node
     {
         $title = $this->task->getKey().' · '.$this->task->getTitle();
+        $docs = [
+            'A page that also opens in a modal' => 'pages#open-a-page-in-a-modal',
+            'The errors of the form while you type' => 'forms#validate-a-form-while-the-user-types',
+            'The warning about unsaved changes' => 'forms#warn-about-unsaved-changes',
+            'The file uploads' => 'forms#accept-file-uploads',
+            'The comments as a feed' => 'feeds#show-a-feed',
+        ];
 
         if ($this->modal) {
             return (
@@ -120,8 +127,8 @@ final class TaskPage
         }
 
         return (
-            <AppShell title={{ title }} user={{ user }} project={{ project }}>
-                <a href={{ path(BoardPage, {project: project}) }} className="self-start font-display text-[15px] uppercase no-underline hover:underline">← {{ project.name }}</a>
+            <AppShell title={{ title }} user={{ user }} project={{ project }} docs={{ docs }}>
+                <a href={{ path(BoardPage, {project: project}) }} phem:prefetch="mount" className="self-start font-display text-[15px] uppercase no-underline hover:underline">← {{ project.name }}</a>
                 <div className="border-4 border-ink bg-card p-5 shadow-hard sm:p-8">
                     <TaskSheet task={{ task }} canEdit={{ canEdit }} attachments={{ attachments }} comments={{ comments }} onUpload={{ upload }} onRemove={{ remove }} />
                 </div>

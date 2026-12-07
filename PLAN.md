@@ -13,14 +13,12 @@ each phem release, require the new version, read the **Breaking** entries of
 
 | Item | What remains |
 | --- | --- |
-| Prefetch | Add `phem:prefetch="mount"` to the task links and to the main navigation. |
-| Optimistic updates | The `optimistic` controller is enabled in `assets/controllers.json`, but no screen uses it. The plan had it on the board. |
-| `DocLink` | A "How this works" Popover on each screen, which links to the Phem doc of the features of the screen. Now only the Help menu links to the docs. |
+| Prefetch of the task links | The main navigation has `phem:prefetch="mount"`. The task links do not: with phem 0.21, a `phem:modal` link does not show a prefetched page, because the modal fetches the page again with `X-Phem-Modal`. Add it to the task links when phem uses the prefetched page for a modal. |
 
 No screen shows these components of the first plan yet: NavigationMenu, Toolbar, ScrollArea,
-PreviewCard (the activity page), Checkbox, Popover (`DocLink`), and ToggleGroup in the app (only
-the home page has one). The task modal on a phone is the `<dialog>` of `phem:modal` as a bottom
-sheet, not a Base UI Drawer.
+PreviewCard (the activity page), Checkbox, and ToggleGroup in the app (only the home page has
+one). The task modal on a phone is the `<dialog>` of `phem:modal` as a bottom sheet, not a Base
+UI Drawer.
 
 ## 2. Polish (milestone 8)
 

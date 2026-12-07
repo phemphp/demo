@@ -18,9 +18,23 @@ final class QuickAddTest extends E2eTestCase
         $dialog->getByRole('combobox', ['name' => 'Column'])->click();
         $page->getByRole('option', ['name' => 'Review'])->click();
         $dialog->getByLabel('Title')->fill('Write the release notes');
+        $review = $page->getByRole('region', ['name' => 'Review', 'exact' => true]);
+        $count = (int) $this->text($review->locator('[data-phem-optimistic-target^="count-"]'));
+        // The choice of the column goes to the server, which names the column of the copy.
+        $copy = $review->locator('template')->getAttribute('data-phem-optimistic-target');
+        expect($dialog->locator('form'))->toHaveAttribute('data-phem-optimistic-insert-target-param', $copy);
+        $this->holdEvents($page);
         $dialog->getByLabel('Title')->press('Enter');
 
+        // Before the server answers, the column shows a copy of the new card and counts it.
         expect($dialog)->toBeHidden();
+        expect($review->locator('.task-card-pending'))->toContainText('Write the release notes');
+        expect($review->locator('[data-phem-optimistic-target^="count-"]'))->toHaveText((string) ($count + 1));
+        expect($page->locator('[data-phem-toast]'))->toHaveCount(0);
+
+        $this->releaseEvents($page);
+
+        expect($review->locator('.task-card-pending'))->toHaveCount(0);
         expect($page->getByRole('list', ['name' => 'Review', 'exact' => true])->getByRole('listitem')->last())->toHaveAttribute('aria-label', 'Write the release notes');
         expect($page->locator('[data-phem-toast]'))->toContainText('added to Review');
 

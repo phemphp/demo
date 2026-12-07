@@ -37,9 +37,15 @@ final class SettingsPage
 
     public function render(): Node
     {
+        $docs = [
+            'The handlers that only an admin can run' => 'security#protect-one-handler-with-isgranted',
+            'The changes of a handler in one transaction' => 'resilience#save-handler-changes-in-a-transaction',
+            'The fields that the browser validates' => 'controllers#validate-a-field-in-the-browser',
+        ];
+
         return (
-            <AppShell title="Settings · {{ project.name }}" user={{ user }} project={{ project }} current="settings">
-                <a href={{ path(BoardPage, {project: project}) }} className="self-start font-display text-[15px] uppercase no-underline hover:underline">← {{ project.name }}</a>
+            <AppShell title="Settings · {{ project.name }}" user={{ user }} project={{ project }} current="settings" docs={{ docs }}>
+                <a href={{ path(BoardPage, {project: project}) }} phem:prefetch="mount" className="self-start font-display text-[15px] uppercase no-underline hover:underline">← {{ project.name }}</a>
                 <div className="flex flex-col gap-1">
                     <h1 className="m-0 font-display text-[clamp(40px,5vw,64px)] leading-none uppercase">Settings</h1>
                     <p className="m-0 text-lg font-medium">

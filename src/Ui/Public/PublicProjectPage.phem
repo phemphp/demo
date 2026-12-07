@@ -10,7 +10,7 @@ use Phem\Node;
 use Phem\Ui\{Accordion, AccordionItem, Collapsible};
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
-use function App\Ui\Layout\{Document, ThemeToggle};
+use function App\Ui\Layout\{DocLink, Document, ThemeToggle};
 use function Phem\Ui\{AccordionHeader, AccordionPanel, AccordionTrigger, Avatar, AvatarFallback, CollapsiblePanel, CollapsibleTrigger};
 
 #[Page('/public/{key:project}'), Cache(maxAge: 1800, on: [Project::class, Column::class, Task::class])]
@@ -42,12 +42,19 @@ final class PublicProjectPage
         $open = array_map(static fn (Column $column): string => (string) $column->getId(), $columns);
         $labelColors = ['paper' => 'bg-paper', 'board' => 'bg-board text-coal', 'mint' => 'bg-mint text-coal', 'signal' => 'bg-signal text-coal'];
 
+        $docs = [
+            'A page in an HTTP cache' => 'caching#add-cache-to-a-page',
+            'The purge when the data changes' => 'caching#purge-the-cache-when-the-data-changes',
+            'The sections that open and close' => 'controllers#show-and-hide-a-section',
+        ];
+
         return (
             <Document title={{ project.name }}>
                 <div className="mx-auto flex max-w-240 flex-col gap-7 px-4 pt-8 pb-12 sm:px-8">
                     <header className="flex flex-wrap items-center justify-between gap-4">
                         <p className="m-0 font-display text-2xl leading-none">TASKS MANAGER</p>
                         <div className="flex items-center gap-3">
+                            <DocLink docs={{ docs }} />
                             <ThemeToggle />
                             <a href={{ path(LoginPage) }} className="flex h-11 items-center border-3 border-ink bg-signal px-4 font-display text-[15px] text-coal uppercase no-underline shadow-hard-sm">Sign in</a>
                         </div>

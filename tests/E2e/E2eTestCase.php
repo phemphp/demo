@@ -62,6 +62,30 @@ abstract class E2eTestCase extends PlaywrightTestCase
         }
     }
 
+    /**
+     * Keeps the events of the page in the browser until releaseEvents(): the page looks as it
+     * does while the server is slow to answer.
+     */
+    protected function holdEvents(PageInterface $page): void
+    {
+        $page->evaluate(<<<'JS'
+            () => {
+                const send = window.fetch
+                const held = []
+                window.fetch = (url, options) => 'POST' === options?.method ? new Promise((resolve) => held.push(resolve)).then(() => send(url, options)) : send(url, options)
+                window.releaseEvents = () => {
+                    window.fetch = send
+                    held.forEach((resolve) => resolve())
+                }
+            }
+            JS);
+    }
+
+    protected function releaseEvents(PageInterface $page): void
+    {
+        $page->evaluate('() => window.releaseEvents()');
+    }
+
     /** The dialog of a page that a phem:modal link opened, such as a task over the board. */
     protected function modal(PageInterface $page): LocatorInterface
     {

@@ -12,7 +12,7 @@ use Phem\Ui\{Button, Field, Fieldset, ToastViewport};
 use Symfony\Component\HttpFoundation\{Request, RequestStack};
 use Symfony\Component\HttpKernel\Attribute\RateLimit;
 
-use function App\Ui\Layout\{Document, ThemeToggle};
+use function App\Ui\Layout\{DocLink, Document, ThemeToggle};
 use function Phem\Ui\{FieldControl, FieldError, FieldLabel, FieldsetLegend, Form};
 
 #[Page('/login')]
@@ -98,10 +98,18 @@ final class LoginPage
     {
         $password = [] === $this->demoUsers ? null : self::DEMO_PASSWORD;
 
+        $docs = [
+            'The fields that the browser validates' => 'controllers#validate-a-field-in-the-browser',
+            'The limit on the sign-in tries' => 'security#rate-limit-events',
+            'A redirect after a handler' => 'events#redirect-after-a-handler',
+            'The history that a sign-out clears' => 'security#clear-the-history-at-logout',
+        ];
+
         return (
             <Document title="Sign in">
                 <div className="relative flex min-h-screen flex-col">
-                    <div className="flex justify-end px-4 pt-4 sm:px-8 sm:pt-8 lg:absolute lg:top-0 lg:right-0">
+                    <div className="flex flex-wrap justify-end gap-4 px-4 pt-4 sm:px-8 sm:pt-8 lg:absolute lg:top-0 lg:right-0">
+                        <DocLink docs={{ docs }} />
                         <ThemeToggle />
                     </div>
                     <main className="mx-auto flex w-full max-w-130 flex-1 flex-col justify-center gap-6 px-4 py-6">

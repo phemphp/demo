@@ -441,6 +441,12 @@
     outline-offset: 3px;
 }
 
+/* The copy of a new card that the quick add shows before the server answers. A form with no
+   title shows no copy: the server refuses it. */
+.task-card-pending:has([data-phem-optimistic-field]:empty) {
+    display: none;
+}
+
 .task-card[data-sortable-hole] {
     outline: 3px dashed var(--color-ink);
     outline-offset: -3px;
