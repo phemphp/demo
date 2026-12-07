@@ -9,8 +9,10 @@ use App\Ui\Projects\ProjectsPage;
 use App\Ui\Public\PublicProjectPage;
 use Phem\Attribute\{Cache, Page};
 use Phem\Node;
+use Phem\Ui\NavigationMenu;
 
 use function App\Ui\Layout\{Document, ThemeToggle};
+use function Phem\Ui\{NavigationMenuContent, NavigationMenuIcon, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuPopup, NavigationMenuPositioner, NavigationMenuTrigger, NavigationMenuViewport};
 
 #[Page('/'), Cache(maxAge: 1800, on: [Project::class])]
 final class HomePage
@@ -22,6 +24,13 @@ final class HomePage
         ['title' => 'Filters in the URL', 'head' => 'bg-mint', 'text' => 'The search, the assignee and the label are in the link, so a shared link opens the same view.'],
         ['title' => 'Roles and codes', 'head' => 'bg-board', 'text' => 'A viewer cannot move a card. One demo user signs in with the code of an authenticator app.'],
         ['title' => 'Fast and installable', 'head' => 'bg-signal', 'text' => 'The HTTP cache keeps the public pages. The app installs on a device and has an offline page.'],
+    ];
+
+    private const DOCS = [
+        ['href' => 'https://phem.dev/introduction/', 'title' => 'How Phem works', 'text' => 'The five ideas of Phem, on one page.'],
+        ['href' => 'https://phem.dev/tutorial/', 'title' => 'Tutorial', 'text' => 'Build a task list, one Phem idea at a time.'],
+        ['href' => 'https://phem.dev/ui/', 'title' => 'Base UI components', 'text' => 'The dialogs, the menus and the fields of this demo.'],
+        ['href' => 'https://github.com/phemphp/demo', 'title' => 'Source of this demo', 'text' => 'Each screen is a .phem file in src/Ui.'],
     ];
 
     /** @var list<Project> */
@@ -41,6 +50,8 @@ final class HomePage
     public function render(): Node
     {
         $features = self::FEATURES;
+        $docs = self::DOCS;
+        $card = 'm-0 font-display text-[15px] leading-tight uppercase';
         $action = 'flex h-12 items-center border-3 border-ink px-5 font-display text-[15px] uppercase no-underline';
 
         return (
@@ -58,6 +69,57 @@ final class HomePage
                             </span>
                             <span className="font-display text-[22px]">TASKS MANAGER</span>
                         </a>
+                        <NavigationMenu aria-label="Site" align="start" collisionPaddingInline={{ 16 }} flip={{ false }} className="mr-auto">
+                            <NavigationMenuList>
+                                <NavigationMenuItem value="demo">
+                                    <NavigationMenuTrigger>
+                                        Demo
+                                        <NavigationMenuIcon />
+                                    </NavigationMenuTrigger>
+                                    <NavigationMenuContent>
+                                        <ul className="m-0 flex list-none flex-col p-0">
+                                            <li>
+                                                <NavigationMenuLink href={{ path(ProjectsPage) }} card>
+                                                    <p className={{ card }}>Projects</p>
+                                                    <p className="m-0 text-sm text-faded">The boards of the demo users, after the sign-in.</p>
+                                                </NavigationMenuLink>
+                                            </li>
+                                            {% for project in publicProjects %}
+                                                <li key={{ project.id }}>
+                                                    <NavigationMenuLink href={{ path(PublicProjectPage, {project: project}) }} card>
+                                                        <p className={{ card }}>Public board of {{ project.name }}</p>
+                                                        <p className="m-0 text-sm text-faded">Open to anyone, with no sign-in.</p>
+                                                    </NavigationMenuLink>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </NavigationMenuContent>
+                                </NavigationMenuItem>
+                                <NavigationMenuItem value="phem">
+                                    <NavigationMenuTrigger>
+                                        Phem
+                                        <NavigationMenuIcon />
+                                    </NavigationMenuTrigger>
+                                    <NavigationMenuContent>
+                                        <ul className="m-0 grid list-none grid-cols-2 p-0 max-[500px]:grid-cols-1">
+                                            {% for doc in docs %}
+                                                <li key={{ doc.href }}>
+                                                    <NavigationMenuLink href={{ doc.href }} target="_blank" rel="noopener" card>
+                                                        <p className={{ card }}>{{ doc.title }}</p>
+                                                        <p className="m-0 text-sm text-faded">{{ doc.text }}</p>
+                                                    </NavigationMenuLink>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </NavigationMenuContent>
+                                </NavigationMenuItem>
+                            </NavigationMenuList>
+                            <NavigationMenuPositioner>
+                                <NavigationMenuPopup>
+                                    <NavigationMenuViewport />
+                                </NavigationMenuPopup>
+                            </NavigationMenuPositioner>
+                        </NavigationMenu>
                         <div className="flex flex-wrap items-center gap-4">
                             <ThemeToggle />
                             <a href={{ path(LoginPage) }} className="flex h-11 items-center border-3 border-ink bg-signal px-4 font-display text-[15px] text-coal uppercase no-underline">Sign in</a>

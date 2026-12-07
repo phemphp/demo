@@ -204,6 +204,7 @@
 [data-slot="select-trigger"],
 [data-slot="select-item"],
 [data-slot="menu-trigger"],
+[data-slot="navigation-menu-trigger"],
 [data-slot="toggle"],
 [data-slot="tabs-tab"],
 [data-slot="menu-item"],
@@ -263,6 +264,7 @@
 [data-slot="select-popup"],
 [data-slot="combobox-popup"],
 [data-slot="preview-card-popup"],
+[data-slot="navigation-menu-popup"],
 [data-slot="drawer-popup"] {
     --border-w: 4px;
     border-width: 4px;
@@ -387,6 +389,18 @@
 }
 
 .app-menubar [data-slot="menu-trigger"][data-pressed] {
+    background-color: var(--color-ink);
+    color: var(--color-paper);
+}
+
+/* A trigger of the navigation menu of the home page, with the look of a trigger of the app menubar. */
+[data-slot="navigation-menu-trigger"] {
+    height: 48px;
+    font-size: 14px;
+}
+
+[data-slot="navigation-menu-trigger"]:hover,
+[data-slot="navigation-menu-trigger"][data-popup-open] {
     background-color: var(--color-ink);
     color: var(--color-paper);
 }

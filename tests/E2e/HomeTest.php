@@ -61,6 +61,28 @@ final class HomeTest extends E2eTestCase
         self::assertStringEndsWith('/public/PHEM', $page->url());
     }
 
+    public function testTheMenuOfTheHeaderOpensAPublicBoard(): void
+    {
+        $page = $this->visit('/');
+        $demo = $page->getByRole('navigation', ['name' => 'Site'])->getByRole('button', ['name' => 'Demo']);
+        $link = $page->getByRole('link', ['name' => 'Public board of Phem Demo']);
+        expect($link)->toBeHidden();
+
+        $demo->click();
+        expect($link)->toBeVisible();
+
+        // Escape closes the menu and gives the focus back to its trigger.
+        $page->keyboard()->press('Escape');
+        expect($link)->toBeHidden();
+        expect($demo)->toBeFocused();
+
+        $demo->click();
+        $link->click();
+
+        expect($page->getByRole('heading', ['name' => 'Phem Demo', 'level' => 1]))->toBeVisible();
+        self::assertStringEndsWith('/public/PHEM', $page->url());
+    }
+
     public function testTheSharedCacheKeepsTheHomePage(): void
     {
         $response = $this->get('/');
