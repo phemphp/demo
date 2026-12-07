@@ -44,9 +44,11 @@ final class BoardTest extends E2eTestCase
         $title->fill('Open a task in a modal');
         $this->modal($mo)->getByRole('button', ['name' => 'Save task'])->click();
 
+        // The save closes the modal of Mo.
+        expect($this->modal($mo))->toHaveCount(0);
         expect($mo->locator('[data-phem-toast]'))->toContainText('saved');
         $this->deliver($mo, $ana);
-        expect($this->modal($mo)->getByRole('heading', ['name' => 'Open a task in a modal']))->toBeVisible();
+        expect($mo->getByRole('link', ['name' => 'Open a task in a modal']))->toBeVisible();
 
         // The board of Ana shows the new title, and a toast says who changed it.
         expect($ana->getByRole('link', ['name' => 'Open a task in a modal']))->toBeVisible();

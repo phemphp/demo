@@ -23,16 +23,11 @@ use function Phem\Ui\{ComboboxActions, ComboboxChip, ComboboxChipRemove, Combobo
 final class TaskForm
 {
     #[Prop] public Task $task;
-
     #[Prop] public bool $canEdit = false;
-
     #[State, Assert\Valid] public TaskDraft $draft;
-
     #[State] public Validation $validation;
-
     /** @var list<array{id: string, name: string, email: string}> the results of the assignee search */
     #[State] public array $people = [];
-
     #[State] public string $query = '';
 
     public function __construct(
@@ -60,11 +55,11 @@ final class TaskForm
     }
 
     /**
-     * Saves the draft. "Save and close" goes back to the board: in the modal, the redirect to the
-     * page under it closes the modal.
+     * Saves the draft and goes back to the board: in the modal, the redirect to the page under it
+     * closes the modal.
      */
     #[Validated]
-    public function save(Event $e, Reply $reply): ?RedirectTo
+    public function save(Reply $reply): ?RedirectTo
     {
         $this->access->denyUnlessEditable($this->task);
 
@@ -84,11 +79,15 @@ final class TaskForm
         $reply->toast($this->task->getTitle(), ToastType::Success, title: $this->task->getKey().' saved');
         $this->notifier->tell($this->task, $user, 'edited %s');
 
-        if ('close' !== ($e->form['then'] ?? null)) {
-            return null;
-        }
+        return $this->redirectToBoardPage();
+    }
 
-        return new RedirectTo(BoardPage::class, ['project' => $this->task->getProject()]);
+    /**
+     * Goes back to the board and saves nothing.
+     */
+    public function cancel(): RedirectTo
+    {
+        return $this->redirectToBoardPage();
     }
 
     public function render(): Node
@@ -101,8 +100,6 @@ final class TaskForm
         // A mark for each priority, as a percent of the track.
         $marks = array_map(static fn (int $priority): array => ['value' => $priority, 'left' => ($priority - 1) * 25], range(1, 5));
 
-        // Enter in a field submits the form with its first submit button: "Save task" comes first
-        // in the markup, and the `order` classes show "Save and close" before it.
         return (
             <form onSubmit={{ save }} data-phem-guard={{ guard }} data-phem-guard-unsaved={{ unsaved }} novalidate className="flex flex-col gap-6">
                 <fieldset disabled={{ not canEdit }} className="m-0 grid min-w-0 gap-6 border-0 p-0 md:grid-cols-2">
@@ -216,12 +213,17 @@ final class TaskForm
                         {% if unsaved %}
                             <span role="status" className="text-sm font-bold">Changes not saved</span>
                         {% endif %}
-                        <Button type="submit" className="order-2 bg-signal text-coal hover:bg-signal">Save task</Button>
-                        <Button type="submit" name="then" value="close" className="order-1">Save and close</Button>
+                        <Button type="button" onClick={{ cancel }}>Cancel</Button>
+                        <Button type="submit" className="bg-signal text-coal hover:bg-signal">Save task</Button>
                     </div>
                 {% endif %}
             </form>
         );
+    }
+
+    private function redirectToBoardPage(): RedirectTo
+    {
+        return new RedirectTo(BoardPage::class, ['project' => $this->task->getProject()]);
     }
 
     /**
