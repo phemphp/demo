@@ -4,10 +4,10 @@ namespace App\Ui\Projects;
 
 use App\Entity\{Project, User};
 use App\Repository\ProjectRepository;
+use App\Security\CurrentUser;
 use App\Ui\Board\BoardPage;
 use Phem\Attribute\Page;
 use Phem\Node;
-use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 use function App\Ui\Layout\AppShell;
@@ -22,14 +22,14 @@ final class ProjectsPage
     public array $projects = [];
 
     public function __construct(
-        private readonly Security $security,
+        private readonly CurrentUser $currentUser,
         private readonly ProjectRepository $repository,
     ) {
     }
 
     public function mount(): void
     {
-        $this->user = $this->security->getUser();
+        $this->user = $this->currentUser->get();
         $this->projects = $this->repository->findForMember($this->user);
     }
 

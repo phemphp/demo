@@ -2,17 +2,18 @@
 
 namespace App\Board;
 
-use App\Entity\{Label, Task, User};
+use App\Entity\{ActivityType, Label, Task, User};
 use Doctrine\ORM\EntityManagerInterface;
 
 final class TaskEditor
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
+        private readonly ActivityLog $log,
     ) {
     }
 
-    public function save(Task $task, TaskDraft $draft): void
+    public function save(Task $task, TaskDraft $draft, User $by): void
     {
         $project = $task->getProject();
         $assignee = '' === $draft->assignee ? null : $this->em->find(User::class, (int) $draft->assignee);
@@ -35,5 +36,6 @@ final class TaskEditor
         $task->setLabels($labels);
 
         $this->em->flush();
+        $this->log->record($task, $by, ActivityType::Edited);
     }
 }

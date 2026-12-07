@@ -8,6 +8,7 @@ use App\Repository\UserRepository;
 use Phem\DependencyInjection\TestPublisherPass;
 use Phem\Stream\MemoryPublisher;
 use Phem\Test\BrowserHub;
+use Playwright\Locator\LocatorInterface;
 use Playwright\Page\PageInterface;
 use Playwright\Symfony\Client\PlaywrightKernelClient;
 use Playwright\Symfony\Test\PlaywrightTestCase;
@@ -56,6 +57,24 @@ abstract class E2eTestCase extends PlaywrightTestCase
             $page->evaluate($this->hub()->deliverScript());
             $page->waitForSelector('[data-controller~="phem"]:not([data-phem-push-pending])');
         }
+    }
+
+    /** The dialog of a page that a phem:modal link opened, such as a task over the board. */
+    protected function modal(PageInterface $page): LocatorInterface
+    {
+        return $page->locator('dialog[data-phem-modal-route]');
+    }
+
+    /** Presses a shortcut key the way a user does, with the focus on the page. */
+    protected function shortcut(PageInterface $page, string $key): void
+    {
+        $page->locator('body')->press($key);
+    }
+
+    /** The text of an element, with each run of white space as one space. */
+    protected function text(LocatorInterface $locator): string
+    {
+        return $locator->evaluate('(el) => el.textContent.replace(/\\s+/g, " ").trim()');
     }
 
     protected function tearDown(): void

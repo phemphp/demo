@@ -1,0 +1,81 @@
+<?phem
+
+namespace App\Ui\Activity;
+
+use App\Entity\{Activity, Project};
+use App\Repository\ActivityRepository;
+use App\Ui\Task\TaskPage;
+use Phem\Attribute\{Broadcast, BroadcastKey, Component, Prop, State};
+use Phem\{Feed, Node};
+
+/**
+ * The activity of a project, the newest first. The next page loads when the end of the list
+ * comes into view, and a new activity shows at the top in each browser that shows the feed.
+ */
+#[Component, Broadcast(handlers: false)]
+final class ActivityFeed
+{
+    public const PAGE = 20;
+
+    #[Prop, BroadcastKey] public Project $project;
+
+    /** The id of the oldest activity in the list, or null when no older activity is left. */
+    #[State] public ?int $oldest = null;
+
+    public Feed $activities;
+
+    public function __construct(
+        private readonly ActivityRepository $repository,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        $this->add($this->repository->page($this->project, null, self::PAGE));
+    }
+
+    public function more(): void
+    {
+        if (null !== $this->oldest) {
+            $this->add($this->repository->page($this->project, $this->oldest, self::PAGE));
+        }
+    }
+
+    public function render(): Node
+    {
+        $marks = ['created' => 'bg-board text-coal', 'moved' => 'bg-signal text-coal', 'archived' => 'bg-ink text-paper', 'restored' => 'bg-mint text-coal', 'edited' => 'bg-paper', 'commented' => 'bg-card'];
+
+        return (
+            <div className="flex flex-col gap-4">
+                <ol phem:feed={{ activities }} aria-label="Activity" className="m-0 flex list-none flex-col border-4 border-ink bg-card p-0 shadow-hard">
+                    {% for activity in activities %}
+                        <li className="flex items-start gap-3 border-b-3 border-ink px-4 py-3 last:border-b-0">
+                            <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center border-3 border-ink font-display text-xs {{ marks[activity.type.value] }}">{{ activity.actor ? activity.actor.initials : '?' }}</span>
+                            <p className="m-0 min-w-0 flex-1 leading-snug">
+                                <span className="font-bold">{{ activity.actor ? activity.actor.name : 'A former member' }}</span>
+                                {{ activity.verb }}
+                                <a href={{ path(TaskPage, {project: activity.project, number: activity.task.number}) }} className="font-bold">{{ activity.task.key }}</a>{{ activity.detail }}
+                                <span className="block truncate text-sm text-faded">{{ activity.task.title }}</span>
+                            </p>
+                            <time datetime={{ activity.createdAt.format('c') }} className="shrink-0 text-xs text-faded">{{ activity.createdAt.format('M j, H:i') }}</time>
+                        </li>
+                    {% endfor %}
+                </ol>
+                {% if oldest %}
+                    <p onVisible={{ more }} role="status" className="m-0 border-3 border-dashed border-ink p-4 text-center font-display uppercase">Loading older activity…</p>
+                {% else %}
+                    <p className="m-0 p-4 text-center text-faded">That is all the activity of {{ project.name }}.</p>
+                {% endif %}
+            </div>
+        );
+    }
+
+    /**
+     * @param list<Activity> $page
+     */
+    private function add(array $page): void
+    {
+        $this->activities->append(...$page);
+        $this->oldest = \count($page) === self::PAGE ? end($page)->getId() : null;
+    }
+}

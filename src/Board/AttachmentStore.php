@@ -7,6 +7,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Validator\Constraints as Assert;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
 
@@ -23,6 +24,44 @@ final class AttachmentStore
         private readonly string $directory,
         private readonly Filesystem $filesystem = new Filesystem(),
     ) {
+    }
+
+    /**
+     * The uploaded files of a form, at any depth of the names.
+     *
+     * @return list<UploadedFile>
+     */
+    public function uploaded(array $files): array
+    {
+        $list = [];
+
+        array_walk_recursive($files, static function (mixed $file) use (&$list): void {
+            if ($file instanceof UploadedFile) {
+                $list[] = $file;
+            }
+        });
+
+        return $list;
+    }
+
+    /**
+     * Stores the files of a task.
+     *
+     * @param list<UploadedFile> $files
+     *
+     * @return list<string> the errors of the files that are not stored
+     */
+    public function addAll(Task $task, array $files, ?User $user): array
+    {
+        $errors = [];
+
+        foreach ($files as $file) {
+            if (null !== $error = $this->add($task, $file, $user)) {
+                $errors[] = $error;
+            }
+        }
+
+        return $errors;
     }
 
     /**
@@ -54,6 +93,20 @@ final class AttachmentStore
         $this->em->flush();
 
         return null;
+    }
+
+    /**
+     * Removes a file of a task.
+     *
+     * @throws AccessDeniedException when the file is not in the task
+     */
+    public function removeFrom(Task $task, Attachment $attachment): void
+    {
+        if ($attachment->getTask() !== $task) {
+            throw new AccessDeniedException('The file is not in this task.');
+        }
+
+        $this->remove($attachment);
     }
 
     public function remove(Attachment $attachment): void

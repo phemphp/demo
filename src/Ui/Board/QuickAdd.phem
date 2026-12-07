@@ -1,0 +1,99 @@
+<?phem
+
+namespace App\Ui\Board;
+
+use App\Board\TaskCreator;
+use App\Entity\Project;
+use App\Security\{CurrentUser, TaskAccess};
+use Phem\Attribute\{Component, Prop, State};
+use Phem\{Node, Reply, ToastType};
+use Phem\Ui\{Button, Dialog, Select, Tooltip};
+
+use function Phem\Ui\{DialogClose, DialogPopup, DialogTitle, SelectIcon, SelectItem, SelectItemIndicator, SelectItemText, SelectLabel, SelectList, SelectPopup, SelectTrigger, SelectValue, TooltipPopup, TooltipTrigger};
+
+/**
+ * A button that opens a small form for a new task, in the first column or another one. The `c`
+ * key opens it from anywhere on the board.
+ */
+#[Component]
+final class QuickAdd
+{
+    #[Prop] public Project $project;
+
+    #[State] public string $title = '';
+
+    /** The id of the column, or '' for the first one. */
+    #[State] public string $column = '';
+
+    public function __construct(
+        private readonly CurrentUser $currentUser,
+        private readonly TaskAccess $access,
+        private readonly TaskCreator $creator,
+    ) {
+    }
+
+    public function add(Reply $reply): void
+    {
+        $this->access->denyUnlessCanAddTasks($this->project);
+
+        $task = $this->creator->add($this->project, $this->column, $this->title, $this->currentUser->get());
+
+        if (null === $task) {
+            $reply->toast('Write a title for the task.', ToastType::Warning, title: 'Not added');
+
+            return;
+        }
+
+        $this->title = '';
+        $reply->toast($task->getTitle(), ToastType::Success, title: $task->getKey().' added to '.$task->getColumn()->getName());
+        $reply->refresh();
+    }
+
+    public function render(): Node
+    {
+        $columns = $this->project->getColumns();
+
+        return (
+            <div className="contents">
+                <Tooltip sideOffset={{ 8 }}>
+                    <TooltipTrigger data-phem-dialog-for="quick-add" phem:shortcut="c" aria-keyshortcuts="c" className="relative h-11 w-auto gap-2 border-3 border-ink bg-signal px-4 font-display text-[15px] text-coal uppercase shadow-hard-sm hover:bg-signal data-popup-open:bg-signal">
+                        New task <kbd>C</kbd>
+                    </TooltipTrigger>
+                    <TooltipPopup className="flex-row items-center gap-2 rounded-none border-3 border-ink bg-ink px-2.5 py-1.5 font-display text-xs text-paper uppercase">Add a task <kbd>C</kbd></TooltipPopup>
+                </Tooltip>
+                <Dialog handle="quick-add">
+                    <DialogPopup className="w-[min(92vw,460px)] bg-card p-6">
+                        <form onSubmit={{ add }} className="flex flex-col gap-5">
+                            <DialogTitle className="m-0 font-display text-2xl uppercase">New task</DialogTitle>
+                            <div className="flex flex-col gap-2">
+                                <label htmlFor="quick-add-title" className="task-label">Title</label>
+                                <input id="quick-add-title" phem:bind={{ title }} maxlength="160" autofocus autocomplete="off" placeholder="What needs doing?" className="task-textarea" />
+                            </div>
+                            <Select id="quick-add-column" phem:bind={{ column }} sideOffset={{ 4 }} className="gap-2">
+                                <SelectLabel className="task-label">Column</SelectLabel>
+                                <SelectTrigger className="w-full">
+                                    <SelectValue placeholder={{ columns[0].name }} />
+                                    <SelectIcon />
+                                </SelectTrigger>
+                                <SelectPopup>
+                                    <SelectList>
+                                        {% for each in columns %}
+                                            <SelectItem key={{ each.id }} value="{{ loop.first ? '' : each.id }}">
+                                                <SelectItemIndicator />
+                                                <SelectItemText>{{ each.name }}</SelectItemText>
+                                            </SelectItem>
+                                        {% endfor %}
+                                    </SelectList>
+                                </SelectPopup>
+                            </Select>
+                            <div className="flex justify-end gap-3">
+                                <DialogClose type="button">Cancel</DialogClose>
+                                <Button type="submit" data-phem-dialog-target="close" className="bg-signal text-coal hover:bg-signal">Add task</Button>
+                            </div>
+                        </form>
+                    </DialogPopup>
+                </Dialog>
+            </div>
+        );
+    }
+}

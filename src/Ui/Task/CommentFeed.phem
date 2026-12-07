@@ -1,0 +1,113 @@
+<?phem
+
+namespace App\Ui\Task;
+
+use App\Board\Discussion;
+use App\Entity\{Comment, Task};
+use App\Repository\CommentRepository;
+use App\Security\{CurrentUser, TaskAccess};
+use Phem\Attribute\{Broadcast, BroadcastKey, Component, Prop, State, Validated};
+use Phem\Stream\Streams;
+use Phem\{Feed, Node, Validation};
+use Phem\Ui\Button;
+use Symfony\Component\Validator\Constraints as Assert;
+
+/**
+ * The comments of a task, the oldest first, like a chat. A new comment shows in the other
+ * browsers that show the task. The author of a comment can delete it.
+ */
+#[Component, Broadcast(handlers: false)]
+final class CommentFeed
+{
+    #[Prop, BroadcastKey] public Task $task;
+
+    #[Prop] public bool $canEdit = false;
+
+    #[State, Assert\NotBlank(message: 'Write a comment first.'), Assert\Length(max: 2000)]
+    public string $body = '';
+
+    #[State] public Validation $validation;
+
+    /** The id of the user, who can delete their own comments. */
+    #[State] public int $me = 0;
+
+    public Feed $comments;
+
+    public function __construct(
+        private readonly CurrentUser $currentUser,
+        private readonly TaskAccess $access,
+        private readonly CommentRepository $repository,
+        private readonly Discussion $discussion,
+        private readonly Streams $streams,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        $this->me = (int) $this->currentUser->get()->getId();
+        $this->comments->append(...$this->repository->findForTask($this->task));
+    }
+
+    #[Validated]
+    public function post(): void
+    {
+        $this->access->denyUnlessEditable($this->task);
+
+        $comment = $this->discussion->comment($this->task, $this->currentUser->get(), $this->body);
+        $this->comments->append($comment);
+        $this->body = '';
+        $this->validation = new Validation();
+
+        $this->streams->toComponent(self::class, ['task' => $this->task])
+            ->feed('comments')
+            ->append($comment);
+    }
+
+    public function delete(Comment $comment): void
+    {
+        $this->discussion->denyUnlessAuthor($comment, $this->task, $this->currentUser->get());
+
+        $this->comments->delete($comment);
+        $this->streams->toComponent(self::class, ['task' => $this->task])
+            ->feed('comments')
+            ->delete($comment);
+        $this->discussion->remove($comment);
+    }
+
+    public function render(): Node
+    {
+        return (
+            <div className="flex flex-col gap-6">
+                <ol phem:feed={{ comments }} aria-label="Comments" className="comment-feed m-0 flex list-none flex-col gap-4 p-0">
+                    {% for comment in comments %}
+                        <li className="flex gap-3">
+                            <span aria-hidden="true" className="flex size-10 shrink-0 items-center justify-center border-3 border-ink bg-board font-display text-sm text-coal">{{ comment.author ? comment.author.initials : '?' }}</span>
+                            <div className="flex min-w-0 flex-1 flex-col gap-1.5 border-3 border-ink bg-card p-3 shadow-hard-sm">
+                                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                                    <span className="font-bold">{{ comment.author ? comment.author.name : 'A former member' }}</span>
+                                    <span className="flex items-center gap-2 text-xs text-faded">
+                                        <time datetime={{ comment.createdAt.format('c') }}>{{ comment.createdAt.format('M j, H:i') }}</time>
+                                        {% if comment.author and comment.author.id == me %}
+                                            <button type="button" onClick={{ delete(comment) }} aria-label="Delete your comment" className="cursor-pointer border-0 bg-transparent p-0 text-xs font-bold text-ink underline">Delete</button>
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <p className="m-0 break-words whitespace-pre-line">{{ comment.body }}</p>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ol>
+                <p className="comment-empty m-0 border-3 border-dashed border-ink p-4 text-center text-faded">No comments yet.</p>
+
+                {% if canEdit %}
+                    <form onSubmit={{ post }} novalidate className="flex flex-col gap-3">
+                        <label htmlFor="comment-body-{{ task.id }}" className="task-label">Add a comment</label>
+                        <textarea id="comment-body-{{ task.id }}" phem:bind={{ body }} rows="3" maxlength="2000" placeholder="Ask a question or share an update" className="task-textarea"></textarea>
+                        <p phem:error={{ body }} className="task-error" />
+                        <Button type="submit" className="self-end bg-signal text-coal hover:bg-signal">Comment</Button>
+                    </form>
+                {% endif %}
+            </div>
+        );
+    }
+}

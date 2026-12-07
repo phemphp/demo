@@ -2,17 +2,14 @@
 
 namespace App\Ui\Task;
 
-use App\Board\{TaskDraft, TaskEditor};
+use App\Board\{BoardNotifier, TaskDraft, TaskEditor};
 use App\Entity\{Task, User};
 use App\Repository\UserRepository;
-use App\Security\TaskVoter;
+use App\Security\{CurrentUser, TaskAccess};
 use App\Ui\Board\BoardPage;
 use Phem\Attribute\{Component, Prop, State, Validated};
-use Phem\Stream\Streams;
-use Phem\{Event, Node, Reply, ToastType, Validation};
+use Phem\{Event, Node, RedirectTo, Reply, ToastType, Validation};
 use Phem\Ui\{Button, Combobox, Field, Slider};
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 use Symfony\Component\Validator\Constraints as Assert;
 
 use function Phem\Ui\{ComboboxActions, ComboboxChip, ComboboxChipRemove, ComboboxChips, ComboboxClear, ComboboxEmpty, ComboboxInput, ComboboxInputGroup, ComboboxItem, ComboboxItemIndicator, ComboboxLabel, ComboboxList, ComboboxPopup, ComboboxStatus, ComboboxTrigger, FieldControl, FieldLabel, NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput, NumberFieldScrubArea, SliderControl, SliderIndicator, SliderLabel, SliderThumb, SliderTrack, SliderValue};
@@ -39,10 +36,11 @@ final class TaskForm
     #[State] public string $query = '';
 
     public function __construct(
-        private readonly Security $security,
+        private readonly CurrentUser $currentUser,
+        private readonly TaskAccess $access,
         private readonly UserRepository $users,
         private readonly TaskEditor $editor,
-        private readonly Streams $streams,
+        private readonly BoardNotifier $notifier,
     ) {
     }
 
@@ -61,31 +59,36 @@ final class TaskForm
         $this->people = $this->search($this->query);
     }
 
+    /**
+     * Saves the draft. "Save and close" goes back to the board: in the modal, the redirect to the
+     * page under it closes the modal.
+     */
     #[Validated]
-    public function save(Reply $reply): void
+    public function save(Event $e, Reply $reply): ?RedirectTo
     {
-        if (!$this->security->isGranted(TaskVoter::EDIT, $this->task)) {
-            throw new AccessDeniedException('You cannot change this task.');
-        }
+        $this->access->denyUnlessEditable($this->task);
+
+        $user = $this->currentUser->get();
 
         try {
-            $this->editor->save($this->task, $this->draft);
+            $this->editor->save($this->task, $this->draft, $user);
         } catch (\InvalidArgumentException) {
             $this->validation = $this->validation->withError('draft.assignee', 'Pick a member of the project.');
 
-            return;
+            return null;
         }
 
         $this->draft = TaskDraft::of($this->task);
         $this->validation = new Validation();
 
         $reply->toast($this->task->getTitle(), ToastType::Success, title: $this->task->getKey().' saved');
+        $this->notifier->tell($this->task, $user, 'edited %s');
 
-        $user = $this->security->getUser();
-        \assert($user instanceof User);
+        if ('close' !== ($e->form['then'] ?? null)) {
+            return null;
+        }
 
-        $this->streams->toPage(BoardPage::class, ['project' => $this->task->getProject()])
-            ->toast($this->task->getTitle(), title: explode(' ', $user->getName())[0].' edited '.$this->task->getKey());
+        return new RedirectTo(BoardPage::class, ['project' => $this->task->getProject()]);
     }
 
     public function render(): Node
@@ -95,7 +98,11 @@ final class TaskForm
         $assignee = $this->task->getAssignee();
         $guard = 'Discard your changes to '.$this->task->getKey().'?';
         $unsaved = $this->draft != TaskDraft::of($this->task);
+        // A mark for each priority, as a percent of the track.
+        $marks = array_map(static fn (int $priority): array => ['value' => $priority, 'left' => ($priority - 1) * 25], range(1, 5));
 
+        // Enter in a field submits the form with its first submit button: "Save task" comes first
+        // in the markup, and the `order` classes show "Save and close" before it.
         return (
             <form onSubmit={{ save }} data-phem-guard={{ guard }} data-phem-guard-unsaved={{ unsaved }} novalidate className="flex flex-col gap-6">
                 <fieldset disabled={{ not canEdit }} className="m-0 grid min-w-0 gap-6 border-0 p-0 md:grid-cols-2">
@@ -144,17 +151,25 @@ final class TaskForm
                         <p phem:error={{ draft.dueAt }} className="task-error" />
                     </Field>
 
-                    <Slider phem:bind={{ draft.priority }} min={{ 1 }} max={{ 5 }} largeStep={{ 1 }} className="flex flex-col gap-3">
+                    <Slider phem:bind={{ draft.priority }} min={{ 1 }} max={{ 5 }} step={{ 1 }} largeStep={{ 1 }} className="flex flex-col gap-3">
                         <div className="flex items-center justify-between">
                             <SliderLabel>Priority (1 is the highest)</SliderLabel>
                             <SliderValue className="font-display" />
                         </div>
-                        <SliderControl className="w-full">
+                        <SliderControl className="w-full py-2.5">
                             <SliderTrack>
                                 <SliderIndicator className="bg-ink" />
+                                {% for mark in marks %}
+                                    <div key={{ mark.value }} aria-hidden="true" className="absolute top-1/2 h-3 w-[3px] -translate-x-1/2 -translate-y-1/2 bg-ink" style="left: {{ mark.left }}%"></div>
+                                {% endfor %}
                                 <SliderThumb aria-label="Priority" />
                             </SliderTrack>
                         </SliderControl>
+                        <div className="relative -mt-2 h-4 font-display text-xs select-none" aria-hidden="true">
+                            {% for mark in marks %}
+                                <span key={{ mark.value }} className="absolute -translate-x-1/2" style="left: {{ mark.left }}%">{{ mark.value }}</span>
+                            {% endfor %}
+                        </div>
                     </Slider>
 
                     <NumberField phem:bind={{ draft.estimate }} min={{ 0 }} max={{ 40 }} className="flex flex-col gap-2">
@@ -201,7 +216,8 @@ final class TaskForm
                         {% if unsaved %}
                             <span role="status" className="text-sm font-bold">Changes not saved</span>
                         {% endif %}
-                        <Button type="submit" className="bg-signal text-coal hover:bg-signal">Save task</Button>
+                        <Button type="submit" className="order-2 bg-signal text-coal hover:bg-signal">Save task</Button>
+                        <Button type="submit" name="then" value="close" className="order-1">Save and close</Button>
                     </div>
                 {% endif %}
             </form>

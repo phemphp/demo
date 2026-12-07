@@ -1,0 +1,182 @@
+<?phem
+
+namespace App\Ui\Board;
+
+use App\Board\{BoardNotifier, BoardQuery, BoardView, TaskFilter, TaskMover};
+use App\Entity\{Column, Project, Task, User};
+use App\Security\{CurrentUser, TaskAccess};
+use Phem\Attribute\{Component, Prop};
+use Phem\Html;
+use Phem\{Event, Node, Reply, ToastType};
+use Phem\Ui\ToastViewport;
+
+/**
+ * The columns of a project and their cards, with the filters of the page. It has no state, so it
+ * loads the cards again in each render: after an event, a filter change or a push.
+ */
+#[Component]
+final class Board
+{
+    #[Prop] public Project $project;
+
+    #[Prop] public TaskFilter $filter;
+
+    /** The filter bar of the page, between the title and the columns. */
+    #[Prop] public ?Html $children = null;
+
+    public User $user;
+
+    public BoardView $board;
+
+    public bool $canEdit = false;
+
+    public function __construct(
+        private readonly CurrentUser $currentUser,
+        private readonly TaskAccess $access,
+        private readonly BoardQuery $query,
+        private readonly TaskMover $mover,
+        private readonly BoardNotifier $notifier,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        $this->user = $this->currentUser->get();
+        $this->canEdit = $this->access->canAddTasks($this->project);
+        $this->load();
+    }
+
+    public function move(Task $task, Column $column, Reply $reply): void
+    {
+        $this->access->denyUnlessEditable($task, $this->project);
+        $this->access->denyUnlessColumnOf($column, $this->project);
+
+        $this->mover->moveToEnd($task, $column, $this->user);
+        $this->load();
+
+        $reply->toast(\sprintf('It is in %s now.', $column->getName()), ToastType::Success, title: $task->getKey().' moved');
+        $this->notifier->tell($task, $this->user, 'moved %s to '.$column->getName());
+    }
+
+    /**
+     * A drop of the board. The browser builds the detail, so check each value.
+     */
+    public function drop(Event $e): void
+    {
+        $id = $e->detail['id'] ?? null;
+        $index = $e->detail['index'] ?? null;
+        $list = $e->detail['list'] ?? null;
+
+        if (!\is_string($id) || !ctype_digit($id) || !\is_int($index) || !\is_string($list) || !ctype_digit($list)) {
+            return;
+        }
+
+        $task = $this->query->task((int) $id);
+        $column = $this->query->column($this->project, (int) $list);
+
+        if (null === $task || null === $column) {
+            return;
+        }
+
+        $this->access->denyUnlessEditable($task, $this->project);
+
+        $from = $task->getColumn();
+        $this->mover->moveTo($task, $column, $this->query->position($task, $column, $index, $this->filter, $this->user), $this->user);
+        $this->load();
+
+        $this->notifier->tell($task, $this->user, $from === $column ? 'moved %s in '.$column->getName() : 'moved %s to '.$column->getName());
+    }
+
+    public function archive(Task $task, Reply $reply): void
+    {
+        $this->access->denyUnlessEditable($task, $this->project);
+
+        $this->mover->archive($task, $this->user);
+        $this->load();
+
+        $reply->toast($task->getTitle(), title: $task->getKey().' archived', id: 'archive-'.$task->getId(), action: 'Undo', data: ['task' => $task->getId()]);
+        $this->notifier->tell($task, $this->user, 'archived %s');
+    }
+
+    /**
+     * The Undo button of the archive toast. The browser builds the detail, so check the task again.
+     */
+    public function undo(Event $e, Reply $reply): void
+    {
+        $id = $e->detail['data']['task'] ?? null;
+        $task = \is_int($id) ? $this->query->task($id) : null;
+
+        if (null === $task) {
+            return;
+        }
+
+        $this->access->denyUnlessEditable($task, $this->project);
+
+        $this->mover->restore($task, $this->user);
+        $this->load();
+
+        $reply->toast($task->getTitle(), ToastType::Success, title: $task->getKey().' is back');
+        $this->notifier->tell($task, $this->user, 'restored %s');
+    }
+
+    public function render(): Node
+    {
+        $heads = ['bg-card', 'bg-board text-coal', 'bg-signal text-coal', 'bg-mint text-coal'];
+        $columns = $this->board->columns;
+        $tasks = $this->board->tasks;
+        $hidden = $this->board->hidden;
+        $open = array_sum(array_map(count(...), $tasks));
+
+        return (
+            <div className="flex flex-col gap-6">
+                <div className="flex flex-wrap items-end justify-between gap-5">
+                    <div className="flex flex-wrap items-center gap-6">
+                        <div className="flex flex-col gap-1">
+                            <h1 className="m-0 font-display text-[clamp(40px,5vw,64px)] leading-none uppercase">{{ project.name }}</h1>
+                            <p className="m-0 text-lg font-medium" phem:announce>
+                                {{ project.key }} · {{ open }} open {{ open == 1 ? 'task' : 'tasks' }}{{ hidden ? ' · ' ~ hidden ~ ' hidden by the filters' : '' }}
+                            </p>
+                        </div>
+                        {% if not canEdit %}
+                            <span className="-rotate-4 border-4 border-ink bg-signal px-4 py-2 font-display text-[22px] text-coal shadow-hard-md">READ ONLY</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {{ children }}
+
+                <div data-phem-transition className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(260px,1fr))] items-start gap-6">
+                    {% for column in columns %}
+                        {% set cards = tasks[column.id] ?? [] %}
+                        <section key={{ column.id }} aria-labelledby="column-{{ column.id }}" className="flex min-w-0 flex-col border-4 border-ink bg-card shadow-hard">
+                            <div className="flex items-center justify-between gap-3 border-b-4 border-ink px-4 py-3.5 {{ heads[loop.index0 % 4] }}">
+                                <h2 id="column-{{ column.id }}" className="m-0 font-display text-lg tracking-wide uppercase">{{ column.name }}</h2>
+                                <span className="border-3 border-ink bg-card px-2 font-display text-[15px] text-ink">{{ cards|length }}</span>
+                            </div>
+                            {% if canEdit %}
+                                <ul aria-label={{ column.name }} data-controller="phem-sortable" data-phem-sortable-group-value="board" data-phem-sortable-list-value={{ column.id }} data-phem-sortable-marker-value="gap" onCall={{ drop }} className="board-list m-0 flex min-h-24 list-none flex-col gap-4 p-4">
+                                    {% for task in cards %}
+                                        <TaskCard key={{ task.id }} task={{ task }} columns={{ columns }} canEdit={{ true }} onMove={{ move(task) }} onArchive={{ archive(task) }} />
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <ul aria-label={{ column.name }} className="m-0 flex min-h-24 list-none flex-col gap-4 p-4">
+                                    {% for task in cards %}
+                                        <TaskCard key={{ task.id }} task={{ task }} columns={{ columns }} canEdit={{ false }} onMove={{ move(task) }} onArchive={{ archive(task) }} />
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                        </section>
+                    {% endfor %}
+                </div>
+
+                <ToastViewport onCall={{ undo }} duration={{ 8000 }} />
+            </div>
+        );
+    }
+
+    private function load(): void
+    {
+        $this->board = $this->query->load($this->project, $this->filter, $this->user);
+    }
+}

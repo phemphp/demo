@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\E2e;
 
-use Playwright\Locator\LocatorInterface;
-use Playwright\Page\PageInterface;
-
 use function Playwright\Testing\expect;
 
 final class BoardTest extends E2eTestCase
@@ -85,6 +82,31 @@ final class BoardTest extends E2eTestCase
         self::assertStringEndsWith('/p/PHEM', $page->url());
     }
 
+    public function testAPressOnTheArchiveAlertOfACardDoesNotDragTheCard(): void
+    {
+        $page = $this->visit('/p/PHEM', as: 'ana@example.com');
+        $card = $page->getByRole('listitem', ['name' => 'Rate limit the quick add']);
+        $card->getByRole('button', ['name' => 'Actions of PHEM-6'])->click();
+        $page->getByRole('menuitem', ['name' => 'Archive…'])->click();
+        $alert = $page->getByRole('alertdialog', ['name' => 'Archive PHEM-6?']);
+        expect($alert)->toBeVisible();
+
+        // The alert is in the card: a drag on it does not move the card.
+        $from = $alert->getByRole('heading')->boundingBox();
+        $to = $page->getByRole('list', ['name' => 'Done', 'exact' => true])->boundingBox();
+        $mouse = $page->mouse();
+        $mouse->move($from['x'] + 10, $from['y'] + 10);
+        $mouse->down();
+        $mouse->move($to['x'] + 20, $to['y'] + 20, ['steps' => 10]);
+        $mouse->up();
+
+        expect($page->locator('[data-sortable-ghost]'))->toHaveCount(0);
+        expect($alert)->toBeVisible();
+        $alert->getByRole('button', ['name' => 'Cancel'])->click();
+        expect($page->getByRole('list', ['name' => 'To do', 'exact' => true])->getByRole('listitem', ['name' => 'Rate limit the quick add']))->toBeVisible();
+        self::assertStringEndsWith('/p/PHEM', $page->url());
+    }
+
     public function testAViewerSeesATaskAsReadOnly(): void
     {
         // Ana is a viewer of WEB.
@@ -96,10 +118,5 @@ final class BoardTest extends E2eTestCase
         expect($this->modal($page)->getByLabel('Title'))->toBeDisabled();
         expect($this->modal($page)->getByRole('button', ['name' => 'Save task']))->toHaveCount(0);
         self::assertMatchesRegularExpression('#/p/WEB/t/\d+$#', $page->url());
-    }
-
-    private function modal(PageInterface $page): LocatorInterface
-    {
-        return $page->locator('dialog[data-phem-modal-route]');
     }
 }

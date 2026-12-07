@@ -23,7 +23,10 @@ and accessible app without hand-written JavaScript. Every screen uses the Base U
   Combobox, and the events of a modal page send `X-Phem-Modal`.
 - Waits for the next release (0.20): the `gap` marker of `phem-sortable` and the drag from a
   link (the board drags a whole card), and the open and close animation of the modal. With 0.19,
-  a card does not drag. Run `composer update phem/phem` after the release.
+  a card does not drag. Also for 0.20: a `Phem\Feed` deletes an item that Doctrine already
+  removed (the comment feed), the `live` prop of `Select` (the label filter), and the toast
+  viewport in the top layer (a toast shows above the task modal). Run `composer update phem/phem`
+  after the release.
 
 ### Work against a local phem checkout (optional, never committed)
 
@@ -279,6 +282,15 @@ Each milestone is a usable app, so you can stop or demo after any of them.
 5. **Feeds and filters (1 day):** comment Feed, activity Feed with load more, `#[Url]` filters,
    `/` to search and `c` to create, Tooltips with the shortcut. *Done:* a filtered board link
    opens the same view.
+   *State:* done. The Comments tab of a task is a broadcast `Feed`: a new comment shows in the
+   other browsers, and its author deletes it. The Activity page (in the main menu) lists the
+   created, edited, moved, archived and restored tasks and the comments, newest first, 20 at a
+   time, and loads more at the end of the list (`onVisible`). The board keeps the search, the
+   assignee and the label in the URL (`#[State, Url]`), so a shared link opens the same view; a
+   stateless `Board` child loads the cards in each render. `/` focuses the search, and `c` opens
+   the New task dialog; its button has a Tooltip with the key. A drop between filtered cards
+   lands between them in the whole column. The badge of a column counts its shown cards. All the
+   selects are the `Select` of `Phem\Ui`.
 6. **Insights, settings and security (1 day):** `<Suspense>` and a fallback, polling, WIP
    Meters, `#[IsGranted]` and rate limits, OTP sign-in. *Done:* a viewer cannot move a card, and
    the server refuses a replayed event.

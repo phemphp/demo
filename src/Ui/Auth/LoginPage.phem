@@ -3,12 +3,11 @@
 namespace App\Ui\Auth;
 
 use App\Repository\UserRepository;
+use App\Security\{CurrentUser, PasswordLogin};
 use App\Ui\Projects\ProjectsPage;
 use Phem\Attribute\{Page, State};
 use Phem\{Event, Node, RedirectTo};
 use Phem\Ui\{Button, Field, Fieldset};
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 
 use function App\Ui\Layout\{Document, ThemeToggle};
 use function Phem\Ui\{FieldControl, FieldError, FieldLabel, FieldsetLegend, Form};
@@ -27,14 +26,14 @@ final class LoginPage
 
     public function __construct(
         private readonly UserRepository $users,
-        private readonly UserPasswordHasherInterface $hasher,
-        private readonly Security $security,
+        private readonly CurrentUser $currentUser,
+        private readonly PasswordLogin $login,
     ) {
     }
 
     public function mount(): ?RedirectTo
     {
-        if (null !== $this->security->getUser()) {
+        if ($this->currentUser->isSignedIn()) {
             return new RedirectTo(ProjectsPage::class);
         }
 
@@ -58,16 +57,12 @@ final class LoginPage
         $this->email = trim((string) ($e->form['email'] ?? ''));
         $password = (string) ($e->form['password'] ?? '');
 
-        $user = $this->users->findOneByEmail($this->email);
-
         // The same message for an unknown email and a wrong password.
-        if (null === $user || !$this->hasher->isPasswordValid($user, $password)) {
+        if (!$this->login->logIn($this->email, $password)) {
             $this->error = 'The email or the password is not correct.';
 
             return null;
         }
-
-        $this->security->login($user);
 
         return new RedirectTo(ProjectsPage::class);
     }

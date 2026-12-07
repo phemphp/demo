@@ -2,7 +2,8 @@
 
 namespace App\Ui\Layout;
 
-use App\Entity\User;
+use App\Entity\{Project, User};
+use App\Ui\Activity\ActivityPage;
 use App\Ui\Projects\ProjectsPage;
 use Phem\Attribute\Component;
 use Phem\{Html, Node};
@@ -10,8 +11,12 @@ use Phem\Ui\{Menu, Menubar};
 
 use function Phem\Ui\{Avatar, AvatarFallback, AvatarImage, MenuGroup, MenuGroupLabel, MenuItem, MenuLinkItem, MenuPopup, MenuSeparator, MenuTrigger};
 
+/**
+ * The page frame: the top bar with the menus and the account. With a project, the menu links to
+ * the activity of the project; `activity` marks the link of the activity page.
+ */
 #[Component]
-function AppShell(string $title, User $user, Html $children): Node
+function AppShell(string $title, User $user, Html $children, ?Project $project = null, bool $activity = false): Node
 {
     $docs = 'https://phem.dev/';
 
@@ -39,6 +44,9 @@ function AppShell(string $title, User $user, Html $children): Node
                                     <MenuItem disabled>New project</MenuItem>
                                 </MenuPopup>
                             </Menu>
+                            {% if project %}
+                                <a href={{ path(ActivityPage, {project: project}) }} aria-current={{ activity ? 'page' : null }} className="app-menubar-link">Activity</a>
+                            {% endif %}
                             <Menu sideOffset={{ 8 }} openOnHover>
                                 <MenuTrigger>Help</MenuTrigger>
                                 <MenuPopup>

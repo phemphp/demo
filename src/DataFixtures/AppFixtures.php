@@ -2,6 +2,9 @@
 
 namespace App\DataFixtures;
 
+use App\Entity\Activity;
+use App\Entity\ActivityType;
+use App\Entity\Comment;
 use App\Entity\LabelColor;
 use App\Entity\Project;
 use App\Entity\Role;
@@ -99,6 +102,26 @@ final class AppFixtures extends Fixture
         ],
     ];
 
+    /**
+     * The comments of some tasks, by title: the author and the text.
+     *
+     * @var array<string, list<array{string, string}>>
+     */
+    private const COMMENTS = [
+        'Drag cards between columns' => [
+            ['ana', 'Can we keep the hole in the old place while the card moves? It helps to see where it came from.'],
+            ['sam', 'Yes: the gap marker of phem-sortable does that. It opens a hole in the new column too.'],
+            ['mo', 'Works on my phone. A long press starts the drag.'],
+        ],
+        'Comment feed with load more' => [
+            ['ana', 'The newest comment goes at the end, like a chat.'],
+            ['mo', 'Agreed. The activity page goes the other way: the newest first.'],
+        ],
+        'Filters in the URL' => [
+            ['sam', 'A shared link must open the same view, with the same filters.'],
+        ],
+    ];
+
     public function __construct(private readonly UserPasswordHasherInterface $hasher)
     {
     }
@@ -127,6 +150,12 @@ final class AppFixtures extends Fixture
 
         foreach ([$phem, $web] as $project) {
             $this->loadBoard($manager, $project, $users);
+        }
+
+        $manager->flush();
+
+        foreach ([$phem, $web] as $project) {
+            $this->loadHistory($manager, $project, $users);
         }
 
         $manager->flush();
@@ -161,6 +190,53 @@ final class AppFixtures extends Fixture
                 }
 
                 $manager->persist($task);
+            }
+        }
+    }
+
+    /**
+     * Writes how each task got to its column: created in the first column, then moved, oldest
+     * first, one hour apart. It ends one hour ago.
+     *
+     * @param array<string, User> $users
+     */
+    private function loadHistory(ObjectManager $manager, Project $project, array $users): void
+    {
+        $members = array_values(array_filter($users, static fn (User $user): bool => null !== $project->roleOf($user) && $project->roleOf($user)->canEditTasks()));
+        $columns = $project->getColumns();
+        $first = $columns[0];
+        $tasks = $manager->getRepository(Task::class)->findBy(['project' => $project], ['id' => 'ASC']);
+        $steps = [];
+
+        foreach ($columns as $column) {
+            foreach ($tasks as $task) {
+                if ($task->getColumn() !== $column) {
+                    continue;
+                }
+
+                $actor = $task->getAssignee() ?? $members[0];
+                $steps[] = [$task, $members[$task->getNumber() % \count($members)], ActivityType::Created, ['column' => $first->getName()]];
+
+                if ($column !== $first) {
+                    $steps[] = [$task, $actor, ActivityType::Moved, ['from' => $first->getName(), 'column' => $column->getName()]];
+                }
+            }
+        }
+
+        $at = new \DateTimeImmutable(\sprintf('-%d hours', \count($steps) + 1));
+
+        foreach ($steps as [$task, $actor, $type, $payload]) {
+            $at = $at->modify('+1 hour');
+            $manager->persist(new Activity($task, $actor, $type, $at, $payload));
+
+            foreach (self::COMMENTS[$task->getTitle()] ?? [] as $index => [$author, $body]) {
+                if (ActivityType::Moved !== $type) {
+                    break;
+                }
+
+                $when = $at->modify(\sprintf('+%d minutes', 10 * ($index + 1)));
+                $manager->persist(new Comment($task, $users[$author], $body, $when));
+                $manager->persist(new Activity($task, $users[$author], ActivityType::Commented, $when));
             }
         }
     }

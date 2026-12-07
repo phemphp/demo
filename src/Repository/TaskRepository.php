@@ -7,6 +7,7 @@ use App\Entity\Project;
 use App\Entity\Task;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
  * @extends ServiceEntityRepository<Task>
@@ -16,6 +17,17 @@ class TaskRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry)
     {
         parent::__construct($registry, Task::class);
+    }
+
+    /**
+     * The task of a project with its number, like PHEM-12.
+     *
+     * @throws NotFoundHttpException when the project has no such task
+     */
+    public function getByNumber(Project $project, int $number): Task
+    {
+        return $this->findOneBy(['project' => $project, 'number' => $number])
+            ?? throw new NotFoundHttpException(\sprintf('%s-%d is not a task.', $project->getKey(), $number));
     }
 
     /**
