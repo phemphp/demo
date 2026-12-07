@@ -4,8 +4,10 @@ namespace App\Ui\Layout;
 
 use App\Entity\{Project, User};
 use App\Ui\Activity\ActivityPage;
+use App\Ui\HomePage;
 use App\Ui\Insights\InsightsPage;
 use App\Ui\Profile\ProfilePage;
+use App\Ui\Projects\NewProject;
 use App\Ui\Projects\ProjectsPage;
 use App\Ui\Settings\SettingsPage;
 use Phem\Attribute\Component;
@@ -43,7 +45,7 @@ function AppShell(string $title, User $user, Html $children, ?Project $project =
                                 <MenuTrigger>Projects</MenuTrigger>
                                 <MenuPopup>
                                     <MenuLinkItem href={{ path(ProjectsPage) }}>All projects</MenuLinkItem>
-                                    <MenuItem disabled>New project</MenuItem>
+                                    <MenuItem data-phem-dialog-for="new-project">New project</MenuItem>
                                 </MenuPopup>
                             </Menu>
                             {% if project %}
@@ -54,6 +56,7 @@ function AppShell(string $title, User $user, Html $children, ?Project $project =
                             <Menu sideOffset={{ 8 }} openOnHover>
                                 <MenuTrigger>Help</MenuTrigger>
                                 <MenuPopup>
+                                    <MenuLinkItem href={{ path(HomePage) }}>About this demo</MenuLinkItem>
                                     <MenuLinkItem href="{{ docs }}introduction/" target="_blank" rel="noopener">How Phem works</MenuLinkItem>
                                     <MenuLinkItem href="{{ docs }}ui/" target="_blank" rel="noopener">Base UI components</MenuLinkItem>
                                     <MenuLinkItem href="https://github.com/phemphp/demo" target="_blank" rel="noopener">Source of this demo</MenuLinkItem>
@@ -89,6 +92,7 @@ function AppShell(string $title, User $user, Html $children, ?Project $project =
                 </header>
                 <main className="flex flex-col gap-7">{{ children }}</main>
             </div>
+            <NewProject />
         </Document>
     );
 }

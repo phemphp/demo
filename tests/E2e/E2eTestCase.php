@@ -14,6 +14,7 @@ use Playwright\Locator\LocatorInterface;
 use Playwright\Page\PageInterface;
 use Playwright\Symfony\Client\PlaywrightKernelClient;
 use Playwright\Symfony\Test\PlaywrightTestCase;
+use Symfony\Component\HttpFoundation\{Request, Response};
 
 /**
  * A test in a real browser. visit() opens a page in the first browser, and visitInNewBrowser()
@@ -87,6 +88,12 @@ abstract class E2eTestCase extends PlaywrightTestCase
         $to = array_values(array_filter($project->getColumns(), static fn (Column $c): bool => $column === $c->getName()))[0];
 
         $container->get(TaskMover::class)->moveToEnd($task, $to, $container->get(UserRepository::class)->findOneByEmail($by));
+    }
+
+    /** A request without the browser: its headers are the headers that the HTTP cache reads. */
+    protected function get(string $path): Response
+    {
+        return static::getContainer()->get('kernel')->handle(Request::create($path));
     }
 
     /** The text of an element, with each run of white space as one space. */

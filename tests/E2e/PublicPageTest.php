@@ -7,7 +7,6 @@ namespace App\Tests\E2e;
 use App\Repository\ProjectRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Phem\Cache\MemoryCachePurger;
-use Symfony\Component\HttpFoundation\{Request, Response};
 
 use function Playwright\Testing\expect;
 
@@ -54,7 +53,7 @@ final class PublicPageTest extends E2eTestCase
         $tags = explode(', ', (string) $this->get('/public/PHEM')->headers->get('Surrogate-Key'));
 
         $page = $this->visit('/p/PHEM/settings', as: 'ana@example.com');
-        $page->getByLabel('Name', ['exact' => true])->fill('Phem Demo Board');
+        $page->getByRole('main')->getByLabel('Name', ['exact' => true])->fill('Phem Demo Board');
         $page->getByRole('button', ['name' => 'Save', 'exact' => true])->click();
         expect($page->locator('[data-phem-toast]'))->toContainText('Phem Demo Board saved');
 
@@ -74,11 +73,5 @@ final class PublicPageTest extends E2eTestCase
         $container->get(EntityManagerInterface::class)->flush();
 
         parent::tearDown();
-    }
-
-    /** A request without the browser: its headers are the headers that the HTTP cache reads. */
-    private function get(string $path): Response
-    {
-        return static::getContainer()->get('kernel')->handle(Request::create($path));
     }
 }

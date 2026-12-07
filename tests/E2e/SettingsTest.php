@@ -15,10 +15,10 @@ final class SettingsTest extends E2eTestCase
         expect($page->getByRole('link', ['name' => 'Settings']))->toHaveAttribute('aria-current', 'page');
 
         expect($page->getByText('Only the admins of Phem Demo can change these settings.'))->toBeVisible();
-        expect($page->getByLabel('Name'))->toBeDisabled();
+        expect($page->getByRole('main')->getByLabel('Name'))->toBeDisabled();
         expect($page->getByRole('button', ['name' => 'Save']))->toHaveCount(0);
         expect($page->getByRole('heading', ['name' => 'Danger zone']))->toHaveCount(0);
-        self::assertSame('Phem Demo', $page->getByLabel('Name')->inputValue());
+        self::assertSame('Phem Demo', $page->getByRole('main')->getByLabel('Name')->inputValue());
     }
 
     public function testTheLastAdminCannotGiveUpTheRole(): void
@@ -55,7 +55,7 @@ final class SettingsTest extends E2eTestCase
     {
         $page = $this->visit('/p/WEB/settings', as: 'sam@example.com');
 
-        $page->getByLabel('Name', ['exact' => true])->fill('Website and docs');
+        $page->getByRole('main')->getByLabel('Name', ['exact' => true])->fill('Website and docs');
         $page->getByRole('button', ['name' => 'Save', 'exact' => true])->click();
 
         expect($page->locator('[data-phem-toast]'))->toContainText('Website and docs saved');

@@ -1,0 +1,90 @@
+<?phem
+
+namespace App\Ui\Projects;
+
+use App\Board\ProjectCreator;
+use App\Security\CurrentUser;
+use App\Ui\Board\BoardPage;
+use Phem\Attribute\{Component, State, Transactional, Validated};
+use Phem\{Node, RedirectTo, Reply, ToastType, Validation};
+use Phem\Ui\{Button, Dialog, Field};
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Validator\Constraints as Assert;
+
+use function Phem\Ui\{DialogClose, DialogPopup, DialogTitle, FieldControl, FieldDescription, FieldLabel};
+
+/**
+ * The form of a new project, in a dialog. A trigger with `data-phem-dialog-for="new-project"`
+ * opens it, such as the item of the Projects menu.
+ */
+#[Component]
+final class NewProject
+{
+    #[State, Assert\NotBlank(message: 'Give the project a name.', normalizer: 'trim')]
+    #[Assert\Length(max: 80, maxMessage: 'Keep the name under {{ limit }} characters.')]
+    public string $name = '';
+
+    #[State, Assert\NotBlank(message: 'Give the project a key.', normalizer: 'trim')]
+    #[Assert\Regex(pattern: '/^[A-Za-z][A-Za-z0-9]{1,9}$/', message: 'Use 2 to 10 letters and digits, with a letter first.', normalizer: 'trim')]
+    public string $projectKey = '';
+
+    #[State, Assert\Length(max: 500, maxMessage: 'Keep the description under {{ limit }} characters.')]
+    public string $description = '';
+
+    #[State] public Validation $validation;
+
+    public function __construct(
+        private readonly CurrentUser $currentUser,
+        private readonly ProjectCreator $creator,
+    ) {
+    }
+
+    #[IsGranted('ROLE_USER'), Transactional, Validated]
+    public function create(Reply $reply): ?RedirectTo
+    {
+        if ($this->creator->hasKey($this->projectKey)) {
+            $this->validation = $this->validation->withError('projectKey', 'Another project has this key.');
+
+            return null;
+        }
+
+        $project = $this->creator->create($this->projectKey, $this->name, $this->description, $this->currentUser->get());
+
+        $reply->toast('You are the admin of the project.', ToastType::Success, title: $project->getName().' created');
+
+        return new RedirectTo(BoardPage::class, ['project' => $project]);
+    }
+
+    public function render(): Node
+    {
+        return (
+            <Dialog handle="new-project">
+                <DialogPopup className="w-[min(92vw,460px)] bg-card p-6">
+                    <form onSubmit={{ create }} novalidate className="flex flex-col gap-5">
+                        <DialogTitle className="m-0 font-display text-2xl uppercase">New project</DialogTitle>
+                        <Field id="new-project-name" className="max-w-none">
+                            <FieldLabel>Name</FieldLabel>
+                            <FieldControl phem:bind={{ name }} maxlength="80" autofocus autocomplete="off" />
+                            <p phem:error={{ name }} className="task-error" />
+                        </Field>
+                        <Field id="new-project-key" className="max-w-none">
+                            <FieldLabel>Key</FieldLabel>
+                            <FieldControl phem:bind={{ projectKey }} maxlength="10" autocomplete="off" className="uppercase" />
+                            <FieldDescription>The start of the key of each task: APP gives APP-1.</FieldDescription>
+                            <p phem:error={{ projectKey }} className="task-error" />
+                        </Field>
+                        <Field id="new-project-description" className="max-w-none">
+                            <FieldLabel>Description</FieldLabel>
+                            <FieldControl phem:bind={{ description }} maxlength="500" autocomplete="off" />
+                            <p phem:error={{ description }} className="task-error" />
+                        </Field>
+                        <div className="flex justify-end gap-3">
+                            <DialogClose type="button">Cancel</DialogClose>
+                            <Button type="submit" className="bg-signal text-coal hover:bg-signal">Create project</Button>
+                        </div>
+                    </form>
+                </DialogPopup>
+            </Dialog>
+        );
+    }
+}
