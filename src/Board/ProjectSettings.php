@@ -24,20 +24,6 @@ final class ProjectSettings
     }
 
     /**
-     * @param array<int, int> $limits the WIP limit of each column, by id: 0 for no limit
-     */
-    public function limit(Project $project, array $limits): void
-    {
-        foreach ($project->getColumns() as $column) {
-            if (\array_key_exists((int) $column->getId(), $limits)) {
-                $column->setWipLimit(max(0, $limits[(int) $column->getId()]) ?: null);
-            }
-        }
-
-        $this->em->flush();
-    }
-
-    /**
      * @param array<int, Role> $roles the role of each membership, by id
      *
      * @throws \DomainException when no admin is left

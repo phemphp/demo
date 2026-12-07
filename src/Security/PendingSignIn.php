@@ -9,7 +9,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
 
 final class PendingSignIn
 {
-    private const string KEY = 'pending_sign_in';
+    /** The session key of the user who must still give the code. */
+    public const string KEY = 'pending_sign_in';
 
     // The user who gave the right password has 5 minutes and 5 tries to give the code.
     private const int TTL = 300;

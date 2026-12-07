@@ -53,7 +53,8 @@ final class TwoFactorPage
         return null;
     }
 
-    #[RateLimit('login', key: static function (array $args, Request $request): string { return 'code~'.$request->getSession()->getId(); })]
+    // The tries for one user, from any session: a new sign-in with the password gives no more tries.
+    #[RateLimit('login', key: static function (array $args, Request $request): string { return 'code~'.($request->getSession()->get(PendingSignIn::KEY)['id'] ?? ''); })]
     public function verify(Event $e): ?RedirectTo
     {
         $user = $this->pending->user();

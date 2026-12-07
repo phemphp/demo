@@ -75,7 +75,7 @@ User ──< Membership >── Project ──< Column ──< Task >── Labe
 | `User` | email, name, avatarUrl (nullable, for the Avatar fallback), totpSecret, theme |
 | `Project` | key (`PHEM`), name, description, `isPublic` (for the cached public page) |
 | `Membership` | user, project, role (`viewer`, `member`, `admin`: a backed enum) |
-| `Column` | project, name, position, wipLimit (nullable, for a Meter) |
+| `Column` | project, name, position |
 | `Task` | number, title, description, column, position, assignee, labels, priority (1–5), estimate (points), dueAt, archivedAt |
 | `Comment` | task, author, body, createdAt |
 | `Activity` | project, task, actor, type (enum), payload (JSON), createdAt |
@@ -116,7 +116,7 @@ src/
     Task/        TaskPage.phem, TaskForm.phem, AssigneePicker.phem, LabelPicker.phem,
                  CommentFeed.phem, CommentForm.phem, Attachments.phem
     Activity/    ActivityPage.phem, ActivityFeed.phem, ActivityItem.phem
-    Insights/    InsightsPage.phem, Velocity.phem, WipMeters.phem
+    Insights/    InsightsPage.phem, Velocity.phem, ColumnMeters.phem
     Settings/    SettingsPage.phem, ColumnEditor.phem, DangerZone.phem
     Public/      PublicProjectPage.phem
 ```
@@ -291,22 +291,21 @@ Each milestone is a usable app, so you can stop or demo after any of them.
    the New task dialog; its button has a Tooltip with the key. A drop between filtered cards
    lands between them in the whole column. The badge of a column counts its shown cards. All the
    selects are the `Select` of `Phem\Ui`.
-6. **Insights, settings and security (1 day):** `<Suspense>` and a fallback, polling, WIP
+6. **Insights, settings and security (1 day):** `<Suspense>` and a fallback, polling,
    Meters, `#[IsGranted]` and rate limits, OTP sign-in. *Done:* a viewer cannot move a card, and
    the server refuses a replayed event.
-   *State:* done. The Insights page (in the main menu) has a WIP Meter for each column but the
-   last one, which polls each 10 seconds (`onPoll`), and the open tasks of each member in an
+   *State:* done. The Insights page (in the main menu) has a Meter for each column but the
+   last one (its share of the open tasks), which polls each 10 seconds (`onPoll`), and the open tasks of each member in an
    Accordion, in a `<Suspense>` with a fallback and an error message. The tests load the
    boundary with an event (`suspense_stream: false` in `when@test`): the kernel client of the
-   tests loses a streamed response. The Settings page shows the name, the public Switch, the WIP
-   limits (NumberField) and the roles of the members (RadioGroup) to all the members, but only
+   tests loses a streamed response. The Settings page shows the name, the public Switch and the roles of the members (RadioGroup) to all the members, but only
    an admin can save them: each handler has `#[IsGranted(ProjectVoter::ADMIN)]` and
    `#[Transactional]`. A project keeps at least one admin. The danger zone archives the done
    tasks after an AlertDialog. When an admin makes a member a viewer, the next move of that
    member replays the old state: the server renders the board with the new role, finds no move
    handler, and the page reloads read-only. `symfony/rate-limiter` limits the sign-in (5 tries
    a minute for each email, `#[RateLimit]` on the handler, with its own toast message), the
-   codes (5 a minute for each session) and the events of the board and task pages (a burst of
+   codes (5 a minute for each user) and the events of the board and task pages (a burst of
    100, then 10 a second for each session). No key uses the IP, so the app needs no trusted
    proxies. Sam has an authenticator app: after the password, `/login/2fa` asks for the 6-digit
    code (`OTPField`, RFC 6238 in `App\Security\Totp`). The password step lasts 5 minutes and

@@ -8,24 +8,11 @@ use function Playwright\Testing\expect;
 
 final class SettingsTest extends E2eTestCase
 {
-    public function testAnAdminChangesTheWipLimitOfAColumn(): void
-    {
-        $page = $this->visit('/p/PHEM/settings', as: 'ana@example.com');
-
-        expect($page->getByRole('link', ['name' => 'Settings']))->toHaveAttribute('aria-current', 'page');
-
-        $page->getByRole('button', ['name' => 'Raise the limit of To do'])->click();
-        expect($page->getByLabel('To do', ['exact' => true]))->toHaveValue('1');
-        $page->getByRole('button', ['name' => 'Save limits'])->click();
-        expect($page->locator('[data-phem-toast]'))->toContainText('WIP limits saved');
-
-        $page->reload();
-        self::assertSame('1', $page->getByLabel('To do', ['exact' => true])->inputValue());
-    }
-
     public function testAMemberSeesTheSettingsButCannotChangeThem(): void
     {
         $page = $this->visit('/p/PHEM/settings', as: 'mo@example.com');
+
+        expect($page->getByRole('link', ['name' => 'Settings']))->toHaveAttribute('aria-current', 'page');
 
         expect($page->getByText('Only the admins of Phem Demo can change these settings.'))->toBeVisible();
         expect($page->getByLabel('Name'))->toBeDisabled();

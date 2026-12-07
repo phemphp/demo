@@ -8,7 +8,7 @@ use function Playwright\Testing\expect;
 
 final class InsightsTest extends E2eTestCase
 {
-    public function testTheMetersShowTheLoadOfEachColumnAgainstItsLimit(): void
+    public function testTheMetersShowTheShareOfTheOpenTasksInEachColumn(): void
     {
         $page = $this->visit('/p/PHEM/insights', as: 'ana@example.com');
 
@@ -19,11 +19,16 @@ final class InsightsTest extends E2eTestCase
         expect($meters)->toHaveCount(3);
         expect($page->getByRole('meter', ['name' => 'Done']))->toHaveCount(0);
 
-        // In progress has a limit of 4 tasks: the text says it, and the value stays in the range
-        // of the meter, also over the limit.
-        $inProgress = $page->getByRole('meter', ['name' => 'In progress']);
-        self::assertMatchesRegularExpression('/^\d+ tasks? of 4/', (string) $inProgress->getAttribute('aria-valuetext'));
-        self::assertLessThanOrEqual((int) $inProgress->getAttribute('aria-valuemax'), (int) $inProgress->getAttribute('aria-valuenow'));
+        // The open tasks of all the columns are the range of each meter.
+        $values = [];
+        foreach (['To do', 'In progress', 'Review'] as $name) {
+            $meter = $page->getByRole('meter', ['name' => $name]);
+            $values[] = (int) $meter->getAttribute('aria-valuenow');
+            $open = (int) $meter->getAttribute('aria-valuemax');
+        }
+
+        self::assertSame(array_sum($values), $open);
+        self::assertSame($values[1].' '.(1 === $values[1] ? 'task' : 'tasks').' of '.$open.' open', $page->getByRole('meter', ['name' => 'In progress'])->getAttribute('aria-valuetext'));
     }
 
     public function testTheMetersFollowAMoveOfAnotherMemberAtTheNextPoll(): void

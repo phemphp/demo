@@ -120,6 +120,8 @@
     [data-slot="button"],
     [data-slot="dialog-close"],
     [data-slot="alert-dialog-close"],
+    [data-slot="dialog-trigger"],
+    [data-slot="alert-dialog-trigger"],
     [data-slot="toast-close"],
     [data-slot="toast-action"],
     [data-slot="select-trigger"],
@@ -130,7 +132,7 @@
 }
 
 /* A toast of phem already has an ::after element, so the dots of a toast are on ::before. */
-:is(.shadow-hard-sm, .shadow-hard-md, .shadow-hard, .shadow-popup, [data-slot="button"], [data-slot="dialog-close"], [data-slot="alert-dialog-close"], [data-slot="toast-close"], [data-slot="toast-action"], [data-slot="menu-trigger"], [data-slot="toggle-group"], dialog[data-phem-modal-route], [data-slot="dialog-popup"], [data-slot="alert-dialog-popup"]):not([data-slot="toast"])::after,
+:is(.shadow-hard-sm, .shadow-hard-md, .shadow-hard, .shadow-popup, [data-slot="button"], [data-slot="dialog-close"], [data-slot="alert-dialog-close"], [data-slot="dialog-trigger"], [data-slot="alert-dialog-trigger"], [data-slot="toast-close"], [data-slot="toast-action"], [data-slot="menu-trigger"], [data-slot="toggle-group"], dialog[data-phem-modal-route], [data-slot="dialog-popup"], [data-slot="alert-dialog-popup"]):not([data-slot="toast"])::after,
 [data-slot="toast"]::before {
     --shadow-size: inherit;
     --border-w: inherit;
@@ -156,6 +158,8 @@
 [data-slot="button"],
 [data-slot="dialog-close"],
 [data-slot="alert-dialog-close"],
+[data-slot="dialog-trigger"],
+[data-slot="alert-dialog-trigger"],
 [data-slot="toast-close"],
 [data-slot="toast-action"],
 [data-slot="select-trigger"],
@@ -170,6 +174,8 @@
 [data-slot="button"],
 [data-slot="dialog-close"],
 [data-slot="alert-dialog-close"],
+[data-slot="dialog-trigger"],
+[data-slot="alert-dialog-trigger"],
 [data-slot="select-trigger"],
 [data-slot="select-item"],
 [data-slot="menu-trigger"],
@@ -190,7 +196,7 @@
 
 /* A pressed button moves onto its shadow. The close buttons of the dialogs and the buttons of
    the toasts are buttons too. */
-:is([data-slot="button"], [data-slot="dialog-close"], [data-slot="alert-dialog-close"], [data-slot="toast-close"], [data-slot="toast-action"]):active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+:is([data-slot="button"], [data-slot="dialog-close"], [data-slot="alert-dialog-close"], [data-slot="dialog-trigger"], [data-slot="alert-dialog-trigger"], [data-slot="toast-close"], [data-slot="toast-action"]):active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
     transform: translate(6px, 6px);
     --shadow-size: 0px;
 }

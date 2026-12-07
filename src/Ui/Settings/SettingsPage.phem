@@ -48,7 +48,6 @@ final class SettingsPage
                 </div>
                 <div className="grid items-start gap-7 lg:grid-cols-2">
                     <GeneralSettings project={{ project }} admin={{ admin }} />
-                    <WipLimits project={{ project }} admin={{ admin }} />
                     <MemberRoles project={{ project }} admin={{ admin }} />
                     {% if admin %}
                         <DangerZone project={{ project }} />

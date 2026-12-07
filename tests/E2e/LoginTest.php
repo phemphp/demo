@@ -61,6 +61,25 @@ final class LoginTest extends E2eTestCase
         }
     }
 
+    public function testTheFormChecksThePasswordOfTheEmailThatTheLimitCounts(): void
+    {
+        $page = $this->visit('/login');
+
+        // A crafted request: the bound email counts the tries, a second field sends another email.
+        $page->getByLabel('Email')->fill('nobody@example.com');
+        $page->evaluate(<<<'JS'
+            const email = document.querySelector('input[type=email]');
+            email.name = 'not-email';
+            const other = document.createElement('input');
+            Object.assign(other, {type: 'hidden', name: 'email', value: 'ana@example.com'});
+            email.form.append(other);
+            JS);
+        $page->getByRole('button', ['name' => 'Sign in'])->click();
+
+        expect($page->getByRole('alert'))->toHaveText('The email or the password is not correct.');
+        self::assertStringEndsWith('/login', $page->url());
+    }
+
     /** The limiter of the sign-in tries for Ana, the first demo user (see #[RateLimit] on LoginPage::logIn()). */
     private function loginLimiter(): LimiterInterface
     {

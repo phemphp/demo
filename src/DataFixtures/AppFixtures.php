@@ -180,10 +180,8 @@ final class AppFixtures extends Fixture
             $labels[$name] = $project->addLabel($name, $color);
         }
 
-        $limits = ['In progress' => 4, 'Review' => 3];
-
         foreach (self::TASKS[$project->getKey()] as $columnName => $rows) {
-            $column = $project->addColumn($columnName, $limits[$columnName] ?? null);
+            $column = $project->addColumn($columnName);
 
             foreach ($rows as $position => [$title, $assignee, $labelNames, $priority, $estimate]) {
                 $task = new Task($column, $title, $position);

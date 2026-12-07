@@ -21,9 +21,6 @@ class Column
         private string $name,
         #[ORM\Column]
         private int $position,
-        /** The most tasks the column should hold, for a Meter. */
-        #[ORM\Column(nullable: true)]
-        private ?int $wipLimit = null,
     ) {
     }
 
@@ -45,15 +42,5 @@ class Column
     public function getPosition(): int
     {
         return $this->position;
-    }
-
-    public function getWipLimit(): ?int
-    {
-        return $this->wipLimit;
-    }
-
-    public function setWipLimit(?int $wipLimit): void
-    {
-        $this->wipLimit = $wipLimit;
     }
 }

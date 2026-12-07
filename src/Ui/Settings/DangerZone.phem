@@ -47,7 +47,7 @@ final class DangerZone
     public function render(): Node
     {
         return (
-            <section aria-labelledby="danger-title" className="flex flex-col gap-4 border-4 border-ink bg-card p-6 shadow-hard">
+            <section aria-labelledby="danger-title" className="flex flex-col lg:col-start-2 gap-4 border-4 border-ink bg-card p-6 shadow-hard">
                 <h2 id="danger-title" className="m-0 font-display text-2xl uppercase">Danger zone</h2>
                 <p className="m-0">Archive the {{ done }} {{ done == 1 ? 'task' : 'tasks' }} of {{ column }}. They leave the board and the insights.</p>
                 <AlertDialog>

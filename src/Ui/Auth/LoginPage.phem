@@ -62,11 +62,12 @@ final class LoginPage
     }
 
     // The tries for one email, from any IP: a guess of a password cannot change IPs, and one
-    // client cannot stop the others. The bound email field gives `email` its value first.
+    // client cannot stop the others. The bound email field gives `email` its value first, and the
+    // password is checked for this email only, not for the `email` of the form.
     #[RateLimit('login', key: static function (array $args, ?Request $request, self $page): string { return 'login~'.mb_strtolower(trim($page->email)); })]
     public function logIn(Event $e): ?RedirectTo
     {
-        $this->email = trim((string) ($e->form['email'] ?? ''));
+        $this->email = trim($this->email);
         $password = (string) ($e->form['password'] ?? '');
 
         // A new try with the password ends a sign-in that waits for its code.

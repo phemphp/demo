@@ -98,9 +98,9 @@ class Project
         return array_values($this->columns->toArray());
     }
 
-    public function addColumn(string $name, ?int $wipLimit = null): Column
+    public function addColumn(string $name): Column
     {
-        $column = new Column($this, $name, $this->columns->count(), $wipLimit);
+        $column = new Column($this, $name, $this->columns->count());
         $this->columns->add($column);
 
         return $column;
