@@ -21,6 +21,9 @@ and accessible app without hand-written JavaScript. Every screen uses the Base U
 - Since 0.17: a stream pushes a toast to the other browsers (`$streams->toPage(...)->toast(...)`).
 - Since 0.18: `data-phem-guard-unsaved`. Since 0.19: `phem:bind` on a Slider and a multiple
   Combobox, and the events of a modal page send `X-Phem-Modal`.
+- Waits for the next release (0.20): the `gap` marker of `phem-sortable` and the drag from a
+  link (the board drags a whole card), and the open and close animation of the modal. With 0.19,
+  a card does not drag. Run `composer update phem/phem` after the release.
 
 ### Work against a local phem checkout (optional, never committed)
 

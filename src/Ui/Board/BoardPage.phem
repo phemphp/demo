@@ -155,7 +155,7 @@ final class BoardPage
                                 </span>
                             </div>
                             {% if canEdit %}
-                                <ul aria-label={{ column.name }} data-controller="phem-sortable" data-phem-sortable-group-value="board" data-phem-sortable-list-value={{ column.id }} onCall={{ drop }} className="board-list m-0 flex min-h-24 list-none flex-col gap-4 p-4">
+                                <ul aria-label={{ column.name }} data-controller="phem-sortable" data-phem-sortable-group-value="board" data-phem-sortable-list-value={{ column.id }} data-phem-sortable-marker-value="gap" onCall={{ drop }} className="board-list m-0 flex min-h-24 list-none flex-col gap-4 p-4">
                                     {% for task in cards %}
                                         <TaskCard key={{ task.id }} task={{ task }} columns={{ columns }} canEdit={{ true }} onMove={{ move(task) }} onArchive={{ archive(task) }} />
                                     {% endfor %}

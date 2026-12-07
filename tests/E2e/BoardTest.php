@@ -57,6 +57,34 @@ final class BoardTest extends E2eTestCase
         self::assertStringEndsWith('/p/PHEM', $ana->url());
     }
 
+    public function testACardDragsToAnotherColumnThroughAHole(): void
+    {
+        $page = $this->visit('/p/PHEM', as: 'ana@example.com');
+        $card = $page->getByRole('listitem', ['name' => 'Archive with undo']);
+        $done = $page->getByRole('list', ['name' => 'Done', 'exact' => true]);
+        $first = $done->getByRole('listitem')->first();
+
+        // The press is on the title, a link that covers the card.
+        $from = $card->boundingBox();
+        $to = $first->boundingBox();
+        $mouse = $page->mouse();
+        $mouse->move($from['x'] + 30, $from['y'] + 20);
+        $mouse->down();
+        $mouse->move($to['x'] + $to['width'] / 2, $to['y'] + $to['height'] * 0.25, ['steps' => 10]);
+
+        // The card stays as a hole, a copy follows the pointer, and Done opens a hole at the top.
+        expect($card)->toHaveAttribute('data-sortable-hole', '');
+        expect($page->locator('[data-sortable-ghost]'))->toHaveCount(1);
+        expect($first)->toHaveAttribute('data-sortable-gap', 'start');
+
+        $mouse->up();
+
+        expect($done->getByRole('listitem')->first())->toHaveAttribute('aria-label', 'Archive with undo');
+        expect($page->locator('[data-sortable-ghost]'))->toHaveCount(0);
+        // The release was not a click on the title.
+        self::assertStringEndsWith('/p/PHEM', $page->url());
+    }
+
     public function testAViewerSeesATaskAsReadOnly(): void
     {
         // Ana is a viewer of WEB.

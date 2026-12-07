@@ -118,6 +118,10 @@
     .shadow-hard,
     .shadow-popup,
     [data-slot="button"],
+    [data-slot="dialog-close"],
+    [data-slot="alert-dialog-close"],
+    [data-slot="toast-close"],
+    [data-slot="toast-action"],
     [data-slot="select-trigger"],
     [data-slot="menu-trigger"],
     [data-slot="toggle-group"] {
@@ -126,7 +130,7 @@
 }
 
 /* A toast of phem already has an ::after element, so the dots of a toast are on ::before. */
-:is(.shadow-hard-sm, .shadow-hard-md, .shadow-hard, .shadow-popup, [data-slot="button"], [data-slot="select-trigger"], [data-slot="menu-trigger"], [data-slot="toggle-group"]):not([data-slot="toast"])::after,
+:is(.shadow-hard-sm, .shadow-hard-md, .shadow-hard, .shadow-popup, [data-slot="button"], [data-slot="dialog-close"], [data-slot="alert-dialog-close"], [data-slot="toast-close"], [data-slot="toast-action"], [data-slot="select-trigger"], [data-slot="menu-trigger"], [data-slot="toggle-group"]):not([data-slot="toast"])::after,
 [data-slot="toast"]::before {
     --shadow-size: inherit;
     --border-w: inherit;
@@ -150,6 +154,10 @@
  * the components: 3 px borders on controls, 4 px on popups, hard offset shadows.
  */
 [data-slot="button"],
+[data-slot="dialog-close"],
+[data-slot="alert-dialog-close"],
+[data-slot="toast-close"],
+[data-slot="toast-action"],
 [data-slot="select-trigger"],
 [data-slot="menu-trigger"],
 [data-slot="toggle-group"],
@@ -160,6 +168,8 @@
 }
 
 [data-slot="button"],
+[data-slot="dialog-close"],
+[data-slot="alert-dialog-close"],
 [data-slot="select-trigger"],
 [data-slot="menu-trigger"],
 [data-slot="toggle"],
@@ -170,14 +180,16 @@
 [data-slot="menu-radio-item"],
 [data-slot="menu-submenu-trigger"],
 [data-slot="menu-group-label"],
+[data-slot="toast-close"],
 [data-slot="toast-action"] {
     font-family: var(--font-display);
     text-transform: uppercase;
     letter-spacing: 0.04em;
 }
 
-/* A pressed button moves onto its shadow. */
-[data-slot="button"]:active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
+/* A pressed button moves onto its shadow. The close buttons of the dialogs and the buttons of
+   the toasts are buttons too. */
+:is([data-slot="button"], [data-slot="dialog-close"], [data-slot="alert-dialog-close"], [data-slot="toast-close"], [data-slot="toast-action"]):active:not(:disabled, [aria-disabled="true"], [data-disabled]) {
     transform: translate(6px, 6px);
     --shadow-size: 0px;
 }
@@ -250,28 +262,50 @@
     color: var(--color-paper);
 }
 
-/* A toast is ink with paper text, and its buttons are Signal. */
+/* A toast is a light card, as the popups: ink text, the ink border and the dot shadow. A band on
+   the left shows the type: Mint for a success, red for an error, Signal for the other toasts. */
 [data-slot="toast"] {
-    background-color: var(--color-ink);
-    color: var(--color-paper);
+    --toast-band: var(--color-signal);
+    padding-left: 10px;
+    background-color: var(--color-card);
+    color: var(--color-ink);
+    box-shadow: inset 10px 0 0 var(--toast-band);
+}
+
+[data-slot="toast"][data-type="success"] {
+    --toast-band: var(--color-mint);
+}
+
+[data-slot="toast"][data-type="error"] {
+    --toast-band: var(--destructive);
+}
+
+[data-slot="toast"][data-type="info"] {
+    --toast-band: var(--color-board);
 }
 
 [data-slot="toast-title"] {
     font-family: var(--font-display);
     text-transform: uppercase;
-    color: var(--color-paper);
+    color: var(--color-ink);
 }
 
 [data-slot="toast-description"] {
-    color: var(--color-paper);
+    color: var(--color-faded);
 }
 
+/* The buttons of a toast are app buttons (see the button rules above): Undo in Signal. */
 [data-slot="toast-close"],
+[data-slot="toast-action"] {
+    border-style: solid;
+    border-color: var(--color-ink);
+    background-color: var(--color-card);
+    color: var(--color-ink);
+}
+
 [data-slot="toast-action"] {
     background-color: var(--color-signal);
     color: var(--color-coal);
-    border-color: var(--color-paper);
-    --shadow-size: 0px;
 }
 
 /* The triggers of the app menus: display capitals, ink when the menu is open. */
@@ -319,9 +353,70 @@
     outline-offset: 3px;
 }
 
-.task-handle,
+.task-grip,
 .task-menu-trigger {
     z-index: 1;
+}
+
+/* The drag of a card (the gap marker of phem-sortable): the whole card drags. Its place stays as
+   a dashed hole, a copy follows the pointer, and the drop place opens a dashed hole too. */
+.task-card[data-phem-sortable-target~="item"] {
+    cursor: grab;
+}
+
+.task-card:focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+}
+
+.task-card[data-sortable-hole] {
+    outline: 3px dashed var(--color-ink);
+    outline-offset: -3px;
+}
+
+.task-card[data-sortable-ghost] {
+    rotate: 2deg;
+    cursor: grabbing;
+}
+
+/* The hole of the drop place is in the margin that phem opens before (or after) a card: the gap
+   of the list (1rem) stays between the hole and the card. */
+.board-list [data-sortable-gap="start"]::before,
+.board-list [data-sortable-gap="end"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: calc(var(--sortable-gap) - 1rem);
+    border: 3px dashed var(--color-ink);
+    transition: height 0.15s ease-out;
+    pointer-events: none;
+}
+
+.board-list [data-sortable-gap="start"]::before {
+    bottom: calc(100% + 1rem);
+}
+
+.board-list [data-sortable-gap="end"]::after {
+    top: calc(100% + 1rem);
+}
+
+.board-list[data-sortable-gap="inside"]::after {
+    border: 3px dashed var(--color-ink);
+}
+
+@starting-style {
+    .board-list [data-sortable-gap="start"]::before,
+    .board-list [data-sortable-gap="end"]::after {
+        height: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .board-list [data-sortable-gap="start"]::before,
+    .board-list [data-sortable-gap="end"]::after {
+        transition: none;
+    }
 }
 
 /* The task modal: a sheet of the design system, and a bottom sheet on a phone. */
@@ -368,7 +463,22 @@ dialog[data-phem-modal-route]::backdrop {
         padding: 1.25rem;
         border-width: 4px 0 0;
         box-shadow: none;
-        animation: task-sheet-in 200ms ease-out;
+        /* phem fades and zooms the modal: the sheet slides up instead, and down on close. */
+        transition-property: translate, overlay, display;
+    }
+
+    dialog[data-phem-modal-route]:not([open]) {
+        opacity: 1;
+        scale: none;
+        translate: 0 100%;
+    }
+
+    @starting-style {
+        dialog[data-phem-modal-route][open] {
+            opacity: 1;
+            scale: none;
+            translate: 0 100%;
+        }
     }
 
     [data-phem-modal-close] {
@@ -377,17 +487,6 @@ dialog[data-phem-modal-route]::backdrop {
     }
 }
 
-@keyframes task-sheet-in {
-    from {
-        translate: 0 100%;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    dialog[data-phem-modal-route] {
-        animation: none;
-    }
-}
 
 /* The task form. */
 .task-textarea {

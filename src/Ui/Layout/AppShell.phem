@@ -32,14 +32,14 @@ function AppShell(string $title, User $user, Html $children): Node
                             <span className="font-display text-[22px]">TASKS MANAGER</span>
                         </a>
                         <Menubar aria-label="App" className="app-menubar">
-                            <Menu sideOffset={{ 8 }}>
+                            <Menu sideOffset={{ 8 }} openOnHover>
                                 <MenuTrigger>Projects</MenuTrigger>
                                 <MenuPopup>
                                     <MenuLinkItem href={{ path(ProjectsPage) }}>All projects</MenuLinkItem>
                                     <MenuItem disabled>New project</MenuItem>
                                 </MenuPopup>
                             </Menu>
-                            <Menu sideOffset={{ 8 }}>
+                            <Menu sideOffset={{ 8 }} openOnHover>
                                 <MenuTrigger>Help</MenuTrigger>
                                 <MenuPopup>
                                     <MenuLinkItem href="{{ docs }}introduction/" target="_blank" rel="noopener">How Phem works</MenuLinkItem>
@@ -52,7 +52,7 @@ function AppShell(string $title, User $user, Html $children): Node
                     <div className="flex flex-wrap items-center gap-4">
                         <ThemeToggle />
                         <Menubar aria-label="Account" className="app-menubar">
-                            <Menu sideOffset={{ 8 }} align="end">
+                            <Menu sideOffset={{ 8 }} align="end" openOnHover>
                                 <MenuTrigger aria-label="Account of {{ user.name }}" className="size-11 p-0">
                                     <Avatar className="size-full rounded-none border-3 border-ink bg-board text-coal">
                                         {% if user.avatarUrl %}

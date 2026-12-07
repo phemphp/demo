@@ -18,7 +18,7 @@ final class AppFixtures extends Fixture
     private const USERS = [
         'ana' => ['ana@example.com', 'Ana Novak'],
         'mo' => ['mo@example.com', 'Mo Haddad'],
-        'yonel' => ['yonel@example.com', 'Yonel Ceruto'],
+        'sam' => ['sam@example.com', 'Sam Rivera'],
     ];
 
     private const LABELS = [
@@ -39,19 +39,19 @@ final class AppFixtures extends Fixture
     private const TASKS = [
         'PHEM' => [
             'To do' => [
-                ['Archive with undo', 'yonel', ['UI'], 3, 2],
+                ['Archive with undo', 'sam', ['UI'], 3, 2],
                 ['Assignee combobox with server results', 'mo', ['Forms'], 2, 3],
                 ['Offline page for the PWA', null, ['UI'], 4, 1],
                 ['Keyboard shortcuts: / and c', 'ana', ['UI'], 3, 2],
                 ['Upload attachments with a preview', null, ['Forms'], 3, 5],
                 ['Rate limit the quick add', 'ana', ['Security'], 2, 1],
                 ['Velocity chart on the insights page', null, [], 4, 3],
-                ['Install button for the PWA', 'yonel', ['UI'], 5, 1],
+                ['Install button for the PWA', 'sam', ['UI'], 5, 1],
                 ['Copy a task link to the clipboard', null, ['UI'], 5, 1],
                 ['Reorder the columns in the settings', 'mo', ['Forms'], 4, 3],
             ],
             'In progress' => [
-                ['Drag cards between columns', 'yonel', ['UI', 'Real time'], 1, 5],
+                ['Drag cards between columns', 'sam', ['UI', 'Real time'], 1, 5],
                 ['Task page in a modal', 'mo', ['UI'], 2, 3],
                 ['Filters in the URL', 'ana', ['UI'], 2, 2],
                 ['Comment feed with load more', 'mo', ['Real time'], 3, 3],
@@ -59,42 +59,42 @@ final class AppFixtures extends Fixture
             'Review' => [
                 ['Sync moves in real time', 'ana', ['Real time'], 1, 3],
                 ['Toast in the other browser', 'ana', ['Real time'], 2, 1],
-                ['Unsaved-changes warning in the task form', 'yonel', ['Forms', 'Bug'], 2, 2],
+                ['Unsaved-changes warning in the task form', 'sam', ['Forms', 'Bug'], 2, 2],
                 ['Validation while typing', 'mo', ['Forms'], 3, 2],
             ],
             'Done' => [
-                ['Sign in with a password', 'yonel', ['Security'], 2, 2],
-                ['App shell with a menubar', 'yonel', ['UI'], 3, 2],
+                ['Sign in with a password', 'sam', ['Security'], 2, 2],
+                ['App shell with a menubar', 'sam', ['UI'], 3, 2],
                 ['Dark theme', 'ana', ['UI'], 4, 1],
                 ['Postgres in Docker', 'mo', [], 3, 1],
-                ['Cached public page', 'yonel', ['Cache'], 3, 3],
+                ['Cached public page', 'sam', ['Cache'], 3, 3],
                 ['Clear the history at logout', 'ana', ['Security'], 2, 1],
                 ['Empty projects page', 'mo', ['UI'], 5, 1],
                 ['Docs links on each screen', null, ['Docs'], 5, 2],
                 ['Demo users on the login page', 'ana', ['Docs'], 5, 1],
-                ['Tailwind and the UI theme', 'yonel', ['UI'], 3, 1],
+                ['Tailwind and the UI theme', 'sam', ['UI'], 3, 1],
             ],
         ],
         'WEB' => [
             'To do' => [
-                ['New landing page copy', 'yonel', ['Docs'], 2, 3],
+                ['New landing page copy', 'sam', ['Docs'], 2, 3],
                 ['Search in the docs', null, ['UI'], 3, 5],
                 ['Fix the broken link in the footer', 'ana', ['Bug'], 1, 1],
                 ['Newsletter sign-up form', null, ['Forms'], 4, 2],
             ],
             'In progress' => [
-                ['Sandbox of the docs in the browser', 'yonel', ['UI'], 1, 8],
+                ['Sandbox of the docs in the browser', 'sam', ['UI'], 1, 8],
                 ['Social cards for each doc', 'ana', ['Docs'], 3, 2],
             ],
             'Review' => [
                 ['Dark mode of the website', 'ana', ['UI'], 3, 2],
-                ['Cache headers of the docs', 'yonel', ['Cache'], 2, 1],
+                ['Cache headers of the docs', 'sam', ['Cache'], 2, 1],
             ],
             'Done' => [
-                ['Move the docs to Markdown', 'yonel', ['Docs'], 2, 3],
-                ['Navigation of the docs', 'yonel', ['UI'], 3, 2],
+                ['Move the docs to Markdown', 'sam', ['Docs'], 2, 3],
+                ['Navigation of the docs', 'sam', ['UI'], 3, 2],
                 ['Plausible analytics', 'ana', [], 4, 1],
-                ['Deploy on each push to main', 'yonel', ['Security'], 2, 2],
+                ['Deploy on each push to main', 'sam', ['Security'], 2, 2],
             ],
         ],
     ];
@@ -118,11 +118,11 @@ final class AppFixtures extends Fixture
         $phem->setPublic(true);
         $phem->addMember($users['ana'], Role::Admin);
         $phem->addMember($users['mo'], Role::Member);
-        $phem->addMember($users['yonel'], Role::Member);
+        $phem->addMember($users['sam'], Role::Member);
 
         // Ana is a viewer here, to show what a viewer cannot do.
         $web = new Project('WEB', 'Website', 'The website and the docs of Phem.');
-        $web->addMember($users['yonel'], Role::Admin);
+        $web->addMember($users['sam'], Role::Admin);
         $web->addMember($users['ana'], Role::Viewer);
 
         foreach ([$phem, $web] as $project) {

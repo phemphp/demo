@@ -24,12 +24,12 @@ final class BoardPreview
 {
     private const LANES = [
         ['name' => 'To do', 'head' => 'bg-card', 'tasks' => [
-            ['key' => 'PHEM-51', 'title' => 'Archive with undo', 'points' => 2, 'who' => 'YC', 'labels' => ['UI']],
+            ['key' => 'PHEM-51', 'title' => 'Archive with undo', 'points' => 2, 'who' => 'SR', 'labels' => ['UI']],
             ['key' => 'PHEM-48', 'title' => 'Assignee combobox', 'points' => 3, 'who' => 'MO', 'labels' => ['Forms']],
             ['key' => 'PHEM-55', 'title' => 'Offline page', 'points' => 1, 'who' => null, 'labels' => ['PWA']],
         ]],
         ['name' => 'In progress', 'head' => 'bg-board text-coal', 'tasks' => [
-            ['key' => 'PHEM-44', 'title' => 'Drag cards between lanes', 'points' => 5, 'who' => 'YC', 'labels' => ['Sortable', 'P1']],
+            ['key' => 'PHEM-44', 'title' => 'Drag cards between lanes', 'points' => 5, 'who' => 'SR', 'labels' => ['Sortable', 'P1']],
             ['key' => 'PHEM-46', 'title' => 'Task page in a modal', 'points' => 3, 'who' => 'MO', 'labels' => ['Pages']],
         ]],
         ['name' => 'Review', 'head' => 'bg-signal text-coal', 'tasks' => [
@@ -38,11 +38,11 @@ final class BoardPreview
         ]],
         ['name' => 'Done', 'head' => 'bg-mint text-coal', 'tasks' => [
             ['key' => 'PHEM-31', 'title' => 'Sign in with a code', 'points' => 2, 'who' => 'MO', 'labels' => ['Security']],
-            ['key' => 'PHEM-28', 'title' => 'Cached public page', 'points' => 3, 'who' => 'YC', 'labels' => ['Cache']],
+            ['key' => 'PHEM-28', 'title' => 'Cached public page', 'points' => 3, 'who' => 'SR', 'labels' => ['Cache']],
         ]],
     ];
 
-    private const PEOPLE = ['yc' => 'Yonel', 'mo' => 'Mo', 'an' => 'Ana'];
+    private const PEOPLE = ['sr' => 'Sam', 'mo' => 'Mo', 'an' => 'Ana'];
 
     public function create(Reply $reply): void
     {
@@ -78,7 +78,7 @@ final class BoardPreview
                     </div>
                     <div className="flex flex-wrap items-center gap-4">
                         <ThemeToggle />
-                        <span aria-label="Yonel" className="flex size-11 items-center justify-center border-3 border-ink bg-board font-display text-coal">YC</span>
+                        <span aria-label="Sam" className="flex size-11 items-center justify-center border-3 border-ink bg-board font-display text-coal">SR</span>
                     </div>
                 </header>
 

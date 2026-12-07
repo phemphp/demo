@@ -20,7 +20,7 @@ function TaskCard(Task $task, array $columns, bool $canEdit, \Closure $onMove, \
     $dialog = 'archive-task-'.$task->getId();
 
     return (
-        <li aria-label={{ task.title }} data-phem-sortable-target={{ canEdit ? 'item' : null }} data-phem-sortable-id={{ canEdit ? task.id : null }} tabindex={{ canEdit ? '-1' : null }} style="view-transition-name: task-{{ task.id }}" className="task-card group relative">
+        <li aria-label={{ task.title }} data-phem-sortable-target={{ canEdit ? 'item' : null }} data-phem-sortable-id={{ canEdit ? task.id : null }} style="view-transition-name: task-{{ task.id }}" className="task-card group relative">
             <ContextMenu disabled={{ not canEdit }}>
                 <ContextMenuTrigger aria-label={{ canEdit ? task.key ~ ': right click or long press for actions' : null }} className="flex aspect-auto w-full max-w-none flex-col items-stretch justify-start gap-2.5 border-3 border-ink bg-card p-3.5 text-left shadow-hard-sm select-none">
                     <div className="flex items-start justify-between gap-3 {{ canEdit ? 'pr-20' : '' }}">
@@ -43,7 +43,7 @@ function TaskCard(Task $task, array $columns, bool $canEdit, \Closure $onMove, \
                 <TaskActions task={{ task }} columns={{ columns }} dialog={{ dialog }} onMove={{ onMove }} />
             </ContextMenu>
             {% if canEdit %}
-                <button type="button" data-phem-sortable-target="handle" aria-label="Drag {{ task.key }}" className="task-handle absolute top-2.5 right-12.5 flex size-9 cursor-grab items-center justify-center border-3 border-ink bg-card touch-none">
+                <span aria-hidden="true" className="task-grip pointer-events-none absolute top-2.5 right-12.5 flex size-9 items-center justify-center">
                     <svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16" fill="currentColor">
                         <circle cx="4" cy="3" r="1.5" />
                         <circle cx="10" cy="3" r="1.5" />
@@ -52,7 +52,7 @@ function TaskCard(Task $task, array $columns, bool $canEdit, \Closure $onMove, \
                         <circle cx="4" cy="13" r="1.5" />
                         <circle cx="10" cy="13" r="1.5" />
                     </svg>
-                </button>
+                </span>
                 <Menu align={{ Align.End }} sideOffset={{ 6 }}>
                     <MenuTrigger caret={{ false }} aria-label="Actions of {{ task.key }}" className="task-menu-trigger absolute top-2.5 right-2.5 size-9 p-0">
                         <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
