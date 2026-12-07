@@ -160,7 +160,7 @@ final class TaskForm
                             <SliderTrack>
                                 <SliderIndicator className="bg-ink" />
                                 {% for mark in marks %}
-                                    <div key={{ mark.value }} aria-hidden="true" className="absolute top-1/2 h-3 w-[3px] -translate-x-1/2 -translate-y-1/2 bg-ink" style="left: {{ mark.left }}%"></div>
+                                    <div key={{ mark.value }} aria-hidden="true" className="absolute top-1/2 h-3 w-0.75 -translate-x-1/2 -translate-y-1/2 bg-ink" style="left: {{ mark.left }}%"></div>
                                 {% endfor %}
                                 <SliderThumb aria-label="Priority" />
                             </SliderTrack>

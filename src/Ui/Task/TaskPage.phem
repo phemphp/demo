@@ -152,7 +152,7 @@ function TaskSheet(Task $task, bool $canEdit, array $attachments, int $comments,
                         <span className="border-3 border-ink bg-paper px-2 py-0.5">Read only</span>
                     {% endif %}
                 </div>
-                <h1 className="m-0 font-display text-[clamp(26px,4vw,40px)] leading-none break-words uppercase">{{ task.title }}</h1>
+                <h1 className="m-0 font-display text-[clamp(26px,4vw,40px)] leading-none wrap-break-words uppercase">{{ task.title }}</h1>
             </header>
             <Tabs defaultValue="details" className="task-tabs max-w-none">
                 <TabsList aria-label="Task">
