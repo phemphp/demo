@@ -9,10 +9,6 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
- * The rights on a task come from the role of the user in its project: every member can view it,
- * and members and admins can edit and delete it. Never keep these rights in #[State]: the browser
- * can send an older state.
- *
  * @extends Voter<string, Task>
  */
 final class TaskVoter extends Voter

@@ -13,13 +13,6 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use function App\Ui\Layout\{Document, ThemeToggle};
 use function Phem\Ui\{FieldControl, FieldError, FieldLabel, FieldsetLegend, Form};
 
-/**
- * The login page. Its submit handler checks the password and signs the user in with
- * Security::login(), so the firewall needs no form_login.
- *
- * The page is made for a demo: it lists the users, and the fields hold the email of the chosen
- * user and the password that the fixtures give to each user.
- */
 #[Page('/login')]
 final class LoginPage
 {

@@ -82,6 +82,9 @@ the team:
 
 - Write a comment only for what the code can't say, such as a reason, a
   reference to a spec or a non-obvious constraint. Don't narrate the code.
+- Don't write a comment above a class, an interface, a trait, an enum or a
+  component function. A docblock there holds type tags only, such as `@extends`
+  or `@param`.
 - Don't set an option to its default value. `config/reference.php` shows the
   defaults.
 - Fix a bug by writing a test that reproduces it first.

@@ -8,10 +8,6 @@ use App\Repository\TaskRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 
-/**
- * Moves, archives and restores the tasks of a board, and keeps the positions of each column in
- * order: 0, 1, 2… with no gaps.
- */
 final class TaskMover
 {
     public function __construct(

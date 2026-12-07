@@ -5,14 +5,6 @@ namespace App\Ui\Layout;
 use Phem\Attribute\Component;
 use Phem\Node;
 
-/**
- * The theme switch: one control that goes from light to dark to auto, then to light again.
- *
- * The `phem-theme` controller has no action for 3 states, and the demo writes no JavaScript. So
- * the control is 3 radio buttons, one above the other, that cannot be seen. The radio button of
- * the next theme is on top: a click chooses it. With the keyboard, the arrow keys change the
- * theme, as in each radio group. A page can have only one ThemeToggle.
- */
 #[Component]
 function ThemeToggle(): Node
 {

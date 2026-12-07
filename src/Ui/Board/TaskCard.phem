@@ -10,12 +10,7 @@ use Phem\Ui\{Align, ContextMenu, Menu, MenuSubmenu};
 use function Phem\Ui\{AlertDialog, AlertDialogClose, AlertDialogDescription, AlertDialogPopup, AlertDialogTitle, Avatar, AvatarFallback, ContextMenuTrigger, MenuItem, MenuPopup, MenuSeparator, MenuSubmenuTrigger, MenuTrigger};
 
 /**
- * A card of the board. A right click (or a long press) and the ⋮ button open the same actions:
- * move the task to another column, or archive it after a confirmation. The grip is the handle of
- * the drag: a press drags at once, also on a phone, and Space picks the card up for the keyboard.
- * The view transition name lets the card slide to its new place.
- *
- * @param list<Column> $columns the columns of the board
+ * @param list<Column> $columns
  */
 #[Component]
 function TaskCard(Task $task, array $columns, bool $canEdit, \Closure $onMove, \Closure $onArchive): Node
@@ -85,9 +80,7 @@ function TaskCard(Task $task, array $columns, bool $canEdit, \Closure $onMove, \
 }
 
 /**
- * The actions of a card, for its context menu and its ⋮ menu.
- *
- * @param list<Column> $columns the columns of the board
+ * @param list<Column> $columns
  */
 #[Component]
 function TaskActions(Task $task, array $columns, string $dialog, \Closure $onMove): Node

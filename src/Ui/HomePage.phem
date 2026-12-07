@@ -19,9 +19,6 @@ function HomePage(): Node
     );
 }
 
-/**
- * The board of the demo project, with sample tasks: the design system on real components.
- */
 #[Component]
 final class BoardPreview
 {

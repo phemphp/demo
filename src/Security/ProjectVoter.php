@@ -9,8 +9,6 @@ use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
- * PROJECT_VIEW: the members of a project can open its board.
- *
  * @extends Voter<string, Project>
  */
 final class ProjectVoter extends Voter

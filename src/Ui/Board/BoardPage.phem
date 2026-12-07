@@ -16,14 +16,7 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 use function App\Ui\Layout\AppShell;
 
-/**
- * The board of a project: its columns and their cards. A drag (or the keyboard) moves a card, and
- * so does the menu of a card, which also archives it. The toast of an archive has an Undo button.
- * A change of a task of the project refreshes the board in the other browsers, and a toast there
- * tells who made it.
- */
 #[Page('/p/{key:project}'), IsGranted('ROLE_USER'), Broadcast(on: [Task::class])]
-// Only the members of the project see its board, and send its events.
 #[IsGranted(ProjectVoter::VIEW, subject: 'project', message: 'You are not a member of this project.')]
 final class BoardPage
 {

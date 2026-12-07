@@ -4,9 +4,6 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 
-/**
- * A column of the board of a project: To do, In progress…
- */
 #[ORM\Entity]
 #[ORM\Table(name: 'board_column')]
 class Column

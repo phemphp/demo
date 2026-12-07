@@ -13,11 +13,6 @@ use Symfony\Component\Security\Http\Authenticator\AbstractAuthenticator;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\EntryPoint\AuthenticationEntryPointInterface;
 
-/**
- * The login page signs the user in with Security::login(), in its submit handler. Symfony needs an
- * authenticator for that call, and an entry point that sends a visitor to the login page. This
- * class is both: it never reads a request itself.
- */
 final class LoginAuthenticator extends AbstractAuthenticator implements AuthenticationEntryPointInterface
 {
     public function __construct(

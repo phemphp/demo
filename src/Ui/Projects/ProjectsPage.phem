@@ -13,9 +13,6 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use function App\Ui\Layout\AppShell;
 use function Phem\Ui\{Avatar, AvatarFallback};
 
-/**
- * The projects that the user is a member of. Each card opens the board of its project.
- */
 #[Page('/projects'), IsGranted('ROLE_USER')]
 final class ProjectsPage
 {

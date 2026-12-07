@@ -10,10 +10,6 @@ use Phem\Ui\{Menu, Menubar};
 
 use function Phem\Ui\{Avatar, AvatarFallback, AvatarImage, MenuGroup, MenuGroupLabel, MenuItem, MenuLinkItem, MenuPopup, MenuSeparator, MenuTrigger};
 
-/**
- * The frame of the signed-in pages: the header with the Menubar, the theme switch and the
- * account menu, then the page.
- */
 #[Component]
 function AppShell(string $title, User $user, Html $children): Node
 {
