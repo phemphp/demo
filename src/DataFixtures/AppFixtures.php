@@ -18,6 +18,8 @@ final class AppFixtures extends Fixture
 {
     public const PASSWORD = 'phem-demo';
 
+    public const string SAM_TOTP_SECRET = 'JBSWY3DPEHPK3PXP';
+
     private const USERS = [
         'ana' => ['ana@example.com', 'Ana Novak'],
         'mo' => ['mo@example.com', 'Mo Haddad'],
@@ -137,6 +139,9 @@ final class AppFixtures extends Fixture
             $manager->persist($user);
         }
 
+        // Sam signs in with a code of an authenticator app too: the page of the code shows it.
+        $users['sam']->setTotpSecret(self::SAM_TOTP_SECRET);
+
         $phem = new Project('PHEM', 'Phem Demo', 'The demo app of Phem: a task board, real time, with no hand-written JavaScript.');
         $phem->setPublic(true);
         $phem->addMember($users['ana'], Role::Admin);
@@ -147,6 +152,7 @@ final class AppFixtures extends Fixture
         $web = new Project('WEB', 'Website', 'The website and the docs of Phem.');
         $web->addMember($users['sam'], Role::Admin);
         $web->addMember($users['ana'], Role::Viewer);
+        $web->addMember($users['mo'], Role::Member);
 
         foreach ([$phem, $web] as $project) {
             $this->loadBoard($manager, $project, $users);

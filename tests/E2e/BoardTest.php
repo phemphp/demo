@@ -91,7 +91,11 @@ final class BoardTest extends E2eTestCase
         $alert = $page->getByRole('alertdialog', ['name' => 'Archive PHEM-6?']);
         expect($alert)->toBeVisible();
 
-        // The alert is in the card: a drag on it does not move the card.
+        // The alert is in the card, but it is not a part to drag: it has the default cursor.
+        self::assertSame('default', $alert->getByRole('heading')->evaluate('el => getComputedStyle(el).cursor'));
+        self::assertSame('default', $alert->getByRole('button', ['name' => 'Cancel'])->evaluate('el => getComputedStyle(el).cursor'));
+
+        // A drag on the alert does not move the card.
         $from = $alert->getByRole('heading')->boundingBox();
         $to = $page->getByRole('list', ['name' => 'Done', 'exact' => true])->boundingBox();
         $mouse = $page->mouse();

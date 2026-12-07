@@ -2,3 +2,9 @@ phem:
     mercure:
         # With a key, the updates of the hub are private: each page gets a cookie for its own topics.
         subscriber_key: '%env(MERCURE_SUBSCRIBER_JWT_KEY)%'
+
+when@test:
+    phem:
+        # The kernel client of the e2e tests loses a streamed response (the chunks call ob_flush()),
+        # so the browser loads the <Suspense> boundaries with an event after the page.
+        suspense_stream: false

@@ -1,0 +1,69 @@
+<?phem
+
+namespace App\Ui\Settings;
+
+use App\Board\ProjectSettings;
+use App\Entity\Project;
+use App\Repository\TaskRepository;
+use App\Security\{CurrentUser, ProjectVoter};
+use Phem\Attribute\{Component, Prop, Transactional};
+use Phem\{Node, Reply, ToastType};
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+use function Phem\Ui\{AlertDialog, AlertDialogClose, AlertDialogDescription, AlertDialogPopup, AlertDialogTitle, AlertDialogTrigger};
+
+#[Component]
+final class DangerZone
+{
+    #[Prop] public Project $project;
+
+    public int $done = 0;
+
+    public string $column = '';
+
+    public function __construct(
+        private readonly ProjectSettings $settings,
+        private readonly TaskRepository $tasks,
+        private readonly CurrentUser $currentUser,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        $columns = $this->project->getColumns();
+        $last = end($columns);
+        $this->column = $last->getName();
+        $this->done = \count($this->tasks->findInColumn($last));
+    }
+
+    #[IsGranted(ProjectVoter::ADMIN, subject: 'project'), Transactional]
+    public function archiveDone(Reply $reply): void
+    {
+        $count = $this->settings->archiveDone($this->project, $this->currentUser->get());
+
+        $reply->toast(\sprintf('%d %s left the board.', $count, 1 === $count ? 'task' : 'tasks'), ToastType::Success, title: $this->column.' is empty');
+    }
+
+    public function render(): Node
+    {
+        return (
+            <section aria-labelledby="danger-title" className="flex flex-col gap-4 border-4 border-ink bg-card p-6 shadow-hard">
+                <h2 id="danger-title" className="m-0 font-display text-2xl uppercase">Danger zone</h2>
+                <p className="m-0">Archive the {{ done }} {{ done == 1 ? 'task' : 'tasks' }} of {{ column }}. They leave the board and the insights.</p>
+                <AlertDialog>
+                    <AlertDialogTrigger disabled={{ done == 0 }} className="self-start bg-signal text-coal hover:bg-signal">Archive the done tasks</AlertDialogTrigger>
+                    <AlertDialogPopup>
+                        <div className="flex flex-col gap-2">
+                            <AlertDialogTitle className="font-display uppercase">Archive {{ done }} {{ done == 1 ? 'task' : 'tasks' }}?</AlertDialogTitle>
+                            <AlertDialogDescription>The tasks of {{ column }} leave the board. Only the activity keeps them.</AlertDialogDescription>
+                        </div>
+                        <div className="flex justify-end gap-3">
+                            <AlertDialogClose>Cancel</AlertDialogClose>
+                            <AlertDialogClose onClick={{ archiveDone }} className="bg-signal text-coal hover:bg-signal">Archive</AlertDialogClose>
+                        </div>
+                    </AlertDialogPopup>
+                </AlertDialog>
+            </section>
+        );
+    }
+}

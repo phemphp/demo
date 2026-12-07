@@ -44,4 +44,9 @@ class Membership
     {
         return $this->role;
     }
+
+    public function setRole(Role $role): void
+    {
+        $this->role = $role;
+    }
 }

@@ -1,0 +1,59 @@
+<?phem
+
+namespace App\Ui\Insights;
+
+use App\Entity\{Project, User};
+use App\Security\{CurrentUser, ProjectVoter};
+use App\Ui\Board\BoardPage;
+use Phem\Attribute\{Page, Path};
+use Phem\{Node, Suspense};
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+use function App\Ui\Layout\AppShell;
+
+#[Page('/p/{key:project}/insights'), IsGranted('ROLE_USER')]
+#[IsGranted(ProjectVoter::VIEW, subject: 'project', message: 'You are not a member of this project.')]
+final class InsightsPage
+{
+    #[Path] public Project $project;
+
+    public User $user;
+
+    public function __construct(
+        private readonly CurrentUser $currentUser,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        $this->user = $this->currentUser->get();
+    }
+
+    public function render(): Node
+    {
+        return (
+            <AppShell title="Insights · {{ project.name }}" user={{ user }} project={{ project }} current="insights">
+                <a href={{ path(BoardPage, {project: project}) }} className="self-start font-display text-[15px] uppercase no-underline hover:underline">← {{ project.name }}</a>
+                <div className="flex flex-col gap-1">
+                    <h1 className="m-0 font-display text-[clamp(40px,5vw,64px)] leading-none uppercase">Insights</h1>
+                    <p className="m-0 text-lg font-medium">How the work of {{ project.name }} goes now.</p>
+                </div>
+                <div className="grid items-start gap-6 lg:grid-cols-2">
+                    <WipMeters project={{ project }} />
+                    <section aria-labelledby="workload-title" className="flex flex-col gap-5 border-4 border-ink bg-card p-6 shadow-hard">
+                        <h2 id="workload-title" className="m-0 font-display text-2xl uppercase">Workload</h2>
+                        <Suspense>
+                            <Suspense.fallback>
+                                <p role="status" className="m-0 border-3 border-dashed border-ink p-4 text-faded">Counting the tasks of each member…</p>
+                            </Suspense.fallback>
+                            <Suspense.error>
+                                <p role="alert" className="m-0 border-3 border-ink bg-signal p-4 font-medium text-coal">The workload is not available right now. Reload the page to try again.</p>
+                            </Suspense.error>
+                            <WorkloadReport project={{ project }} />
+                        </Suspense>
+                    </section>
+                </div>
+            </AppShell>
+        );
+    }
+}

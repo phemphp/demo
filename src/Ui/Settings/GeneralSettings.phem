@@ -1,0 +1,80 @@
+<?phem
+
+namespace App\Ui\Settings;
+
+use App\Board\ProjectSettings;
+use App\Entity\Project;
+use App\Security\ProjectVoter;
+use Phem\Attribute\{Component, Prop, State, Transactional, Validated};
+use Phem\{Node, RedirectTo, Reply, ToastType, Validation};
+use Phem\Ui\{Button, Field, Fieldset, SwitchRoot};
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Validator\Constraints as Assert;
+
+use function Phem\Ui\{FieldControl, FieldDescription, FieldLabel, FieldsetLegend, SwitchThumb};
+
+#[Component]
+final class GeneralSettings
+{
+    #[Prop] public Project $project;
+
+    #[Prop] public bool $admin = false;
+
+    #[State, Assert\NotBlank(message: 'Give the project a name.', normalizer: 'trim')]
+    #[Assert\Length(max: 80, maxMessage: 'Keep the name under {{ limit }} characters.')]
+    public string $name = '';
+
+    #[State] public bool $public = false;
+
+    #[State] public Validation $validation;
+
+    public function __construct(
+        private readonly ProjectSettings $settings,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        $this->name = $this->project->getName();
+        $this->public = $this->project->isPublic();
+    }
+
+    #[IsGranted(ProjectVoter::ADMIN, subject: 'project'), Transactional, Validated]
+    public function save(Reply $reply): RedirectTo
+    {
+        $this->settings->change($this->project, $this->name, $this->public);
+
+        $reply->toast($this->project->isPublic() ? 'Anyone with the link can see the board.' : 'Only the members can see the board.', ToastType::Success, title: $this->project->getName().' saved');
+
+        // The page renders again, so its heading and its title show the new name.
+        return new RedirectTo(SettingsPage::class, ['project' => $this->project]);
+    }
+
+    public function render(): Node
+    {
+        return (
+            <form onSubmit={{ save }} novalidate className="flex flex-col gap-5 border-4 border-ink bg-card p-6 shadow-hard">
+                <Fieldset disabled={{ not admin }} className="m-0 flex max-w-none flex-col gap-5 border-0 p-0">
+                    <FieldsetLegend className="mb-1 font-display text-2xl uppercase">General</FieldsetLegend>
+                    <Field id="project-name" className="max-w-none">
+                        <FieldLabel>Name</FieldLabel>
+                        <FieldControl phem:bind={{ name }} maxlength="80" />
+                        <p phem:error={{ name }} className="task-error" />
+                    </Field>
+                    <Field id="project-public" className="max-w-none">
+                        <FieldLabel className="flex items-center gap-3">
+                            <SwitchRoot phem:bind={{ public }} disabled={{ not admin }}>
+                                <SwitchThumb />
+                            </SwitchRoot>
+                            Public board
+                        </FieldLabel>
+                        <FieldDescription>Anyone with the link can see the board. Only the members can change it.</FieldDescription>
+                    </Field>
+                </Fieldset>
+                {% if admin %}
+                    <Button type="submit" className="self-end bg-signal text-coal hover:bg-signal">Save</Button>
+                {% endif %}
+            </form>
+        );
+    }
+}

@@ -11,6 +11,8 @@ use Phem\Attribute\{Broadcast, Component, Page, Path};
 use Phem\{Event, Node, Reply, ToastType};
 use Phem\Ui\{Tabs, ToastViewport};
 use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\RateLimit;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 use function App\Ui\Layout\{AppShell, Document};
@@ -24,6 +26,8 @@ use function Phem\Ui\{TabsIndicator, TabsList, TabsPanel, TabsTab};
  */
 #[Page('/p/{key:project}/t/{number}', requirements: ['number' => '\d+']), IsGranted('ROLE_USER'), Broadcast(on: [Task::class, Comment::class])]
 #[IsGranted(ProjectVoter::VIEW, subject: 'project', message: 'You are not a member of this project.')]
+// Each browser session has its own limit: the clients behind one proxy or network share an IP.
+#[RateLimit('board_events', key: static function (array $args, Request $request): string { return 'events~'.$request->getSession()->getId(); }, methods: 'POST')]
 final class TaskPage
 {
     #[Path] public Project $project;

@@ -294,6 +294,26 @@ Each milestone is a usable app, so you can stop or demo after any of them.
 6. **Insights, settings and security (1 day):** `<Suspense>` and a fallback, polling, WIP
    Meters, `#[IsGranted]` and rate limits, OTP sign-in. *Done:* a viewer cannot move a card, and
    the server refuses a replayed event.
+   *State:* done. The Insights page (in the main menu) has a WIP Meter for each column but the
+   last one, which polls each 10 seconds (`onPoll`), and the open tasks of each member in an
+   Accordion, in a `<Suspense>` with a fallback and an error message. The tests load the
+   boundary with an event (`suspense_stream: false` in `when@test`): the kernel client of the
+   tests loses a streamed response. The Settings page shows the name, the public Switch, the WIP
+   limits (NumberField) and the roles of the members (RadioGroup) to all the members, but only
+   an admin can save them: each handler has `#[IsGranted(ProjectVoter::ADMIN)]` and
+   `#[Transactional]`. A project keeps at least one admin. The danger zone archives the done
+   tasks after an AlertDialog. When an admin makes a member a viewer, the next move of that
+   member replays the old state: the server renders the board with the new role, finds no move
+   handler, and the page reloads read-only. `symfony/rate-limiter` limits the sign-in (5 tries
+   a minute for each email, `#[RateLimit]` on the handler, with its own toast message), the
+   codes (5 a minute for each session) and the events of the board and task pages (a burst of
+   100, then 10 a second for each session). No key uses the IP, so the app needs no trusted
+   proxies. Sam has an authenticator app: after the password, `/login/2fa` asks for the 6-digit
+   code (`OTPField`, RFC 6238 in `App\Security\Totp`). The password step lasts 5 minutes and
+   5 wrong codes; after that, the login page asks for the password again. A code signs in one
+   time only (`User::useTotpStep`). For the demo, the page shows the current code. The demo
+   needs the next phem release: a bound date field with a spread `type` (the due date of the
+   task modal) needs the fix of the compiler.
 7. **Speed and PWA (½ day):** cached public page with purge, early hints, PWA with the offline
    page and the install button. *Done:* the PWA installs, and a second visit to the public page
    is a cache hit.

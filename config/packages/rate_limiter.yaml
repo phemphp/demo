@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=../schema.json
+rate_limiter:
+    limiters:
+        # The sign-in tries for one email, and the code tries of one session: it slows down a guess.
+        login:
+            policy: sliding_window
+            limit: 5
+            interval: '1 minute'
+        # The events of one session on a board or a task page: a burst of 100, then 10 each second.
+        board_events:
+            policy: token_bucket
+            limit: 100
+            rate: { interval: '1 second', amount: 10 }

@@ -4,7 +4,9 @@ namespace App\Ui\Layout;
 
 use App\Entity\{Project, User};
 use App\Ui\Activity\ActivityPage;
+use App\Ui\Insights\InsightsPage;
 use App\Ui\Projects\ProjectsPage;
+use App\Ui\Settings\SettingsPage;
 use Phem\Attribute\Component;
 use Phem\{Html, Node};
 use Phem\Ui\{Menu, Menubar};
@@ -12,11 +14,10 @@ use Phem\Ui\{Menu, Menubar};
 use function Phem\Ui\{Avatar, AvatarFallback, AvatarImage, MenuGroup, MenuGroupLabel, MenuItem, MenuLinkItem, MenuPopup, MenuSeparator, MenuTrigger};
 
 /**
- * The page frame: the top bar with the menus and the account. With a project, the menu links to
- * the activity of the project; `activity` marks the link of the activity page.
+ * @param string $current the page of the project that the menu marks: 'activity', 'insights' or 'settings'
  */
 #[Component]
-function AppShell(string $title, User $user, Html $children, ?Project $project = null, bool $activity = false): Node
+function AppShell(string $title, User $user, Html $children, ?Project $project = null, string $current = ''): Node
 {
     $docs = 'https://phem.dev/';
 
@@ -45,7 +46,9 @@ function AppShell(string $title, User $user, Html $children, ?Project $project =
                                 </MenuPopup>
                             </Menu>
                             {% if project %}
-                                <a href={{ path(ActivityPage, {project: project}) }} aria-current={{ activity ? 'page' : null }} className="app-menubar-link">Activity</a>
+                                <a href={{ path(ActivityPage, {project: project}) }} aria-current={{ current == 'activity' ? 'page' : null }} className="app-menubar-link">Activity</a>
+                                <a href={{ path(InsightsPage, {project: project}) }} aria-current={{ current == 'insights' ? 'page' : null }} className="app-menubar-link">Insights</a>
+                                <a href={{ path(SettingsPage, {project: project}) }} aria-current={{ current == 'settings' ? 'page' : null }} className="app-menubar-link">Settings</a>
                             {% endif %}
                             <Menu sideOffset={{ 8 }} openOnHover>
                                 <MenuTrigger>Help</MenuTrigger>

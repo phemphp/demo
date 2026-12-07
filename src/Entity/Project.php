@@ -82,6 +82,11 @@ class Project
         return $this->isPublic;
     }
 
+    public function rename(string $name): void
+    {
+        $this->name = $name;
+    }
+
     public function setPublic(bool $isPublic): void
     {
         $this->isPublic = $isPublic;

@@ -1,0 +1,78 @@
+<?phem
+
+namespace App\Ui\Insights;
+
+use App\Board\{ProjectInsights, Workload};
+use App\Entity\Project;
+use App\Ui\Task\TaskPage;
+use Phem\Attribute\{Component, Prop};
+use Phem\Node;
+use Phem\Ui\{Accordion, AccordionItem, Progress};
+
+use function Phem\Ui\{AccordionHeader, AccordionPanel, AccordionTrigger, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue};
+
+#[Component]
+final class WorkloadReport
+{
+    #[Prop] public Project $project;
+
+    /** @var list<Workload> */
+    public array $workloads = [];
+
+    /** @var array{done: int, total: int} */
+    public array $progress = ['done' => 0, 'total' => 0];
+
+    public function __construct(
+        private readonly ProjectInsights $insights,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        $this->workloads = $this->insights->workloads($this->project);
+        $this->progress = $this->insights->progress($this->project);
+    }
+
+    public function render(): Node
+    {
+        $percent = 0 === $this->progress['total'] ? 0 : $this->progress['done'] / $this->progress['total'] * 100;
+
+        return (
+            <div className="flex flex-col gap-6">
+                <Progress id="done-progress" value={{ percent }} className="flex w-full max-w-none flex-col gap-2">
+                    <div className="flex items-baseline justify-between gap-3">
+                        <ProgressLabel className="font-display uppercase">Done</ProgressLabel>
+                        <span className="text-sm font-bold">{{ progress.done }} of {{ progress.total }} tasks · <ProgressValue /></span>
+                    </div>
+                    <ProgressTrack className="h-3 rounded-none border-3 border-ink bg-paper">
+                        <ProgressIndicator className="bg-mint" />
+                    </ProgressTrack>
+                </Progress>
+
+                <Accordion multiple className="max-w-none border-3 border-ink">
+                    {% for workload in workloads %}
+                        {% set key = workload.assignee ? 'user-' ~ workload.assignee.id : 'nobody' %}
+                        <AccordionItem key={{ key }} value={{ key }} className="border-ink not-first:border-t-3">
+                            <AccordionHeader>
+                                <AccordionTrigger className="px-4 font-display uppercase">
+                                    {{ workload.assignee ? workload.assignee.name : 'Nobody' }} · {{ workload.tasks|length }} {{ workload.tasks|length == 1 ? 'task' : 'tasks' }} · {{ workload.points }} {{ workload.points == 1 ? 'point' : 'points' }}
+                                </AccordionTrigger>
+                            </AccordionHeader>
+                            <AccordionPanel className="px-4">
+                                <ul className="m-0 flex list-none flex-col gap-2 p-0 pb-4">
+                                    {% for task in workload.tasks %}
+                                        <li key={{ task.id }} className="flex flex-wrap items-baseline gap-2">
+                                            <span className="font-display text-sm">{{ task.key }}</span>
+                                            <a href={{ path(TaskPage, {project: task.project, number: task.number}) }} phem:modal className="font-medium">{{ task.title }}</a>
+                                            <span className="text-sm text-faded">{{ task.column.name }}</span>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            </AccordionPanel>
+                        </AccordionItem>
+                    {% endfor %}
+                </Accordion>
+            </div>
+        );
+    }
+}

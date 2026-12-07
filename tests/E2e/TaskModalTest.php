@@ -81,6 +81,29 @@ final class TaskModalTest extends E2eTestCase
         self::assertSame(0, $page->evaluate('() => window.questions'));
     }
 
+    /**
+     * Needs the phemc of the phem release after 0.19.0: phemc 0.19.0 gives no `type` to a bound
+     * field with a spread, so the date comes back as a date-time and the date input empties.
+     */
+    public function testADueDateStaysInItsFieldAfterTheCheckAndTheSave(): void
+    {
+        $page = $this->visit('/p/PHEM', as: 'sam@example.com');
+        $page->getByRole('link', ['name' => 'Offline page for the PWA'])->click();
+        $modal = $this->modal($page);
+        $due = $modal->getByLabel('Due date');
+
+        $due->fill('2027-03-15');
+
+        // The server checked the draft: the form shows that it is not saved.
+        expect($modal->locator('form[data-phem-guard-unsaved="true"]'))->toHaveCount(1);
+        expect($due)->toHaveValue('2027-03-15');
+
+        $modal->getByRole('button', ['name' => 'Save task'])->click();
+
+        expect($modal->locator('[data-phem-toast]'))->toContainText('PHEM-3 saved');
+        self::assertSame('2027-03-15', $due->inputValue());
+    }
+
     public function testSaveAndCloseOnTheTaskPageGoesToTheBoard(): void
     {
         $page = $this->visit('/p/PHEM/t/10', as: 'mo@example.com');

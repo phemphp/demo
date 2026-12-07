@@ -34,6 +34,14 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $avatarUrl = null;
 
+    /** The base32 secret of the authenticator app, for the code of the second step of the sign-in. */
+    #[ORM\Column(length: 64, nullable: true)]
+    private ?string $totpSecret = null;
+
+    /** The time step of the last code that signed the user in: a code works one time only. */
+    #[ORM\Column(nullable: true)]
+    private ?int $totpLastStep = null;
+
     public function __construct(
         string $email,
         string $name,
@@ -78,6 +86,32 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->avatarUrl = $avatarUrl;
     }
 
+    public function getTotpSecret(): ?string
+    {
+        return $this->totpSecret;
+    }
+
+    public function setTotpSecret(?string $totpSecret): void
+    {
+        $this->totpSecret = $totpSecret;
+    }
+
+    /**
+     * Uses the code of a time step to sign in.
+     *
+     * @return bool false when a code of this step or of a later step signed the user in already
+     */
+    public function useTotpStep(int $step): bool
+    {
+        if (null !== $this->totpLastStep && $step <= $this->totpLastStep) {
+            return false;
+        }
+
+        $this->totpLastStep = $step;
+
+        return true;
+    }
+
     public function getUserIdentifier(): string
     {
         return $this->email;
@@ -110,6 +144,8 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     {
         $data = (array) $this;
         $data["\0".self::class."\0password"] = hash('crc32c', $this->password);
+        // The session keeps no secret: the user provider loads the user again.
+        $data["\0".self::class."\0totpSecret"] = null;
 
         return $data;
     }

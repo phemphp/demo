@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\E2e;
 
-use App\Repository\UserRepository;
+use App\Board\TaskMover;
+use App\Entity\Column;
+use App\Repository\{ProjectRepository, TaskRepository, UserRepository};
 use Phem\DependencyInjection\TestPublisherPass;
 use Phem\Stream\MemoryPublisher;
 use Phem\Test\BrowserHub;
@@ -69,6 +71,22 @@ abstract class E2eTestCase extends PlaywrightTestCase
     protected function shortcut(PageInterface $page, string $key): void
     {
         $page->locator('body')->press($key);
+    }
+
+    /**
+     * Moves a task to the end of a column on the server, as the user of the email: a change of
+     * another member that the page does not know about.
+     */
+    protected function move(string $key, string $column, string $by): void
+    {
+        [$project, $number] = explode('-', $key);
+
+        $container = static::getContainer();
+        $project = $container->get(ProjectRepository::class)->findOneBy(['key' => $project]);
+        $task = $container->get(TaskRepository::class)->getByNumber($project, (int) $number);
+        $to = array_values(array_filter($project->getColumns(), static fn (Column $c): bool => $column === $c->getName()))[0];
+
+        $container->get(TaskMover::class)->moveToEnd($task, $to, $container->get(UserRepository::class)->findOneByEmail($by));
     }
 
     /** The text of an element, with each run of white space as one space. */

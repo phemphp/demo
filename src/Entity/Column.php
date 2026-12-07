@@ -51,4 +51,9 @@ class Column
     {
         return $this->wipLimit;
     }
+
+    public function setWipLimit(?int $wipLimit): void
+    {
+        $this->wipLimit = $wipLimit;
+    }
 }

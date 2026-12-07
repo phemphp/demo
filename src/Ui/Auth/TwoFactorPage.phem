@@ -1,0 +1,128 @@
+<?phem
+
+namespace App\Ui\Auth;
+
+use App\Security\{CurrentUser, PasswordLogin, PendingSignIn, Totp};
+use App\Ui\Projects\ProjectsPage;
+use Doctrine\ORM\EntityManagerInterface;
+use Phem\Attribute\Page;
+use Phem\{Event, Node, RedirectTo};
+use Phem\Ui\{Button, ToastViewport};
+use Symfony\Component\HttpFoundation\{Request, RequestStack};
+use Symfony\Component\HttpKernel\Attribute\RateLimit;
+
+use function App\Ui\Layout\{Document, ThemeToggle};
+use function Phem\Ui\{Form, OTPField, OTPFieldInput};
+
+#[Page('/login/2fa')]
+final class TwoFactorPage
+{
+    // No state: mount() runs on each render, also after a wrong code, so the code of the demo is
+    // the code of now.
+    public ?string $error = null;
+
+    public string $name = '';
+
+    /** The code of the authenticator app, for the demo: a real app shows it on the phone. */
+    public string $demoCode = '';
+
+    public function __construct(
+        private readonly CurrentUser $currentUser,
+        private readonly PendingSignIn $pending,
+        private readonly PasswordLogin $login,
+        private readonly Totp $totp,
+        private readonly EntityManagerInterface $em,
+        private readonly RequestStack $requests,
+    ) {
+    }
+
+    public function mount(): ?RedirectTo
+    {
+        if ($this->currentUser->isSignedIn()) {
+            return new RedirectTo(ProjectsPage::class);
+        }
+
+        $user = $this->pending->user();
+        if (null === $user?->getTotpSecret()) {
+            return new RedirectTo(LoginPage::class);
+        }
+
+        $this->name = $user->getName();
+        $this->demoCode = $this->totp->code($user->getTotpSecret());
+
+        return null;
+    }
+
+    #[RateLimit('login', key: static function (array $args, Request $request): string { return 'code~'.$request->getSession()->getId(); })]
+    public function verify(Event $e): ?RedirectTo
+    {
+        $user = $this->pending->user();
+        if (null === $user?->getTotpSecret()) {
+            return new RedirectTo(LoginPage::class);
+        }
+
+        $code = preg_replace('/\D/', '', (string) ($e->form['code'] ?? ''));
+        $step = $this->totp->step($user->getTotpSecret(), $code);
+
+        // A wrong code, or a code that signed the user in already.
+        if (null === $step || !$user->useTotpStep($step)) {
+            $this->pending->miss();
+
+            // The last try: the page of the code has no user now, so the login page shows why.
+            if (null === $this->pending->user()) {
+                $this->requests->getSession()->getFlashBag()->add(LoginPage::ERROR, 'Too many wrong codes. Sign in with your password again.');
+
+                return new RedirectTo(LoginPage::class);
+            }
+
+            $this->error = 'The code is not correct. Enter the code that the app shows now.';
+
+            return null;
+        }
+
+        $this->em->flush();
+        $this->pending->finish();
+        $this->login->logIn($user);
+
+        return new RedirectTo(ProjectsPage::class);
+    }
+
+    public function render(): Node
+    {
+        $slots = range(1, 6);
+
+        return (
+            <Document title="Enter the code">
+                <div className="relative flex min-h-screen flex-col">
+                    <div className="flex justify-end px-4 pt-4 sm:px-8 sm:pt-8 lg:absolute lg:top-0 lg:right-0">
+                        <ThemeToggle />
+                    </div>
+                    <main className="mx-auto flex w-full max-w-[520px] flex-1 flex-col justify-center gap-6 px-4 py-6">
+                        <h1 className="m-0 font-display text-[clamp(36px,8vw,52px)] leading-none">TASKS MANAGER</h1>
+                        <Form onSubmit={{ verify }} className="flex max-w-none flex-col gap-0 border-4 border-ink bg-card shadow-hard">
+                            <h2 className="m-0 border-b-4 border-ink bg-board px-8 py-5 font-display text-4xl text-coal">ENTER THE CODE</h2>
+                            <div className="flex flex-col gap-6 p-8">
+                                <p className="m-0 text-lg font-medium">{{ name }}, open your authenticator app and enter the code of Tasks Manager.</p>
+                                <div className="flex flex-col gap-2">
+                                    <label htmlFor="code-1" className="text-sm font-bold">Code</label>
+                                    <OTPField name="code" required aria-describedby={{ error ? 'code-error' : null }}>
+                                        {% for i in slots %}
+                                            <OTPFieldInput key={{ i }} id={{ i == 1 ? 'code-1' : null }} className="size-12 border-3 border-ink text-lg font-bold" />
+                                        {% endfor %}
+                                    </OTPField>
+                                </div>
+                                {% if error %}
+                                    <p id="code-error" role="alert" className="m-0 border-3 border-ink bg-signal px-3 py-2 font-medium text-coal">{{ error }}</p>
+                                {% endif %}
+                                <Button type="submit" className="h-14 bg-mint text-base text-coal hover:bg-mint">Verify</Button>
+                            </div>
+                        </Form>
+                        <p className="m-0 text-faded">This is a demo: the app of {{ name }} shows <code className="font-bold text-ink">{{ demoCode }}</code> now. A code works for about a minute.</p>
+                        <a href={{ path(LoginPage) }} className="self-start font-display text-[15px] uppercase">← Sign in as another user</a>
+                    </main>
+                    <ToastViewport data-phem-toast-rate-limited-message-value="Too many tries. Wait a minute and try again." />
+                </div>
+            </Document>
+        );
+    }
+}

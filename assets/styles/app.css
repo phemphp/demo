@@ -399,6 +399,12 @@
     cursor: grab;
 }
 
+/* A dialog or a popup of a card (the archive alert, the menu) is its own layer, not a part to drag. */
+.task-card dialog,
+.task-card [popover] {
+    cursor: default;
+}
+
 .task-card:focus-visible {
     outline: 3px solid var(--color-ink);
     outline-offset: 3px;

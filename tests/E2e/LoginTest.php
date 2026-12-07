@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\E2e;
 
+use Symfony\Component\RateLimiter\LimiterInterface;
+
 use function Playwright\Testing\expect;
 
 final class LoginTest extends E2eTestCase
@@ -41,5 +43,27 @@ final class LoginTest extends E2eTestCase
 
         expect($page->getByRole('heading', ['name' => 'Sign in']))->toBeVisible();
         self::assertStringEndsWith('/login', $page->url());
+    }
+
+    public function testTheSixthTryInAMinuteWaits(): void
+    {
+        $page = $this->visit('/login');
+        $tries = $this->loginLimiter();
+        $tries->consume(5);
+
+        try {
+            $page->getByRole('button', ['name' => 'Sign in'])->click();
+
+            expect($page->locator('[data-phem-toast]'))->toContainText('Too many sign-in tries. Wait a minute and try again.');
+            self::assertStringEndsWith('/login', $page->url());
+        } finally {
+            $tries->reset();
+        }
+    }
+
+    /** The limiter of the sign-in tries for Ana, the first demo user (see #[RateLimit] on LoginPage::logIn()). */
+    private function loginLimiter(): LimiterInterface
+    {
+        return static::getContainer()->get('limiter.login')->create('login~ana@example.com');
     }
 }

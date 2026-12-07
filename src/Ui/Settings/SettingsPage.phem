@@ -1,0 +1,61 @@
+<?phem
+
+namespace App\Ui\Settings;
+
+use App\Entity\{Project, User};
+use App\Security\{CurrentUser, ProjectVoter};
+use App\Ui\Board\BoardPage;
+use Phem\Attribute\{Page, Path};
+use Phem\Node;
+use Phem\Ui\ToastViewport;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+use function App\Ui\Layout\AppShell;
+
+#[Page('/p/{key:project}/settings'), IsGranted('ROLE_USER')]
+#[IsGranted(ProjectVoter::VIEW, subject: 'project', message: 'You are not a member of this project.')]
+final class SettingsPage
+{
+    #[Path] public Project $project;
+
+    public User $user;
+
+    public bool $admin = false;
+
+    public function __construct(
+        private readonly CurrentUser $currentUser,
+        private readonly Security $security,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        $this->user = $this->currentUser->get();
+        $this->admin = $this->security->isGranted(ProjectVoter::ADMIN, $this->project);
+    }
+
+    public function render(): Node
+    {
+        return (
+            <AppShell title="Settings · {{ project.name }}" user={{ user }} project={{ project }} current="settings">
+                <a href={{ path(BoardPage, {project: project}) }} className="self-start font-display text-[15px] uppercase no-underline hover:underline">← {{ project.name }}</a>
+                <div className="flex flex-col gap-1">
+                    <h1 className="m-0 font-display text-[clamp(40px,5vw,64px)] leading-none uppercase">Settings</h1>
+                    <p className="m-0 text-lg font-medium">
+                        {{ admin ? 'How ' ~ project.name ~ ' works for its members.' : 'Only the admins of ' ~ project.name ~ ' can change these settings.' }}
+                    </p>
+                </div>
+                <div className="grid items-start gap-7 lg:grid-cols-2">
+                    <GeneralSettings project={{ project }} admin={{ admin }} />
+                    <WipLimits project={{ project }} admin={{ admin }} />
+                    <MemberRoles project={{ project }} admin={{ admin }} />
+                    {% if admin %}
+                        <DangerZone project={{ project }} />
+                    {% endif %}
+                </div>
+                <ToastViewport />
+            </AppShell>
+        );
+    }
+}

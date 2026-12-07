@@ -1,0 +1,99 @@
+<?phem
+
+namespace App\Ui\Settings;
+
+use App\Board\ProjectSettings;
+use App\Entity\{Project, Role};
+use App\Security\ProjectVoter;
+use Phem\Attribute\{Component, Prop, State, Transactional};
+use Phem\{Node, Reply, ToastType};
+use Phem\Ui\{Button, Fieldset, Radio, RadioGroup};
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+use function Phem\Ui\{FieldsetLegend, RadioIndicator};
+
+#[Component]
+final class MemberRoles
+{
+    #[Prop] public Project $project;
+
+    #[Prop] public bool $admin = false;
+
+    /** @var list<array{id: int, name: string, email: string, role: string}> */
+    #[State] public array $members = [];
+
+    #[State] public ?string $error = null;
+
+    public function __construct(
+        private readonly ProjectSettings $settings,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        foreach ($this->project->getMemberships() as $membership) {
+            $user = $membership->getUser();
+            $this->members[] = ['id' => (int) $membership->getId(), 'name' => $user->getName(), 'email' => $user->getEmail(), 'role' => $membership->getRole()->value];
+        }
+    }
+
+    #[IsGranted(ProjectVoter::ADMIN, subject: 'project'), Transactional]
+    public function save(Reply $reply): void
+    {
+        $roles = [];
+        foreach ($this->members as $member) {
+            if (null !== $role = Role::tryFrom($member['role'])) {
+                $roles[$member['id']] = $role;
+            }
+        }
+
+        try {
+            $this->settings->assign($this->project, $roles);
+        } catch (\DomainException $e) {
+            $this->error = $e->getMessage();
+
+            return;
+        }
+
+        $this->error = null;
+        $reply->toast('Each member has the new role on the next click.', ToastType::Success, title: 'Roles saved');
+    }
+
+    public function render(): Node
+    {
+        $roles = ['viewer' => 'Viewer', 'member' => 'Member', 'admin' => 'Admin'];
+
+        return (
+            <form onSubmit={{ save }} className="flex flex-col gap-5 border-4 border-ink bg-card p-6 shadow-hard">
+                <Fieldset disabled={{ not admin }} className="m-0 flex max-w-none flex-col gap-4 border-0 p-0">
+                    <FieldsetLegend className="mb-1 font-display text-2xl uppercase">Members</FieldsetLegend>
+                    <p className="m-0 text-sm text-faded">A viewer sees the board. A member also changes the tasks. An admin also changes these settings.</p>
+                    {% for i, member in members %}
+                        <div key={{ member.id }} className="flex flex-wrap items-center justify-between gap-3 border-t-3 border-ink pt-4">
+                            <div id="member-{{ member.id }}" className="flex flex-col">
+                                <span className="font-bold">{{ member.name }}</span>
+                                <span className="text-sm text-faded">{{ member.email }}</span>
+                            </div>
+                            <RadioGroup phem:bind={{ members[i].role }} aria-labelledby="member-{{ member.id }}" disabled={{ not admin }} className="flex-row flex-wrap gap-4">
+                                {% for value, name in roles %}
+                                    <label key={{ value }} className="flex items-center gap-2 font-medium">
+                                        <Radio value={{ value }}>
+                                            <RadioIndicator />
+                                        </Radio>
+                                        {{ name }}
+                                    </label>
+                                {% endfor %}
+                            </RadioGroup>
+                        </div>
+                    {% endfor %}
+                </Fieldset>
+                {% if error %}
+                    <p role="alert" className="task-error m-0">{{ error }}</p>
+                {% endif %}
+                {% if admin %}
+                    <Button type="submit" className="self-end bg-signal text-coal hover:bg-signal">Save roles</Button>
+                {% endif %}
+            </form>
+        );
+    }
+}

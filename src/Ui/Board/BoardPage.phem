@@ -8,6 +8,8 @@ use App\Security\{ProjectVoter, TaskAccess};
 use Phem\Attribute\{Broadcast, Page, Path, State, Url};
 use Phem\Node;
 use Phem\Ui\Select;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\RateLimit;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 use function App\Ui\Layout\AppShell;
@@ -19,6 +21,8 @@ use function Phem\Ui\{SelectIcon, SelectItem, SelectItemIndicator, SelectItemTex
  */
 #[Page('/p/{key:project}'), IsGranted('ROLE_USER'), Broadcast(on: [Task::class])]
 #[IsGranted(ProjectVoter::VIEW, subject: 'project', message: 'You are not a member of this project.')]
+// Each browser session has its own limit: the clients behind one proxy or network share an IP.
+#[RateLimit('board_events', key: static function (array $args, Request $request): string { return 'events~'.$request->getSession()->getId(); }, methods: 'POST')]
 final class BoardPage
 {
     #[Path] public Project $project;

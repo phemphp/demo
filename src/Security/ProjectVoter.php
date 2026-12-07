@@ -3,6 +3,7 @@
 namespace App\Security;
 
 use App\Entity\Project;
+use App\Entity\Role;
 use App\Entity\User;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Vote;
@@ -14,16 +15,26 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 final class ProjectVoter extends Voter
 {
     public const VIEW = 'PROJECT_VIEW';
+    public const ADMIN = 'PROJECT_ADMIN';
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return self::VIEW === $attribute && $subject instanceof Project;
+        return \in_array($attribute, [self::VIEW, self::ADMIN], true) && $subject instanceof Project;
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
         $user = $token->getUser();
 
-        return $user instanceof User && null !== $subject->roleOf($user);
+        if (!$user instanceof User) {
+            return false;
+        }
+
+        $role = $subject->roleOf($user);
+
+        return match ($attribute) {
+            self::ADMIN => Role::Admin === $role,
+            default => null !== $role,
+        };
     }
 }

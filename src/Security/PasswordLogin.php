@@ -2,6 +2,7 @@
 
 namespace App\Security;
 
+use App\Entity\User;
 use App\Repository\UserRepository;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
@@ -16,20 +17,22 @@ final class PasswordLogin
     }
 
     /**
-     * Signs the user of the email in when the password is correct.
-     *
-     * @return bool false for an unknown email or a wrong password
+     * The user of the email when the password is correct, or null for an unknown email or a wrong
+     * password.
      */
-    public function logIn(string $email, string $password): bool
+    public function check(string $email, string $password): ?User
     {
         $user = $this->users->findOneByEmail($email);
 
         if (null === $user || !$this->hasher->isPasswordValid($user, $password)) {
-            return false;
+            return null;
         }
 
-        $this->security->login($user);
+        return $user;
+    }
 
-        return true;
+    public function logIn(User $user): void
+    {
+        $this->security->login($user);
     }
 }
