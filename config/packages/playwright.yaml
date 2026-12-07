@@ -1,0 +1,6 @@
+# The e2e tests (tests/E2e/): the browser sends the requests of the app (port 8000) to the kernel
+# in the PHPUnit process. PLAYWRIGHT_HEADLESS=false shows the browser.
+when@test:
+    playwright:
+        base_url: 'http://localhost:8000'
+        intercepted_hosts: ['localhost:8000']

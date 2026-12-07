@@ -96,6 +96,11 @@ class Task
         return $this->title;
     }
 
+    public function rename(string $title): void
+    {
+        $this->title = $title;
+    }
+
     public function getDescription(): ?string
     {
         return $this->description;
@@ -146,6 +151,24 @@ class Task
     public function addLabel(Label $label): void
     {
         if (!$this->labels->contains($label)) {
+            $this->labels->add($label);
+        }
+    }
+
+    /**
+     * @param list<Label> $labels labels of the project of the task
+     */
+    public function setLabels(array $labels): void
+    {
+        foreach ($labels as $label) {
+            if ($label->getProject() !== $this->project) {
+                throw new \InvalidArgumentException(\sprintf('The label "%s" is not in the project of %s.', $label->getName(), $this->getKey()));
+            }
+        }
+
+        $this->labels->clear();
+
+        foreach ($labels as $label) {
             $this->labels->add($label);
         }
     }

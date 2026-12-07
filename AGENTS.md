@@ -62,6 +62,17 @@ helpers replace a lot of setup code:
   calling real APIs;
 - `ClockSensitiveTrait::mockTime()` to control the time.
 
+The e2e tests are in `tests/E2e/`: they run in Chromium with Playwright PHP and
+its Symfony bundle, in the `e2e` container and the `app_test` database, with the
+data of `AppFixtures` (`bin/e2e`). Extend `E2eTestCase`:
+
+- `visit($path, as: $email)` signs the user in and opens the page;
+  `visitInNewBrowser()` opens a second browser, as another user;
+- there is no Mercure hub: after a step that pushes, call `deliver($page, ...)`
+  to give the pushes to the pages (`Phem\Test\BrowserHub`);
+- wait with `expect()`, never with a fixed sleep. A failed test saves a
+  screenshot and the HTML of each page in `var/e2e-failures/`.
+
 ## Writing
 
 These rules apply to comments, commit messages, docs and anything written for

@@ -12,13 +12,15 @@ and accessible app without hand-written JavaScript. Every screen uses the Base U
 ## 2. Repository and dependency
 
 - This is a separate repository (`phemphp/demo`). It gets Phem only through Composer:
-  `phem/phem:^0.17` from Packagist.
+  `phem/phem:^0.19` from Packagist.
 - The demo uses only the public API of `phem/phem` and `Phem\Ui`, the same as a real app.
 - A feature that is not released yet waits for the next phem release. Then run
   `composer update phem/phem`. Each phem release gives the demo a small upgrade, and the demo
   works as a smoke test of that release.
 - Since 0.16: `phem:prefetch` (milestones 4 and 7) and `#[Id]` are available.
 - Since 0.17: a stream pushes a toast to the other browsers (`$streams->toPage(...)->toast(...)`).
+- Since 0.18: `data-phem-guard-unsaved`. Since 0.19: `phem:bind` on a Slider and a multiple
+  Combobox, and the events of a modal page send `X-Phem-Modal`.
 
 ### Work against a local phem checkout (optional, never committed)
 
@@ -50,7 +52,7 @@ Remove the path repository before you commit. CI installs `phem/phem` from Packa
 | Database | PostgreSQL (SQLite for tests), Doctrine, Foundry fixtures |
 | Security | Symfony Security (form login, `scheb/2fa-totp` for the OTP step), RateLimiter |
 | Tests | PHPUnit, Phem component tests, Playwright for the real-time and drag-and-drop flows |
-| Dev | Docker only, with a dev image and no prod image: `etc/docker/compose.yaml` runs FrankenPHP with Mercure, the phemc and Tailwind watchers, and Postgres. `make up`, `make seed`, `make check` |
+| Dev | Docker only, with a dev image and no prod image: `etc/docker/compose.yaml` runs FrankenPHP with Mercure, the phemc and Tailwind watchers, and Postgres. `make up`, `make seed`, `make check`, `make test` |
 
 ## 4. Domain model
 
@@ -262,6 +264,15 @@ Each milestone is a usable app, so you can stop or demo after any of them.
    validation while typing, Combobox with server results for the assignee, multi-select labels,
    Slider, NumberField, uploads with preview, the unsaved-changes warning, a Drawer on mobile.
    *Done:* edit a task on a phone.
+   *State:* done. The form is a `#[State]` draft: each field has `phem:bind` (the Slider and the
+   labels Combobox too, since phem 0.19), the server checks it while the user types, and
+   `#[Validated]` checks it on save. The guard asks while the draft is not saved
+   (`data-phem-guard-unsaved`, phem 0.18), also after the server got each change. In the modal,
+   the page renders no app shell: the events of a modal page send `X-Phem-Modal` (phem 0.19).
+   The Drawer on a phone is the modal dialog as a bottom sheet (CSS): `phem:modal` opens a
+   `<dialog>`, not a Base UI Drawer. The files are in `var/attachments`, out of `public/`, and
+   `AttachmentController` sends them to the members only (nosniff, a sandbox CSP, and a name that
+   ends with the extension of the content).
 5. **Feeds and filters (1 day):** comment Feed, activity Feed with load more, `#[Url]` filters,
    `/` to search and `c` to create, Tooltips with the shortcut. *Done:* a filtered board link
    opens the same view.
@@ -299,6 +310,14 @@ navigation.
 - **CI** (GitHub Actions): `vendor/bin/phemc check src`, PHPUnit, Playwright in the FrankenPHP
   image. Install `phem/phem` from Packagist only.
 - After each phem release: `composer update phem/phem`, then run the CI.
+
+*State:* started. `make test` runs the e2e tests (`tests/E2e/`) with Playwright PHP and
+`playwright-php/playwright-symfony`, in the `e2e` image (the dev image with Node.js and
+Chromium). The kernel in the PHPUnit process handles the requests of the browser, so there is
+no web server and no Mercure hub: `Phem\Test\BrowserHub` gives the pushes to the pages. The
+first tests: sign in, a wrong password, a guest on a private page, the board, the task modal,
+an edit that shows up in the browser of another member, and a viewer who sees a task as read
+only.
 
 ## 12. Open questions
 

@@ -3,6 +3,7 @@
 namespace App\Ui\Board;
 
 use App\Entity\{Column, Task};
+use App\Ui\Task\TaskPage;
 use Phem\Attribute\Component;
 use Phem\Node;
 use Phem\Ui\{Align, ContextMenu, Menu, MenuSubmenu};
@@ -23,7 +24,7 @@ function TaskCard(Task $task, array $columns, bool $canEdit, \Closure $onMove, \
             <ContextMenu disabled={{ not canEdit }}>
                 <ContextMenuTrigger aria-label={{ canEdit ? task.key ~ ': right click or long press for actions' : null }} className="flex aspect-auto w-full max-w-none flex-col items-stretch justify-start gap-2.5 border-3 border-ink bg-card p-3.5 text-left shadow-hard-sm select-none">
                     <div className="flex items-start justify-between gap-3 {{ canEdit ? 'pr-20' : '' }}">
-                        <span className="font-display text-[17px] leading-tight uppercase">{{ task.title }}</span>
+                        <a href={{ path(TaskPage, {project: task.project, number: task.number}) }} phem:modal className="task-link font-display text-[17px] leading-tight uppercase no-underline">{{ task.title }}</a>
                     </div>
                     <div className="flex items-center justify-between gap-3">
                         <span className="text-sm">{{ task.key }}{{ task.estimate ? ' · ' ~ task.estimate ~ (task.estimate == 1 ? ' point' : ' points') : '' }}{{ task.priority == 1 ? ' · P1' : '' }}</span>

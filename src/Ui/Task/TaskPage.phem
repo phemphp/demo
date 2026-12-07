@@ -1,0 +1,205 @@
+<?phem
+
+namespace App\Ui\Task;
+
+use App\Board\AttachmentStore;
+use App\Entity\{Attachment, Project, Task, User};
+use App\Repository\{AttachmentRepository, TaskRepository};
+use App\Security\{ProjectVoter, TaskVoter};
+use App\Ui\Board\BoardPage;
+use Phem\Attribute\{Broadcast, Component, Page, Path};
+use Phem\{Event, Node, Reply, ToastType};
+use Phem\Ui\{Tabs, ToastViewport};
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+use function App\Ui\Layout\{AppShell, Document};
+use function Phem\Ui\{TabsIndicator, TabsList, TabsPanel, TabsTab};
+
+/**
+ * A task: its form and its files. A card of the board opens it in a modal (a bottom sheet on a
+ * phone), and a reload or a shared link shows the full page. In the modal, the page renders no
+ * app shell: the board is under it. The events of the modal send its header too, so they render
+ * the same tree, and the form keeps its state.
+ */
+#[Page('/p/{key:project}/t/{number}', requirements: ['number' => '\d+']), IsGranted('ROLE_USER'), Broadcast(on: [Task::class])]
+#[IsGranted(ProjectVoter::VIEW, subject: 'project', message: 'You are not a member of this project.')]
+final class TaskPage
+{
+    #[Path] public Project $project;
+
+    #[Path] public int $number;
+
+    public Task $task;
+
+    public User $user;
+
+    public bool $canEdit = false;
+
+    public bool $modal = false;
+
+    /** @var list<Attachment> */
+    public array $attachments = [];
+
+    public function __construct(
+        private readonly Security $security,
+        private readonly TaskRepository $tasks,
+        private readonly AttachmentRepository $repository,
+        private readonly AttachmentStore $store,
+        private readonly RequestStack $requests,
+    ) {
+    }
+
+    public function mount(): void
+    {
+        $user = $this->security->getUser();
+        \assert($user instanceof User);
+
+        $this->user = $user;
+        $this->task = $this->tasks->findOneBy(['project' => $this->project, 'number' => $this->number])
+            ?? throw new NotFoundHttpException(\sprintf('%s-%d is not a task.', $this->project->getKey(), $this->number));
+        $this->canEdit = $this->security->isGranted(TaskVoter::EDIT, $this->task);
+        $this->modal = $this->requests->getMainRequest()?->headers->has('X-Phem-Modal') ?? false;
+        $this->attachments = $this->repository->findForTask($this->task);
+    }
+
+    public function upload(Event $e, Reply $reply): void
+    {
+        $this->denyUnlessEditable();
+
+        $files = self::files($e->files);
+
+        if ([] === $files) {
+            $reply->toast('Pick a file first.', ToastType::Warning);
+
+            return;
+        }
+
+        $errors = [];
+
+        foreach ($files as $file) {
+            if (null !== $error = $this->store->add($this->task, $file, $this->user)) {
+                $errors[] = $error;
+            }
+        }
+
+        $reply->clearFiles();
+        $this->attachments = $this->repository->findForTask($this->task);
+
+        $stored = \count($files) - \count($errors);
+
+        if ($stored > 0) {
+            $reply->toast($this->task->getTitle(), ToastType::Success, title: 1 === $stored ? '1 file added' : $stored.' files added');
+        }
+
+        foreach ($errors as $error) {
+            $reply->toast($error, ToastType::Error, title: 'Not added');
+        }
+    }
+
+    public function remove(Attachment $attachment, Reply $reply): void
+    {
+        $this->denyUnlessEditable();
+
+        if ($attachment->getTask() !== $this->task) {
+            throw new AccessDeniedException('The file is not in this task.');
+        }
+
+        $this->store->remove($attachment);
+        $this->attachments = $this->repository->findForTask($this->task);
+
+        $reply->toast($attachment->getFilename(), title: 'File removed');
+    }
+
+    public function render(): Node
+    {
+        $title = $this->task->getKey().' · '.$this->task->getTitle();
+
+        if ($this->modal) {
+            return (
+                <Document title={{ title }}>
+                    <TaskSheet task={{ task }} canEdit={{ canEdit }} attachments={{ attachments }} onUpload={{ upload }} onRemove={{ remove }} />
+                </Document>
+            );
+        }
+
+        return (
+            <AppShell title={{ title }} user={{ user }}>
+                <a href={{ path(BoardPage, {project: project}) }} className="self-start font-display text-[15px] uppercase no-underline hover:underline">← {{ project.name }}</a>
+                <div className="border-4 border-ink bg-card p-5 shadow-hard sm:p-8">
+                    <TaskSheet task={{ task }} canEdit={{ canEdit }} attachments={{ attachments }} onUpload={{ upload }} onRemove={{ remove }} />
+                </div>
+                <ToastViewport />
+            </AppShell>
+        );
+    }
+
+    private function denyUnlessEditable(): void
+    {
+        if (!$this->security->isGranted(TaskVoter::EDIT, $this->task)) {
+            throw new AccessDeniedException('You cannot change this task.');
+        }
+    }
+
+    /**
+     * The uploaded files of the event, at any depth of the names.
+     *
+     * @return list<UploadedFile>
+     */
+    private static function files(array $files): array
+    {
+        $list = [];
+
+        array_walk_recursive($files, static function (mixed $file) use (&$list): void {
+            if ($file instanceof UploadedFile) {
+                $list[] = $file;
+            }
+        });
+
+        return $list;
+    }
+}
+
+/**
+ * The header and the tabs of a task, for the modal and for the full page.
+ *
+ * @param list<Attachment> $attachments
+ */
+#[Component]
+function TaskSheet(Task $task, bool $canEdit, array $attachments, \Closure $onUpload, \Closure $onRemove): Node
+{
+    return (
+        <article className="flex min-w-0 flex-col gap-6">
+            <header className="flex flex-col gap-3 pr-12">
+                <div className="flex flex-wrap items-center gap-2.5 font-display text-sm uppercase">
+                    <span className="border-3 border-ink bg-signal px-2 py-0.5 text-coal">{{ task.key }}</span>
+                    <span className="border-3 border-ink bg-card px-2 py-0.5">{{ task.column.name }}</span>
+                    {% if task.archived %}
+                        <span className="border-3 border-ink bg-ink px-2 py-0.5 text-paper">Archived</span>
+                    {% endif %}
+                    {% if not canEdit %}
+                        <span className="border-3 border-ink bg-paper px-2 py-0.5">Read only</span>
+                    {% endif %}
+                </div>
+                <h1 className="m-0 font-display text-[clamp(26px,4vw,40px)] leading-none break-words uppercase">{{ task.title }}</h1>
+            </header>
+            <Tabs defaultValue="details" className="task-tabs max-w-none">
+                <TabsList aria-label="Task">
+                    <TabsTab value="details">Details</TabsTab>
+                    <TabsTab value="files">Files · {{ attachments|length }}</TabsTab>
+                    <TabsIndicator />
+                </TabsList>
+                <TabsPanel value="details" className="block p-0 pt-6 text-left">
+                    <TaskForm key="form-{{ task.id }}" task={{ task }} canEdit={{ canEdit }} />
+                </TabsPanel>
+                <TabsPanel value="files" className="block p-0 pt-6 text-left">
+                    <Attachments task={{ task }} attachments={{ attachments }} canEdit={{ canEdit }} onUpload={{ onUpload }} onRemove={{ onRemove }} />
+                </TabsPanel>
+            </Tabs>
+        </article>
+    );
+}

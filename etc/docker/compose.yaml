@@ -1,7 +1,7 @@
 # The dev services. Run them from the project root: .env sets COMPOSE_FILE and COMPOSE_PROJECT_NAME.
 x-app: &app
   image: phem-demo-dev
-  build: ./frankenphp
+  build: { context: ./frankenphp, target: dev }
   volumes:
     - ../..:/app
   environment:
@@ -41,6 +41,17 @@ services:
     <<: *app
     command: ["php", "bin/console", "tailwind:build", "--watch"]
     tty: true
+
+  # The e2e tests (`make test`): the dev image with Node.js and Chromium. It runs only with
+  # `docker compose run`.
+  e2e:
+    <<: *app
+    image: phem-demo-e2e
+    build: { context: ./frankenphp, target: e2e }
+    profiles: [test]
+    command: ["bin/e2e"]
+    # PHPUnit is the last process of bin/e2e: as PID 1, it would not stop on Ctrl-C.
+    init: true
 
 ###> doctrine/doctrine-bundle ###
   database:

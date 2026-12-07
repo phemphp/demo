@@ -1,0 +1,21 @@
+#!/bin/sh
+# Runs the e2e tests in the e2e container (`make test`): a new test database with the demo data,
+# the compiled .phem files and the CSS, then PHPUnit. The arguments go to PHPUnit, for example
+# `--filter Board`. The tests need no web server and no Mercure hub: the kernel in the PHPUnit
+# process handles the requests of the browser (playwright-symfony), and Phem\Test\BrowserHub
+# gives the pushes to the pages.
+set -e
+cd /app
+
+export APP_ENV=test
+
+# Each run starts with the data of AppFixtures, in the database app_test.
+bin/console doctrine:database:drop --force --if-exists --quiet
+bin/console doctrine:database:create --quiet
+bin/console doctrine:migrations:migrate --no-interaction --quiet
+bin/console doctrine:fixtures:load --no-interaction --quiet
+
+vendor/bin/phemc build src
+bin/console tailwind:build --quiet
+
+exec bin/phpunit "$@"
