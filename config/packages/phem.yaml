@@ -2,11 +2,6 @@ phem:
     mercure:
         # With a key, the updates of the hub are private: each page gets a cookie for its own topics.
         subscriber_key: '%env(MERCURE_SUBSCRIBER_JWT_KEY)%'
-    # The pages with #[Cache] go into the Souin cache of FrankenPHP (`cache` in the Caddyfile). Its
-    # API is on the admin endpoint of Caddy, not on the site.
-    cache:
-        souin:
-            url: 'http://localhost:2019/souin-api/souin'
     pwa:
         name: 'Tasks Manager'
         short_name: 'Tasks'

@@ -6,10 +6,9 @@ use App\Board\AttachmentStore;
 use App\Entity\{Attachment, Comment, Project, Task, User};
 use App\Repository\{AttachmentRepository, CommentRepository, TaskRepository};
 use App\Security\{ProjectVoter, TaskVoter};
-use Phem\Attribute\{Broadcast, Component, Page, Path, Transactional};
+use Phem\Attribute\{Broadcast, Component, Header, Page, Path, Transactional};
 use Phem\{Event, Node, Reply, ToastType};
 use Phem\Ui\{Tabs, ToastViewport};
-use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\RateLimit;
 use Symfony\Bundle\SecurityBundle\Security;
@@ -39,7 +38,7 @@ final class TaskPage
 
     public bool $canEdit = false;
 
-    public bool $modal = false;
+    #[Header(Header::MODAL)] public bool $modal = false;
 
     /** @var list<Attachment> */
     public array $attachments = [];
@@ -52,7 +51,6 @@ final class TaskPage
         private readonly AttachmentRepository $repository,
         private readonly CommentRepository $commentRepository,
         private readonly AttachmentStore $store,
-        private readonly RequestStack $requests,
     ) {
     }
 
@@ -60,7 +58,6 @@ final class TaskPage
     {
         $this->task = $this->tasks->getByNumber($this->project, $this->number);
         $this->canEdit = $this->security->isGranted(TaskVoter::EDIT, $this->task);
-        $this->modal = $this->requests->getMainRequest()?->headers->has('X-Phem-Modal') ?? false;
         $this->attachments = $this->repository->findForTask($this->task);
         $this->comments = $this->commentRepository->countForTask($this->task);
     }
