@@ -79,8 +79,8 @@ final class QuickAddTest extends E2eTestCase
         expect($dialog->getByRole('combobox', ['name' => 'Column']))->toContainText('To do');
         $dialog->getByRole('button', ['name' => 'Add task'])->click();
 
-        expect($page->locator('[data-phem-toast]'))->toContainText('Not added');
-        expect($page->locator('[data-phem-toast]'))->toContainText('Write a title for the task.');
+        // The error of the task form.
+        expect($page->locator('[data-phem-toast]'))->toContainText('Give the task a title.');
         // The copy of the new card goes away, and the column counts its tasks again.
         expect($todo->locator('.task-card-pending'))->toHaveCount(0);
         expect($todo->locator('[data-phem-optimistic-target^="count-"]'))->toHaveText((string) $count);

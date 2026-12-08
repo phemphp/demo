@@ -5,7 +5,7 @@ namespace App\Ui\Board;
 use App\Board\{BoardQuery, BoardView, TaskFilter, TaskMover};
 use App\Entity\{Column, Project, Task, User};
 use App\Security\{CurrentUser, ProjectVoter, TaskVoter};
-use Phem\Attribute\{Component, Prop};
+use Phem\Attribute\{Component, Prop, Transactional};
 use Phem\Html;
 use Phem\{Event, Node, Reply, ToastType};
 use Phem\Ui\ToastViewport;
@@ -50,7 +50,7 @@ final class Board
         $this->load();
     }
 
-    #[IsGranted(TaskVoter::EDIT, subject: 'task')]
+    #[IsGranted(TaskVoter::EDIT, subject: 'task'), Transactional]
     public function move(Task $task, Column $column, Reply $reply): void
     {
         $this->mover->moveToEnd($task, $column, $this->user);
@@ -64,7 +64,7 @@ final class Board
      * A drop of the board. The browser builds the detail, so check each value: the task and the
      * column are of the project, which the user can edit.
      */
-    #[IsGranted(ProjectVoter::EDIT, subject: 'project')]
+    #[IsGranted(ProjectVoter::EDIT, subject: 'project'), Transactional]
     public function drop(Event $e): void
     {
         $id = $e->detail['id'] ?? null;
@@ -89,7 +89,7 @@ final class Board
         $this->notifier->tell($task, $this->user, $from === $column ? 'moved %s in '.$column->getName() : 'moved %s to '.$column->getName());
     }
 
-    #[IsGranted(TaskVoter::EDIT, subject: 'task')]
+    #[IsGranted(TaskVoter::EDIT, subject: 'task'), Transactional]
     public function archive(Task $task, Reply $reply): void
     {
         $this->mover->archive($task, $this->user);
@@ -103,7 +103,7 @@ final class Board
      * The Undo button of the archive toast. The browser builds the detail, so check the task again:
      * it is a task of the project, which the user can edit.
      */
-    #[IsGranted(ProjectVoter::EDIT, subject: 'project')]
+    #[IsGranted(ProjectVoter::EDIT, subject: 'project'), Transactional]
     public function undo(Event $e, Reply $reply): void
     {
         $id = $e->detail['data']['task'] ?? null;

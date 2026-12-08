@@ -32,4 +32,17 @@ class ProjectRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    /**
+     * The projects with a key, for the UniqueEntity constraint of a new project. A project keeps
+     * its key in upper case, and the user can type it in lower case.
+     *
+     * @param array{key: string} $criteria
+     *
+     * @return list<Project>
+     */
+    public function findByKeyIgnoringCase(array $criteria): array
+    {
+        return $this->findBy(['key' => strtoupper(trim($criteria['key']))]);
+    }
 }

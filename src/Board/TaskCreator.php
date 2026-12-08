@@ -19,18 +19,9 @@ final class TaskCreator
      * Adds a task at the end of a column of a project, from the values of a form.
      *
      * @param string $column the id of the column, or '' (or an unknown id) for the first column
-     * @param string $title  the title, trimmed and cut at 160 characters
-     *
-     * @return Task|null null when the title is empty
      */
-    public function add(Project $project, string $column, string $title, User $by): ?Task
+    public function add(Project $project, string $column, string $title, User $by): Task
     {
-        $title = mb_substr(trim($title), 0, 160);
-
-        if ('' === $title) {
-            return null;
-        }
-
         $columns = $project->getColumns();
         $in = array_find($columns, static fn (Column $each): bool => (string) $each->getId() === $column) ?? $columns[0];
 

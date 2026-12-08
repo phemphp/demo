@@ -3,7 +3,6 @@
 namespace App\Board;
 
 use App\Entity\{Project, Role, User};
-use App\Repository\ProjectRepository;
 use Doctrine\ORM\EntityManagerInterface;
 
 final class ProjectCreator
@@ -11,14 +10,8 @@ final class ProjectCreator
     private const COLUMNS = ['To do', 'In progress', 'Review', 'Done'];
 
     public function __construct(
-        private readonly ProjectRepository $projects,
         private readonly EntityManagerInterface $em,
     ) {
-    }
-
-    public function hasKey(string $key): bool
-    {
-        return null !== $this->projects->findOneBy(['key' => strtoupper(trim($key))]);
     }
 
     /**

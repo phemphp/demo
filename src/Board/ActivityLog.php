@@ -3,17 +3,16 @@
 namespace App\Board;
 
 use App\Entity\{Activity, ActivityType, Task, User};
-use App\Ui\Activity\ActivityFeed;
 use Doctrine\ORM\EntityManagerInterface;
-use Phem\Stream\Streams;
 use Psr\Clock\ClockInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 final class ActivityLog
 {
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly ClockInterface $clock,
-        private readonly Streams $streams,
+        private readonly EventDispatcherInterface $dispatcher,
     ) {
     }
 
@@ -27,10 +26,7 @@ final class ActivityLog
         $this->em->persist($activity);
         $this->em->flush();
 
-        // The activity pages of the project show it at the top.
-        $this->streams->toComponent(ActivityFeed::class, ['project' => $task->getProject()])
-            ->feed('activities')
-            ->prepend($activity);
+        $this->dispatcher->dispatch(new ActivityRecorded($activity));
 
         return $activity;
     }

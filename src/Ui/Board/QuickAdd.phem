@@ -2,10 +2,10 @@
 
 namespace App\Ui\Board;
 
-use App\Board\TaskCreator;
+use App\Board\{TaskCreator, TaskDraft};
 use App\Entity\{Column, Project, User};
 use App\Security\ProjectVoter;
-use Phem\Attribute\{Component, Prop, State};
+use Phem\Attribute\{Component, MapForm, Prop, State, Transactional};
 use Phem\{Node, Reply, ToastType};
 use Phem\Ui\{Button, Dialog, Select, Tooltip};
 use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
@@ -32,16 +32,14 @@ final class QuickAdd
     ) {
     }
 
-    #[IsGranted(ProjectVoter::EDIT, subject: 'project')]
-    public function add(Reply $reply, #[CurrentUser] User $user): void
+    /**
+     * The title has the rules of the task form. The dialog closes before the server answers, so
+     * the error of the title shows in a toast: the component has no Validation for it.
+     */
+    #[IsGranted(ProjectVoter::EDIT, subject: 'project'), Transactional]
+    public function add(#[MapForm] TaskDraft $draft, Reply $reply, #[CurrentUser] User $user): void
     {
-        $task = $this->creator->add($this->project, $this->column, $this->title, $user);
-
-        if (null === $task) {
-            $reply->toast('Write a title for the task.', ToastType::Warning, title: 'Not added');
-
-            return;
-        }
+        $task = $this->creator->add($this->project, $this->column, $draft->title, $user);
 
         $this->title = '';
         $reply->toast($task->getTitle(), ToastType::Success, title: $task->getKey().' added to '.$task->getColumn()->getName());

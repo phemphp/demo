@@ -6,7 +6,7 @@ use App\Board\AttachmentStore;
 use App\Entity\{Attachment, Comment, Project, Task, User};
 use App\Repository\{AttachmentRepository, CommentRepository, TaskRepository};
 use App\Security\{ProjectVoter, TaskVoter};
-use Phem\Attribute\{Broadcast, Component, Page, Path};
+use Phem\Attribute\{Broadcast, Component, Page, Path, Transactional};
 use Phem\{Event, Node, Reply, ToastType};
 use Phem\Ui\{Tabs, ToastViewport};
 use Symfony\Component\HttpFoundation\RequestStack;
@@ -65,7 +65,7 @@ final class TaskPage
         $this->comments = $this->commentRepository->countForTask($this->task);
     }
 
-    #[IsGranted(TaskVoter::EDIT, subject: 'task')]
+    #[IsGranted(TaskVoter::EDIT, subject: 'task'), Transactional]
     public function upload(Event $e, Reply $reply, #[CurrentUser] User $user): void
     {
         $files = $this->store->uploaded($e->files);
@@ -92,7 +92,7 @@ final class TaskPage
         }
     }
 
-    #[IsGranted(TaskVoter::EDIT, subject: 'task')]
+    #[IsGranted(TaskVoter::EDIT, subject: 'task'), Transactional]
     public function remove(Attachment $attachment, Reply $reply): void
     {
         $this->store->removeFrom($this->task, $attachment);

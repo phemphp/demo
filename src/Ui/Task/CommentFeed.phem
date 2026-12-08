@@ -6,7 +6,7 @@ use App\Board\Discussion;
 use App\Entity\{Comment, Task};
 use App\Repository\CommentRepository;
 use App\Security\{CommentVoter, CurrentUser, TaskVoter};
-use Phem\Attribute\{Broadcast, BroadcastKey, Component, Prop, State, Validated};
+use Phem\Attribute\{Broadcast, BroadcastKey, Component, Prop, State, Transactional, Validated};
 use Phem\Stream\Streams;
 use Phem\{Feed, Node, Validation};
 use Phem\Ui\Button;
@@ -48,7 +48,7 @@ final class CommentFeed
         $this->comments->append(...$this->repository->findForTask($this->task));
     }
 
-    #[IsGranted(TaskVoter::EDIT, subject: 'task'), Validated]
+    #[IsGranted(TaskVoter::EDIT, subject: 'task'), Transactional, Validated]
     public function post(): void
     {
         $comment = $this->discussion->comment($this->task, $this->currentUser->get(), $this->body);
@@ -61,7 +61,7 @@ final class CommentFeed
             ->append($comment);
     }
 
-    #[IsGranted(CommentVoter::DELETE, subject: 'comment')]
+    #[IsGranted(CommentVoter::DELETE, subject: 'comment'), Transactional]
     public function delete(Comment $comment): void
     {
         $this->comments->delete($comment);
