@@ -1,0 +1,14 @@
+<?phem
+
+namespace App\Ui\Common;
+
+use App\Entity\Project;
+use App\Ui\Board\BoardPage;
+use Phem\Attribute\Component;
+use Phem\Node;
+
+#[Component]
+function BackToBoard(Project $project): Node
+{
+    return <a href={{ path(BoardPage, {project: project}) }} phem:prefetch="mount" className="self-start font-display text-[15px] uppercase no-underline hover:underline">← {{ project.name }}</a>;
+}

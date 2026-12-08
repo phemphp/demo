@@ -5,13 +5,14 @@ namespace App\Ui\Public;
 use App\Entity\{Column, Project, Task};
 use App\Repository\TaskRepository;
 use App\Ui\Auth\LoginPage;
-use Phem\Attribute\{Cache, Page, Path};
+use Phem\Attribute\{Cache, Component, Page, Path};
 use Phem\Node;
 use Phem\Ui\{Accordion, AccordionItem, Collapsible};
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+use function App\Ui\Common\{AssigneeAvatar, LabelChip};
 use function App\Ui\Layout\{DocLink, Document, ThemeToggle};
-use function Phem\Ui\{AccordionHeader, AccordionPanel, AccordionTrigger, Avatar, AvatarFallback, CollapsiblePanel, CollapsibleTrigger};
+use function Phem\Ui\{AccordionHeader, AccordionPanel, AccordionTrigger, CollapsiblePanel, CollapsibleTrigger};
 
 #[Page('/public/{key:project}'), Cache(maxAge: 1800, on: [Project::class, Column::class, Task::class])]
 final class PublicProjectPage
@@ -40,7 +41,6 @@ final class PublicProjectPage
     {
         $columns = $this->project->getColumns();
         $open = array_map(static fn (Column $column): string => (string) $column->getId(), $columns);
-        $labelColors = ['paper' => 'bg-paper', 'board' => 'bg-board text-coal', 'mint' => 'bg-mint text-coal', 'signal' => 'bg-signal text-coal'];
 
         $docs = [
             'A page in an HTTP cache' => 'caching#add-cache-to-a-page',
@@ -87,20 +87,7 @@ final class PublicProjectPage
                                     {% else %}
                                         <ul aria-label={{ column.name }} className="m-0 flex list-none flex-col gap-3 p-0 pb-5">
                                             {% for task in tasks %}
-                                                <li key={{ task.id }} className="flex flex-wrap items-center justify-between gap-3 border-3 border-ink bg-paper p-3">
-                                                    <div className="flex flex-col gap-1.5">
-                                                        <span className="font-display text-[17px] leading-tight uppercase">{{ task.title }}</span>
-                                                        <span className="text-sm">{{ task.key }}{{ task.estimate ? ' · ' ~ task.estimate ~ (task.estimate == 1 ? ' point' : ' points') : '' }}</span>
-                                                    </div>
-                                                    <div className="flex items-center gap-2">
-                                                        {% for label in task.labels %}
-                                                            <span key={{ label.id }} className="border-3 border-ink px-1.5 py-0.5 font-display text-xs tracking-wide uppercase {{ labelColors[label.color.value] }}">{{ label.name }}</span>
-                                                        {% endfor %}
-                                                        <Avatar title={{ task.assignee ? task.assignee.name : 'Nobody' }} className="size-9 shrink-0 rounded-none border-3 border-ink bg-card text-[13px]">
-                                                            <AvatarFallback className="font-display">{{ task.assignee ? task.assignee.initials : '—' }}</AvatarFallback>
-                                                        </Avatar>
-                                                    </div>
-                                                </li>
+                                                <PublicTask key={{ task.id }} task={{ task }} />
                                             {% endfor %}
                                         </ul>
                                     {% endif %}
@@ -112,4 +99,23 @@ final class PublicProjectPage
             </Document>
         );
     }
+}
+
+#[Component]
+function PublicTask(Task $task): Node
+{
+    return (
+        <li className="flex flex-wrap items-center justify-between gap-3 border-3 border-ink bg-paper p-3">
+            <div className="flex flex-col gap-1.5">
+                <span className="font-display text-[17px] leading-tight uppercase">{{ task.title }}</span>
+                <span className="text-sm">{{ task.key }}{{ task.estimate ? ' · ' ~ task.estimate ~ (task.estimate == 1 ? ' point' : ' points') : '' }}</span>
+            </div>
+            <div className="flex items-center gap-2">
+                {% for label in task.labels %}
+                    <LabelChip key={{ label.id }} label={{ label }} />
+                {% endfor %}
+                <AssigneeAvatar user={{ task.assignee }} tone="bg-card" />
+            </div>
+        </li>
+    );
 }

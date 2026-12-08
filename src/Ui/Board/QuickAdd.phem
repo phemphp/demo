@@ -9,7 +9,8 @@ use Phem\Attribute\{Component, Prop, State};
 use Phem\{Node, Reply, ToastType};
 use Phem\Ui\{Button, Dialog, Select, Tooltip};
 
-use function Phem\Ui\{DialogClose, DialogPopup, DialogTitle, SelectIcon, SelectItem, SelectItemIndicator, SelectItemText, SelectLabel, SelectList, SelectPopup, SelectTrigger, SelectValue, TooltipPopup, TooltipTrigger};
+use function App\Ui\Common\SelectOption;
+use function Phem\Ui\{DialogClose, DialogPopup, DialogTitle, SelectIcon, SelectLabel, SelectList, SelectPopup, SelectTrigger, SelectValue, TooltipPopup, TooltipTrigger};
 
 /**
  * A button that opens a small form for a new task, in the first column or another one. The `c`
@@ -79,10 +80,7 @@ final class QuickAdd
                                 <SelectPopup>
                                     <SelectList>
                                         {% for each in columns %}
-                                            <SelectItem key={{ each.id }} value="{{ loop.first ? '' : each.id }}">
-                                                <SelectItemIndicator />
-                                                <SelectItemText>{{ each.name }}</SelectItemText>
-                                            </SelectItem>
+                                            <SelectOption key={{ each.id }} value="{{ loop.first ? '' : each.id }}" label={{ each.name }} />
                                         {% endfor %}
                                     </SelectList>
                                 </SelectPopup>

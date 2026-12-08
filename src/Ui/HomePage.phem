@@ -7,11 +7,12 @@ use App\Repository\ProjectRepository;
 use App\Ui\Auth\LoginPage;
 use App\Ui\Projects\ProjectsPage;
 use App\Ui\Public\PublicProjectPage;
-use Phem\Attribute\{Cache, Page};
+use Phem\Attribute\{Cache, Component, Page};
 use Phem\Node;
 use Phem\Ui\NavigationMenu;
 
-use function App\Ui\Layout\{Document, ThemeToggle};
+use function App\Ui\Common\Sticker;
+use function App\Ui\Layout\{Brand, Document, ThemeToggle};
 use function Phem\Ui\{NavigationMenuContent, NavigationMenuIcon, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuPopup, NavigationMenuPositioner, NavigationMenuTrigger, NavigationMenuViewport};
 
 #[Page('/'), Cache(maxAge: 1800, on: [Project::class])]
@@ -51,75 +52,14 @@ final class HomePage
     {
         $features = self::FEATURES;
         $docs = self::DOCS;
-        $card = 'm-0 font-display text-[15px] leading-tight uppercase';
         $action = 'flex h-12 items-center border-3 border-ink px-5 font-display text-[15px] uppercase no-underline';
 
         return (
             <Document title="Home">
                 <div className="mx-auto flex max-w-360 flex-col gap-10 px-4 pt-8 pb-12 sm:px-8">
                     <header className="flex flex-wrap items-center justify-between gap-5 border-4 border-ink bg-card px-5 py-3.5 shadow-hard">
-                        <a href={{ path(HomePage) }} className="flex items-center gap-3 no-underline">
-                            <span className="flex size-11 items-center justify-center border-3 border-ink" aria-hidden="true">
-                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-                                    <path d="M3 7l2.5 2.5L10 4.5" />
-                                    <path d="M14 7h7" />
-                                    <path d="M3.5 14h5v5h-5z" />
-                                    <path d="M14 16.5h7" />
-                                </svg>
-                            </span>
-                            <span className="font-display text-[22px]">TASKS MANAGER</span>
-                        </a>
-                        <NavigationMenu aria-label="Site" align="start" collisionPaddingInline={{ 16 }} flip={{ false }} className="mr-auto">
-                            <NavigationMenuList>
-                                <NavigationMenuItem value="demo">
-                                    <NavigationMenuTrigger>
-                                        Demo
-                                        <NavigationMenuIcon />
-                                    </NavigationMenuTrigger>
-                                    <NavigationMenuContent>
-                                        <ul className="m-0 flex list-none flex-col p-0">
-                                            <li>
-                                                <NavigationMenuLink href={{ path(ProjectsPage) }} card>
-                                                    <p className={{ card }}>Projects</p>
-                                                    <p className="m-0 text-sm text-faded">The boards of the demo users, after the sign-in.</p>
-                                                </NavigationMenuLink>
-                                            </li>
-                                            {% for project in publicProjects %}
-                                                <li key={{ project.id }}>
-                                                    <NavigationMenuLink href={{ path(PublicProjectPage, {project: project}) }} card>
-                                                        <p className={{ card }}>Public board of {{ project.name }}</p>
-                                                        <p className="m-0 text-sm text-faded">Open to anyone, with no sign-in.</p>
-                                                    </NavigationMenuLink>
-                                                </li>
-                                            {% endfor %}
-                                        </ul>
-                                    </NavigationMenuContent>
-                                </NavigationMenuItem>
-                                <NavigationMenuItem value="phem">
-                                    <NavigationMenuTrigger>
-                                        Phem
-                                        <NavigationMenuIcon />
-                                    </NavigationMenuTrigger>
-                                    <NavigationMenuContent>
-                                        <ul className="m-0 grid list-none grid-cols-2 p-0 max-[500px]:grid-cols-1">
-                                            {% for doc in docs %}
-                                                <li key={{ doc.href }}>
-                                                    <NavigationMenuLink href={{ doc.href }} target="_blank" rel="noopener" card>
-                                                        <p className={{ card }}>{{ doc.title }}</p>
-                                                        <p className="m-0 text-sm text-faded">{{ doc.text }}</p>
-                                                    </NavigationMenuLink>
-                                                </li>
-                                            {% endfor %}
-                                        </ul>
-                                    </NavigationMenuContent>
-                                </NavigationMenuItem>
-                            </NavigationMenuList>
-                            <NavigationMenuPositioner>
-                                <NavigationMenuPopup>
-                                    <NavigationMenuViewport />
-                                </NavigationMenuPopup>
-                            </NavigationMenuPositioner>
-                        </NavigationMenu>
+                        <Brand href={{ path(HomePage) }} />
+                        <HomeMenu projects={{ publicProjects }} docs={{ docs }} />
                         <div className="flex flex-wrap items-center gap-4">
                             <ThemeToggle />
                             <a href={{ path(LoginPage) }} className="flex h-11 items-center border-3 border-ink bg-signal px-4 font-display text-[15px] text-coal uppercase no-underline">Sign in</a>
@@ -129,7 +69,7 @@ final class HomePage
                     <main className="flex flex-col gap-10">
                         <div className="flex flex-wrap items-start gap-8">
                             <div className="flex min-w-0 flex-[999_1_520px] flex-col items-start gap-6">
-                                <span className="-rotate-2 border-4 border-ink bg-signal px-3 py-1 font-display text-lg text-coal shadow-hard-sm">DEMO OF PHEM</span>
+                                <Sticker>DEMO OF PHEM</Sticker>
                                 <h1 className="m-0 font-display text-[clamp(40px,6vw,84px)] leading-none uppercase">A task board with no hand-written JavaScript</h1>
                                 <p className="m-0 max-w-[60ch] text-lg font-medium">Tasks Manager is a Symfony app. Its pages are Phem components: PHP renders them on the server, and the page changes in the browser in real time.</p>
                                 <div className="flex flex-wrap gap-4">
@@ -138,40 +78,9 @@ final class HomePage
                                 </div>
                                 <p className="m-0 max-w-[60ch] text-faded">The demo asks you to sign in. Three demo users wait on the sign-in page. Sign in as a second user in another browser to see the board change live.</p>
                             </div>
-
-                            <section aria-labelledby="public-boards" className="flex flex-[1_1_340px] flex-col border-4 border-ink bg-card shadow-hard">
-                                <h2 id="public-boards" className="m-0 border-b-4 border-ink bg-mint px-5 py-3.5 font-display text-lg tracking-wide text-coal uppercase">Public boards</h2>
-                                <div className="flex flex-col gap-4 p-5">
-                                    <p className="m-0">Anyone can open a public board, with no sign-in. Only the members of its project can change the tasks.</p>
-                                    {% if publicProjects is empty %}
-                                        <p className="m-0 text-faded">No project has a public board now.</p>
-                                    {% else %}
-                                        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-                                            {% for project in publicProjects %}
-                                                <li key={{ project.id }}>
-                                                    <a href={{ path(PublicProjectPage, {project: project}) }} className="flex items-center justify-between gap-3 border-3 border-ink px-4 py-3 font-display uppercase no-underline hover:bg-paper">
-                                                        {{ project.name }}
-                                                        <span className="border-3 border-ink bg-board px-2 py-0.5 text-sm text-coal">{{ project.key }}</span>
-                                                    </a>
-                                                </li>
-                                            {% endfor %}
-                                        </ul>
-                                    {% endif %}
-                                </div>
-                            </section>
+                            <PublicBoards projects={{ publicProjects }} />
                         </div>
-
-                        <section aria-labelledby="features" className="flex flex-col gap-5">
-                            <h2 id="features" className="m-0 font-display text-3xl uppercase">What the demo shows</h2>
-                            <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
-                                {% for feature in features %}
-                                    <li key={{ feature.title }} className="flex flex-col border-4 border-ink bg-card shadow-hard">
-                                        <h3 className="m-0 border-b-4 border-ink px-4 py-3 font-display text-lg tracking-wide text-coal uppercase {{ feature.head }}">{{ feature.title }}</h3>
-                                        <p className="m-0 p-4">{{ feature.text }}</p>
-                                    </li>
-                                {% endfor %}
-                            </ul>
-                        </section>
+                        <FeatureGrid features={{ features }} />
                     </main>
 
                     <footer className="flex flex-wrap gap-x-6 gap-y-2 border-t-4 border-ink pt-5 font-display text-[15px] uppercase">
@@ -183,4 +92,118 @@ final class HomePage
             </Document>
         );
     }
+}
+
+/**
+ * @param list<Project>                                          $projects the projects with a public board
+ * @param list<array{href: string, title: string, text: string}> $docs
+ */
+#[Component]
+function HomeMenu(array $projects, array $docs): Node
+{
+    return (
+        <NavigationMenu aria-label="Site" align="start" collisionPaddingInline={{ 16 }} flip={{ false }} className="mr-auto">
+            <NavigationMenuList>
+                <NavigationMenuItem value="demo">
+                    <NavigationMenuTrigger>
+                        Demo
+                        <NavigationMenuIcon />
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                        <ul className="m-0 flex list-none flex-col p-0">
+                            <HomeMenuCard href={{ path(ProjectsPage) }} title="Projects" text="The boards of the demo users, after the sign-in." />
+                            {% for project in projects %}
+                                <HomeMenuCard key={{ project.id }} href={{ path(PublicProjectPage, {project: project}) }} title="Public board of {{ project.name }}" text="Open to anyone, with no sign-in." />
+                            {% endfor %}
+                        </ul>
+                    </NavigationMenuContent>
+                </NavigationMenuItem>
+                <NavigationMenuItem value="phem">
+                    <NavigationMenuTrigger>
+                        Phem
+                        <NavigationMenuIcon />
+                    </NavigationMenuTrigger>
+                    <NavigationMenuContent>
+                        <ul className="m-0 grid list-none grid-cols-2 p-0 max-[500px]:grid-cols-1">
+                            {% for doc in docs %}
+                                <HomeMenuCard key={{ doc.href }} href={{ doc.href }} title={{ doc.title }} text={{ doc.text }} external />
+                            {% endfor %}
+                        </ul>
+                    </NavigationMenuContent>
+                </NavigationMenuItem>
+            </NavigationMenuList>
+            <NavigationMenuPositioner>
+                <NavigationMenuPopup>
+                    <NavigationMenuViewport />
+                </NavigationMenuPopup>
+            </NavigationMenuPositioner>
+        </NavigationMenu>
+    );
+}
+
+/**
+ * @param bool $external whether the link opens another site, in a new tab
+ */
+#[Component]
+function HomeMenuCard(string $href, string $title, string $text, bool $external = false): Node
+{
+    return (
+        <li>
+            <NavigationMenuLink href={{ href }} target={{ external ? '_blank' : null }} rel={{ external ? 'noopener' : null }} card>
+                <p className="m-0 font-display text-[15px] leading-tight uppercase">{{ title }}</p>
+                <p className="m-0 text-sm text-faded">{{ text }}</p>
+            </NavigationMenuLink>
+        </li>
+    );
+}
+
+/**
+ * @param list<Project> $projects the projects with a public board
+ */
+#[Component]
+function PublicBoards(array $projects): Node
+{
+    return (
+        <section aria-labelledby="public-boards" className="flex flex-[1_1_340px] flex-col border-4 border-ink bg-card shadow-hard">
+            <h2 id="public-boards" className="m-0 border-b-4 border-ink bg-mint px-5 py-3.5 font-display text-lg tracking-wide text-coal uppercase">Public boards</h2>
+            <div className="flex flex-col gap-4 p-5">
+                <p className="m-0">Anyone can open a public board, with no sign-in. Only the members of its project can change the tasks.</p>
+                {% if projects is empty %}
+                    <p className="m-0 text-faded">No project has a public board now.</p>
+                {% else %}
+                    <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                        {% for project in projects %}
+                            <li key={{ project.id }}>
+                                <a href={{ path(PublicProjectPage, {project: project}) }} className="flex items-center justify-between gap-3 border-3 border-ink px-4 py-3 font-display uppercase no-underline hover:bg-paper">
+                                    {{ project.name }}
+                                    <span className="border-3 border-ink bg-board px-2 py-0.5 text-sm text-coal">{{ project.key }}</span>
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% endif %}
+            </div>
+        </section>
+    );
+}
+
+/**
+ * @param list<array{title: string, head: string, text: string}> $features
+ */
+#[Component]
+function FeatureGrid(array $features): Node
+{
+    return (
+        <section aria-labelledby="features" className="flex flex-col gap-5">
+            <h2 id="features" className="m-0 font-display text-3xl uppercase">What the demo shows</h2>
+            <ul className="m-0 grid list-none gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
+                {% for feature in features %}
+                    <li key={{ feature.title }} className="flex flex-col border-4 border-ink bg-card shadow-hard">
+                        <h3 className="m-0 border-b-4 border-ink px-4 py-3 font-display text-lg tracking-wide text-coal uppercase {{ feature.head }}">{{ feature.title }}</h3>
+                        <p className="m-0 p-4">{{ feature.text }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        </section>
+    );
 }

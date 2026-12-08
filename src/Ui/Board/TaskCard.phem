@@ -8,7 +8,8 @@ use Phem\Attribute\Component;
 use Phem\Node;
 use Phem\Ui\{Align, ContextMenu, Menu, MenuSubmenu};
 
-use function Phem\Ui\{AlertDialog, AlertDialogClose, AlertDialogDescription, AlertDialogPopup, AlertDialogTitle, Avatar, AvatarFallback, ContextMenuTrigger, MenuItem, MenuPopup, MenuSeparator, MenuSubmenuTrigger, MenuTrigger};
+use function App\Ui\Common\{AssigneeAvatar, ConfirmPopup, LabelChip};
+use function Phem\Ui\{AlertDialog, ContextMenuTrigger, MenuItem, MenuPopup, MenuSeparator, MenuSubmenuTrigger, MenuTrigger};
 
 /**
  * @param list<Column> $columns
@@ -16,7 +17,6 @@ use function Phem\Ui\{AlertDialog, AlertDialogClose, AlertDialogDescription, Ale
 #[Component]
 function TaskCard(Task $task, array $columns, bool $canEdit, \Closure $onMove, \Closure $onArchive): Node
 {
-    $labelColors = ['paper' => 'bg-paper', 'board' => 'bg-board text-coal', 'mint' => 'bg-mint text-coal', 'signal' => 'bg-signal text-coal'];
     $dialog = 'archive-task-'.$task->getId();
 
     return (
@@ -28,14 +28,12 @@ function TaskCard(Task $task, array $columns, bool $canEdit, \Closure $onMove, \
                     </div>
                     <div className="flex items-center justify-between gap-3">
                         <span className="text-sm">{{ task.key }}{{ task.estimate ? ' · ' ~ task.estimate ~ (task.estimate == 1 ? ' point' : ' points') : '' }}{{ task.priority == 1 ? ' · P1' : '' }}</span>
-                        <Avatar title={{ task.assignee ? task.assignee.name : 'Nobody' }} className="size-9 shrink-0 rounded-none border-3 border-ink bg-paper text-[13px]">
-                            <AvatarFallback className="font-display">{{ task.assignee ? task.assignee.initials : '—' }}</AvatarFallback>
-                        </Avatar>
+                        <AssigneeAvatar user={{ task.assignee }} />
                     </div>
                     {% if task.labels is not empty %}
                         <div className="flex flex-wrap gap-2">
                             {% for label in task.labels %}
-                                <span key={{ label.id }} className="border-3 border-ink px-1.5 py-0.5 font-display text-xs tracking-wide uppercase {{ labelColors[label.color.value] }}">{{ label.name }}</span>
+                                <LabelChip key={{ label.id }} label={{ label }} />
                             {% endfor %}
                         </div>
                     {% endif %}
@@ -44,36 +42,18 @@ function TaskCard(Task $task, array $columns, bool $canEdit, \Closure $onMove, \
             </ContextMenu>
             {% if canEdit %}
                 <span aria-hidden="true" className="task-grip pointer-events-none absolute top-2.5 right-12.5 flex size-9 items-center justify-center">
-                    <svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16" fill="currentColor">
-                        <circle cx="4" cy="3" r="1.5" />
-                        <circle cx="10" cy="3" r="1.5" />
-                        <circle cx="4" cy="8" r="1.5" />
-                        <circle cx="10" cy="8" r="1.5" />
-                        <circle cx="4" cy="13" r="1.5" />
-                        <circle cx="10" cy="13" r="1.5" />
-                    </svg>
+                    <GripIcon />
                 </span>
                 <Menu align={{ Align.End }} sideOffset={{ 6 }}>
                     <MenuTrigger caret={{ false }} aria-label="Actions of {{ task.key }}" className="task-menu-trigger absolute top-2.5 right-2.5 size-9 p-0">
-                        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
-                            <circle cx="8" cy="3" r="1.6" />
-                            <circle cx="8" cy="8" r="1.6" />
-                            <circle cx="8" cy="13" r="1.6" />
-                        </svg>
+                        <MoreIcon />
                     </MenuTrigger>
                     <TaskActions task={{ task }} columns={{ columns }} dialog={{ dialog }} onMove={{ onMove }} />
                 </Menu>
                 <AlertDialog handle={{ dialog }}>
-                    <AlertDialogPopup>
-                        <div className="flex flex-col gap-2">
-                            <AlertDialogTitle className="font-display uppercase">Archive {{ task.key }}?</AlertDialogTitle>
-                            <AlertDialogDescription>“{{ task.title }}” leaves the board. You can undo it from the toast.</AlertDialogDescription>
-                        </div>
-                        <div className="flex justify-end gap-3">
-                            <AlertDialogClose>Cancel</AlertDialogClose>
-                            <AlertDialogClose onClick={{ onArchive }} data-action="phem-optimistic#hide phem-optimistic#decrement" data-phem-optimistic-hide-target-param="task-{{ task.id }}" data-phem-optimistic-decrement-target-param="count-{{ task.column.id }}" className="bg-signal text-coal hover:bg-signal">Archive</AlertDialogClose>
-                        </div>
-                    </AlertDialogPopup>
+                    <ConfirmPopup title="Archive {{ task.key }}?" action="Archive" onClick={{ onArchive }} data-action="phem-optimistic#hide phem-optimistic#decrement" data-phem-optimistic-hide-target-param="task-{{ task.id }}" data-phem-optimistic-decrement-target-param="count-{{ task.column.id }}">
+                        “{{ task.title }}” leaves the board. You can undo it from the toast.
+                    </ConfirmPopup>
                 </AlertDialog>
             {% endif %}
         </li>
@@ -99,5 +79,32 @@ function TaskActions(Task $task, array $columns, string $dialog, \Closure $onMov
             <MenuSeparator />
             <MenuItem data-phem-dialog-for={{ dialog }}>Archive…</MenuItem>
         </MenuPopup>
+    );
+}
+
+#[Component]
+function GripIcon(): Node
+{
+    return (
+        <svg aria-hidden="true" width="14" height="16" viewBox="0 0 14 16" fill="currentColor">
+            <circle cx="4" cy="3" r="1.5" />
+            <circle cx="10" cy="3" r="1.5" />
+            <circle cx="4" cy="8" r="1.5" />
+            <circle cx="10" cy="8" r="1.5" />
+            <circle cx="4" cy="13" r="1.5" />
+            <circle cx="10" cy="13" r="1.5" />
+        </svg>
+    );
+}
+
+#[Component]
+function MoreIcon(): Node
+{
+    return (
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <circle cx="8" cy="3" r="1.6" />
+            <circle cx="8" cy="8" r="1.6" />
+            <circle cx="8" cy="13" r="1.6" />
+        </svg>
     );
 }

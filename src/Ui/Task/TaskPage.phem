@@ -6,7 +6,6 @@ use App\Board\AttachmentStore;
 use App\Entity\{Attachment, Comment, Project, Task, User};
 use App\Repository\{AttachmentRepository, CommentRepository, TaskRepository};
 use App\Security\{CurrentUser, ProjectVoter, TaskAccess};
-use App\Ui\Board\BoardPage;
 use Phem\Attribute\{Broadcast, Component, Page, Path};
 use Phem\{Event, Node, Reply, ToastType};
 use Phem\Ui\{Tabs, ToastViewport};
@@ -15,6 +14,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\RateLimit;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+use function App\Ui\Common\BackToBoard;
 use function App\Ui\Layout\{AppShell, Document};
 use function Phem\Ui\{TabsIndicator, TabsList, TabsPanel, TabsTab};
 
@@ -128,7 +128,7 @@ final class TaskPage
 
         return (
             <AppShell title={{ title }} user={{ user }} project={{ project }} docs={{ docs }}>
-                <a href={{ path(BoardPage, {project: project}) }} phem:prefetch="mount" className="self-start font-display text-[15px] uppercase no-underline hover:underline">← {{ project.name }}</a>
+                <BackToBoard project={{ project }} />
                 <div className="border-4 border-ink bg-card p-5 shadow-hard sm:p-8">
                     <TaskSheet task={{ task }} canEdit={{ canEdit }} attachments={{ attachments }} comments={{ comments }} onUpload={{ upload }} onRemove={{ remove }} />
                 </div>

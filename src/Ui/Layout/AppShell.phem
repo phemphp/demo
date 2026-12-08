@@ -23,47 +23,13 @@ use function Phem\Ui\{Avatar, AvatarFallback, AvatarImage, MenuGroup, MenuGroupL
 #[Component]
 function AppShell(string $title, User $user, Html $children, ?Project $project = null, string $current = '', array $docs = []): Node
 {
-    $site = 'https://phem.dev/';
-
     return (
         <Document title={{ title }}>
             <div className="mx-auto flex max-w-360 flex-col gap-7 px-4 pt-8 pb-12 sm:px-8">
                 <header className="flex flex-wrap items-center justify-between gap-5 border-4 border-ink bg-card px-5 py-3.5 shadow-hard">
                     <div className="flex flex-wrap items-center gap-6">
-                        <a href={{ path(ProjectsPage) }} className="flex items-center gap-3 no-underline">
-                            <span className="flex size-11 items-center justify-center border-3 border-ink" aria-hidden="true">
-                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
-                                    <path d="M3 7l2.5 2.5L10 4.5" />
-                                    <path d="M14 7h7" />
-                                    <path d="M3.5 14h5v5h-5z" />
-                                    <path d="M14 16.5h7" />
-                                </svg>
-                            </span>
-                            <span className="font-display text-[22px]">TASKS MANAGER</span>
-                        </a>
-                        <Menubar aria-label="App" className="app-menubar">
-                            <Menu sideOffset={{ 8 }} openOnHover>
-                                <MenuTrigger>Projects</MenuTrigger>
-                                <MenuPopup>
-                                    <MenuLinkItem href={{ path(ProjectsPage) }}>All projects</MenuLinkItem>
-                                    <MenuItem data-phem-dialog-for="new-project">New project</MenuItem>
-                                </MenuPopup>
-                            </Menu>
-                            {% if project %}
-                                <a href={{ path(ActivityPage, {project: project}) }} phem:prefetch="mount" aria-current={{ current == 'activity' ? 'page' : null }} className="app-menubar-link">Activity</a>
-                                <a href={{ path(InsightsPage, {project: project}) }} phem:prefetch="mount" aria-current={{ current == 'insights' ? 'page' : null }} className="app-menubar-link">Insights</a>
-                                <a href={{ path(SettingsPage, {project: project}) }} phem:prefetch="mount" aria-current={{ current == 'settings' ? 'page' : null }} className="app-menubar-link">Settings</a>
-                            {% endif %}
-                            <Menu sideOffset={{ 8 }} openOnHover>
-                                <MenuTrigger>Help</MenuTrigger>
-                                <MenuPopup>
-                                    <MenuLinkItem href={{ path(HomePage) }}>About this demo</MenuLinkItem>
-                                    <MenuLinkItem href="{{ site }}introduction/" target="_blank" rel="noopener">How Phem works</MenuLinkItem>
-                                    <MenuLinkItem href="{{ site }}ui/" target="_blank" rel="noopener">Base UI components</MenuLinkItem>
-                                    <MenuLinkItem href="https://github.com/phemphp/demo" target="_blank" rel="noopener">Source of this demo</MenuLinkItem>
-                                </MenuPopup>
-                            </Menu>
-                        </Menubar>
+                        <Brand href={{ path(ProjectsPage) }} />
+                        <AppMenu project={{ project }} current={{ current }} />
                     </div>
                     <div className="flex flex-wrap items-center gap-4">
                         <button type="button" data-controller="phem-install" data-action="phem-install#prompt" hidden className="flex h-11 items-center border-3 border-ink bg-mint px-4 font-display text-[13px] tracking-[0.04em] text-coal uppercase">Install the app</button>
@@ -71,32 +37,70 @@ function AppShell(string $title, User $user, Html $children, ?Project $project =
                             <DocLink docs={{ docs }} />
                         {% endif %}
                         <ThemeToggle />
-                        <Menubar aria-label="Account" className="app-menubar">
-                            <Menu sideOffset={{ 8 }} align="end" openOnHover>
-                                <MenuTrigger aria-label="Account of {{ user.name }}" className="size-11 p-0">
-                                    <Avatar className="size-full rounded-none border-3 border-ink bg-board text-coal">
-                                        {% if user.avatarUrl %}
-                                            <AvatarImage src={{ user.avatarUrl }} alt="" />
-                                        {% endif %}
-                                        <AvatarFallback className="font-display">{{ user.initials }}</AvatarFallback>
-                                    </Avatar>
-                                </MenuTrigger>
-                                <MenuPopup>
-                                    <MenuGroup>
-                                        <MenuGroupLabel>{{ user.name }}</MenuGroupLabel>
-                                        <MenuItem disabled>{{ user.email }}</MenuItem>
-                                    </MenuGroup>
-                                    <MenuSeparator />
-                                    <MenuLinkItem href={{ path(ProfilePage) }}>Profile</MenuLinkItem>
-                                    <MenuLinkItem href="/logout" phem:prefetch={{ false }}>Sign out</MenuLinkItem>
-                                </MenuPopup>
-                            </Menu>
-                        </Menubar>
+                        <AccountMenu user={{ user }} />
                     </div>
                 </header>
                 <main className="flex flex-col gap-7">{{ children }}</main>
             </div>
             <NewProject />
         </Document>
+    );
+}
+
+#[Component]
+function AppMenu(?Project $project, string $current): Node
+{
+    return (
+        <Menubar aria-label="App" className="app-menubar">
+            <Menu sideOffset={{ 8 }} openOnHover>
+                <MenuTrigger>Projects</MenuTrigger>
+                <MenuPopup>
+                    <MenuLinkItem href={{ path(ProjectsPage) }}>All projects</MenuLinkItem>
+                    <MenuItem data-phem-dialog-for="new-project">New project</MenuItem>
+                </MenuPopup>
+            </Menu>
+            {% if project %}
+                <a href={{ path(ActivityPage, {project: project}) }} phem:prefetch="mount" aria-current={{ current == 'activity' ? 'page' : null }} className="app-menubar-link">Activity</a>
+                <a href={{ path(InsightsPage, {project: project}) }} phem:prefetch="mount" aria-current={{ current == 'insights' ? 'page' : null }} className="app-menubar-link">Insights</a>
+                <a href={{ path(SettingsPage, {project: project}) }} phem:prefetch="mount" aria-current={{ current == 'settings' ? 'page' : null }} className="app-menubar-link">Settings</a>
+            {% endif %}
+            <Menu sideOffset={{ 8 }} openOnHover>
+                <MenuTrigger>Help</MenuTrigger>
+                <MenuPopup>
+                    <MenuLinkItem href={{ path(HomePage) }}>About this demo</MenuLinkItem>
+                    <MenuLinkItem href="https://phem.dev/introduction/" target="_blank" rel="noopener">How Phem works</MenuLinkItem>
+                    <MenuLinkItem href="https://phem.dev/ui/" target="_blank" rel="noopener">Base UI components</MenuLinkItem>
+                    <MenuLinkItem href="https://github.com/phemphp/demo" target="_blank" rel="noopener">Source of this demo</MenuLinkItem>
+                </MenuPopup>
+            </Menu>
+        </Menubar>
+    );
+}
+
+#[Component]
+function AccountMenu(User $user): Node
+{
+    return (
+        <Menubar aria-label="Account" className="app-menubar">
+            <Menu sideOffset={{ 8 }} align="end" openOnHover>
+                <MenuTrigger aria-label="Account of {{ user.name }}" className="size-11 p-0">
+                    <Avatar className="size-full rounded-none border-3 border-ink bg-board text-coal">
+                        {% if user.avatarUrl %}
+                            <AvatarImage src={{ user.avatarUrl }} alt="" />
+                        {% endif %}
+                        <AvatarFallback className="font-display">{{ user.initials }}</AvatarFallback>
+                    </Avatar>
+                </MenuTrigger>
+                <MenuPopup>
+                    <MenuGroup>
+                        <MenuGroupLabel>{{ user.name }}</MenuGroupLabel>
+                        <MenuItem disabled>{{ user.email }}</MenuItem>
+                    </MenuGroup>
+                    <MenuSeparator />
+                    <MenuLinkItem href={{ path(ProfilePage) }}>Profile</MenuLinkItem>
+                    <MenuLinkItem href="/logout" phem:prefetch={{ false }}>Sign out</MenuLinkItem>
+                </MenuPopup>
+            </Menu>
+        </Menubar>
     );
 }

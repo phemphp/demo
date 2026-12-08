@@ -5,14 +5,12 @@ namespace App\Ui\Projects;
 use App\Entity\{Project, User};
 use App\Repository\ProjectRepository;
 use App\Security\CurrentUser;
-use App\Ui\Board\BoardPage;
-use Phem\Attribute\Page;
-use Phem\{Node, Suspense};
-use Phem\Ui\Tooltip;
+use Phem\Attribute\{Component, Page};
+use Phem\Node;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+use function App\Ui\Common\{PageTitle, Sticker};
 use function App\Ui\Layout\AppShell;
-use function Phem\Ui\{Avatar, AvatarFallback, TooltipPopup, TooltipTrigger};
 
 #[Page('/projects'), IsGranted('ROLE_USER')]
 final class ProjectsPage
@@ -44,58 +42,29 @@ final class ProjectsPage
 
         return (
             <AppShell title="Projects" user={{ user }} docs={{ docs }}>
-                <div className="flex flex-col gap-1">
-                    <h1 className="m-0 font-display text-[clamp(40px,5vw,64px)] leading-none">PROJECTS</h1>
-                    <p className="m-0 text-lg font-medium">Hello, {{ user.name }}.</p>
-                </div>
+                <PageTitle title="PROJECTS">Hello, {{ user.name }}.</PageTitle>
                 {% if projects is empty %}
-                    <section aria-labelledby="no-projects" className="flex flex-col items-start gap-4 border-4 border-dashed border-ink bg-card p-8">
-                        <span className="-rotate-2 border-4 border-ink bg-signal px-3 py-1 font-display text-lg text-coal shadow-hard-sm">EMPTY</span>
-                        <h2 id="no-projects" className="m-0 font-display text-2xl">NO PROJECTS YET</h2>
-                        <p className="m-0 max-w-[60ch]">A project holds a board of tasks. Ask an admin of a project to add you.</p>
-                    </section>
+                    <NoProjects />
                 {% else %}
                     <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-6 p-0">
                         {% for project in projects %}
-                            <li key={{ project.id }} className="relative flex flex-col gap-4 border-4 border-ink bg-card p-6 shadow-hard">
-                                <div className="flex items-start justify-between gap-4">
-                                    <h2 className="m-0 font-display text-2xl uppercase">
-                                        <a href={{ path(BoardPage, {project: project}) }} className="no-underline after:absolute after:inset-0">{{ project.name }}</a>
-                                    </h2>
-                                    <span className="border-3 border-ink bg-board px-2 py-0.5 font-display text-sm text-coal">{{ project.key }}</span>
-                                </div>
-                                <p className="m-0">{{ project.description }}</p>
-                                <Suspense>
-                                    <Suspense.fallback>
-                                        <p role="status" className="m-0 flex min-h-11 items-center text-sm text-faded">Counting the tasks…</p>
-                                    </Suspense.fallback>
-                                    <Suspense.error>
-                                        <p role="alert" className="m-0 flex min-h-11 items-center text-sm font-medium">The numbers are not available right now.</p>
-                                    </Suspense.error>
-                                    <ProjectStats project={{ project }} />
-                                </Suspense>
-                                <div className="mt-auto flex items-center justify-between gap-4">
-                                    <ul aria-label="Members" className="m-0 flex list-none gap-1.5 p-0">
-                                        {% for membership in project.memberships %}
-                                            <li key={{ membership.id }}>
-                                                <Tooltip sideOffset={{ 8 }}>
-                                                    <TooltipTrigger aria-label="{{ membership.user.name }}, {{ membership.role.value }}" className="relative z-1 size-9 rounded-none border-0 p-0">
-                                                        <Avatar className="size-full rounded-none border-3 border-ink bg-paper text-[13px]">
-                                                            <AvatarFallback className="font-display">{{ membership.user.initials }}</AvatarFallback>
-                                                        </Avatar>
-                                                    </TooltipTrigger>
-                                                    <TooltipPopup className="rounded-none border-3 border-ink bg-ink px-2.5 py-1.5 font-display text-xs text-paper uppercase">{{ membership.user.name }} · {{ membership.role.value }}</TooltipPopup>
-                                                </Tooltip>
-                                            </li>
-                                        {% endfor %}
-                                    </ul>
-                                    <span className="font-display text-sm uppercase">{{ project.roleOf(user).value }}</span>
-                                </div>
-                            </li>
+                            <ProjectCard key={{ project.id }} project={{ project }} user={{ user }} />
                         {% endfor %}
                     </ul>
                 {% endif %}
             </AppShell>
         );
     }
+}
+
+#[Component]
+function NoProjects(): Node
+{
+    return (
+        <section aria-labelledby="no-projects" className="flex flex-col items-start gap-4 border-4 border-dashed border-ink bg-card p-8">
+            <Sticker>EMPTY</Sticker>
+            <h2 id="no-projects" className="m-0 font-display text-2xl">NO PROJECTS YET</h2>
+            <p className="m-0 max-w-[60ch]">A project holds a board of tasks. Ask an admin of a project to add you.</p>
+        </section>
+    );
 }

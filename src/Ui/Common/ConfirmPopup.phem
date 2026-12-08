@@ -1,0 +1,30 @@
+<?phem
+
+namespace App\Ui\Common;
+
+use Phem\Attribute\Component;
+use Phem\{Html, Node};
+
+use function Phem\Ui\{AlertDialogClose, AlertDialogDescription, AlertDialogPopup, AlertDialogTitle};
+
+/**
+ * @param string $action   the text of the button that confirms
+ * @param Html   $children the description of what the action does
+ * @param mixed  ...$rest  the handler and the attributes of the button that confirms
+ */
+#[Component]
+function ConfirmPopup(string $title, string $action, Html $children, mixed ...$rest): Node
+{
+    return (
+        <AlertDialogPopup>
+            <div className="flex flex-col gap-2">
+                <AlertDialogTitle className="font-display uppercase">{{ title }}</AlertDialogTitle>
+                <AlertDialogDescription>{{ children }}</AlertDialogDescription>
+            </div>
+            <div className="flex justify-end gap-3">
+                <AlertDialogClose>Cancel</AlertDialogClose>
+                <AlertDialogClose className="bg-signal text-coal hover:bg-signal" {{ ...rest }}>{{ action }}</AlertDialogClose>
+            </div>
+        </AlertDialogPopup>
+    );
+}

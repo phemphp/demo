@@ -10,7 +10,8 @@ use Phem\Attribute\{Component, Prop, Transactional};
 use Phem\{Node, Reply, ToastType};
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-use function Phem\Ui\{AlertDialog, AlertDialogClose, AlertDialogDescription, AlertDialogPopup, AlertDialogTitle, AlertDialogTrigger};
+use function App\Ui\Common\ConfirmPopup;
+use function Phem\Ui\{AlertDialog, AlertDialogTrigger};
 
 #[Component]
 final class DangerZone
@@ -52,16 +53,9 @@ final class DangerZone
                 <p className="m-0">Archive the {{ done }} {{ done == 1 ? 'task' : 'tasks' }} of {{ column }}. They leave the board and the insights.</p>
                 <AlertDialog>
                     <AlertDialogTrigger disabled={{ done == 0 }} className="self-start bg-signal text-coal hover:bg-signal">Archive the done tasks</AlertDialogTrigger>
-                    <AlertDialogPopup>
-                        <div className="flex flex-col gap-2">
-                            <AlertDialogTitle className="font-display uppercase">Archive {{ done }} {{ done == 1 ? 'task' : 'tasks' }}?</AlertDialogTitle>
-                            <AlertDialogDescription>The tasks of {{ column }} leave the board. Only the activity keeps them.</AlertDialogDescription>
-                        </div>
-                        <div className="flex justify-end gap-3">
-                            <AlertDialogClose>Cancel</AlertDialogClose>
-                            <AlertDialogClose onClick={{ archiveDone }} className="bg-signal text-coal hover:bg-signal">Archive</AlertDialogClose>
-                        </div>
-                    </AlertDialogPopup>
+                    <ConfirmPopup title="Archive {{ done }} {{ done == 1 ? 'task' : 'tasks' }}?" action="Archive" onClick={{ archiveDone }}>
+                        The tasks of {{ column }} leave the board. Only the activity keeps them.
+                    </ConfirmPopup>
                 </AlertDialog>
             </section>
         );

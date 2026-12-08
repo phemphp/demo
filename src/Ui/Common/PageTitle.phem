@@ -1,0 +1,17 @@
+<?phem
+
+namespace App\Ui\Common;
+
+use Phem\Attribute\Component;
+use Phem\{Html, Node};
+
+#[Component]
+function PageTitle(string $title, ?Html $children = null, mixed ...$rest): Node
+{
+    return (
+        <div className={{ classes('flex flex-col gap-1') }} {{ ...rest }}>
+            <h1 className="m-0 font-display text-[clamp(40px,5vw,64px)] leading-none uppercase">{{ title }}</h1>
+            <p className="m-0 text-lg font-medium">{{ children }}</p>
+        </div>
+    );
+}

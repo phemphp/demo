@@ -1,0 +1,53 @@
+<?phem
+
+namespace App\Ui\Auth;
+
+use Phem\Attribute\Component;
+use Phem\{Html, Node};
+use Phem\Ui\{Button, ToastViewport};
+
+use function App\Ui\Layout\{DocLink, Document, ThemeToggle};
+use function Phem\Ui\Form;
+
+/**
+ * @param array<string, string> $docs        what the screen does => the key of the Phem doc about it
+ * @param string                $rateLimited the text of the toast when the user tries too many times
+ */
+#[Component]
+function AuthLayout(string $title, array $docs, string $rateLimited, Html $children): Node
+{
+    return (
+        <Document title={{ title }}>
+            <div className="relative flex min-h-screen flex-col">
+                <div className="flex flex-wrap justify-end gap-4 px-4 pt-4 sm:px-8 sm:pt-8 lg:absolute lg:top-0 lg:right-0">
+                    <DocLink docs={{ docs }} />
+                    <ThemeToggle />
+                </div>
+                <main className="mx-auto flex w-full max-w-130 flex-1 flex-col justify-center gap-6 px-4 py-6">{{ children }}</main>
+                <ToastViewport data-phem-toast-rate-limited-message-value={{ rateLimited }} />
+            </div>
+        </Document>
+    );
+}
+
+/**
+ * @param string $submit   the text of the submit button
+ * @param string $errorId  the id of the error, for the aria-describedby of the fields
+ * @param Html   $children the fields
+ */
+#[Component]
+function AuthCard(string $heading, string $submit, string $errorId, ?string $error, \Closure $onSubmit, Html $children): Node
+{
+    return (
+        <Form onSubmit={{ onSubmit }} className="flex max-w-none flex-col gap-0 border-4 border-ink bg-card shadow-hard">
+            <h2 className="m-0 border-b-4 border-ink bg-board px-8 py-5 font-display text-4xl text-coal">{{ heading }}</h2>
+            <div className="flex flex-col gap-6 p-8">
+                {{ children }}
+                {% if error %}
+                    <p id={{ errorId }} role="alert" className="m-0 border-3 border-ink bg-signal px-3 py-2 font-medium text-coal">{{ error }}</p>
+                {% endif %}
+                <Button type="submit" className="h-14 bg-mint text-base text-coal hover:bg-mint">{{ submit }}</Button>
+            </div>
+        </Form>
+    );
+}

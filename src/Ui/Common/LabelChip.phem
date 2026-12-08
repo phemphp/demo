@@ -1,0 +1,15 @@
+<?phem
+
+namespace App\Ui\Common;
+
+use App\Entity\Label;
+use Phem\Attribute\Component;
+use Phem\Node;
+
+#[Component]
+function LabelChip(Label $label): Node
+{
+    $colors = ['paper' => 'bg-paper', 'board' => 'bg-board text-coal', 'mint' => 'bg-mint text-coal', 'signal' => 'bg-signal text-coal'];
+
+    return <span className="border-3 border-ink px-1.5 py-0.5 font-display text-xs tracking-wide uppercase {{ colors[label.color.value] }}">{{ label.name }}</span>;
+}

@@ -1,0 +1,12 @@
+<?phem
+
+namespace App\Ui\Common;
+
+use Phem\Attribute\Component;
+use Phem\{Html, Node};
+
+#[Component]
+function Sticker(Html $children, mixed ...$rest): Node
+{
+    return <span className={{ classes('-rotate-2 border-4 border-ink bg-signal px-3 py-1 font-display text-lg text-coal shadow-hard-sm') }} {{ ...rest }}>{{ children }}</span>;
+}

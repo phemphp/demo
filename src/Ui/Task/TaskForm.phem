@@ -3,12 +3,12 @@
 namespace App\Ui\Task;
 
 use App\Board\{BoardNotifier, TaskDraft, TaskEditor};
-use App\Entity\{Task, User};
+use App\Entity\{Label, Task, User};
 use App\Repository\UserRepository;
 use App\Security\{CurrentUser, TaskAccess};
 use App\Ui\Board\BoardPage;
 use Phem\Attribute\{Component, Prop, State, Validated};
-use Phem\{Event, Node, RedirectTo, Reply, ToastType, Validation};
+use Phem\{Bound, Event, Node, RedirectTo, Reply, ToastType, Validation};
 use Phem\Ui\{Button, Combobox, Field, Slider};
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -92,13 +92,10 @@ final class TaskForm
 
     public function render(): Node
     {
-        $labelColors = ['paper' => 'bg-paper', 'board' => 'bg-board text-coal', 'mint' => 'bg-mint text-coal', 'signal' => 'bg-signal text-coal'];
         $labels = $this->task->getProject()->getLabels();
         $assignee = $this->task->getAssignee();
         $guard = 'Discard your changes to '.$this->task->getKey().'?';
         $unsaved = $this->draft != TaskDraft::of($this->task);
-        // A mark for each priority, as a percent of the track.
-        $marks = array_map(static fn (int $priority): array => ['value' => $priority, 'left' => ($priority - 1) * 25], range(1, 5));
 
         return (
             <form onSubmit={{ save }} data-phem-guard={{ guard }} data-phem-guard-unsaved={{ unsaved }} novalidate className="flex flex-col gap-6">
@@ -115,32 +112,7 @@ final class TaskForm
                         <p phem:error={{ draft.description }} className="task-error" />
                     </div>
 
-                    <Combobox id="task-assignee" phem:bind={{ draft.assignee }} defaultInputValue={{ assignee ? assignee.name : null }}>
-                        <ComboboxLabel>Assignee</ComboboxLabel>
-                        <ComboboxInputGroup className="w-full">
-                            <ComboboxInput onChange={{ find }} placeholder="Nobody" />
-                            <ComboboxActions>
-                                <ComboboxClear aria-label="Assign nobody" />
-                                <ComboboxTrigger aria-label="Show the members" />
-                            </ComboboxActions>
-                        </ComboboxInputGroup>
-                        <ComboboxPopup>
-                            <ComboboxStatus pending="Searching…" empty={{ 'No member matches "' ~ query ~ '".' }} error="The search failed. Try again." />
-                            <ComboboxEmpty className="py-2">Try another name.</ComboboxEmpty>
-                            <ComboboxList>
-                                {% for person in people %}
-                                    <ComboboxItem key={{ person.id }} value={{ person.id }} label={{ person.name }} className="items-start">
-                                        <ComboboxItemIndicator className="mt-1" />
-                                        <span className="col-start-2 flex flex-col">
-                                            <span className="font-bold">{{ person.name }}</span>
-                                            <span className="text-xs">{{ person.email }}</span>
-                                        </span>
-                                    </ComboboxItem>
-                                {% endfor %}
-                            </ComboboxList>
-                        </ComboboxPopup>
-                        <p phem:error={{ draft.assignee }} className="task-error" />
-                    </Combobox>
+                    <AssigneeField phem:bind={{ draft.assignee }} assignee={{ assignee }} people={{ people }} query={{ query }} onSearch={{ find }} />
 
                     <Field id="task-due" className="max-w-none">
                         <FieldLabel>Due date</FieldLabel>
@@ -148,64 +120,9 @@ final class TaskForm
                         <p phem:error={{ draft.dueAt }} className="task-error" />
                     </Field>
 
-                    <Slider phem:bind={{ draft.priority }} min={{ 1 }} max={{ 5 }} step={{ 1 }} largeStep={{ 1 }} className="flex flex-col gap-3">
-                        <div className="flex items-center justify-between">
-                            <SliderLabel>Priority (1 is the highest)</SliderLabel>
-                            <SliderValue className="font-display" />
-                        </div>
-                        <SliderControl className="w-full py-2.5">
-                            <SliderTrack>
-                                <SliderIndicator className="bg-ink" />
-                                {% for mark in marks %}
-                                    <div key={{ mark.value }} aria-hidden="true" className="absolute top-1/2 h-3 w-0.75 -translate-x-1/2 -translate-y-1/2 bg-ink" style="left: {{ mark.left }}%"></div>
-                                {% endfor %}
-                                <SliderThumb aria-label="Priority" />
-                            </SliderTrack>
-                        </SliderControl>
-                        <div className="relative -mt-2 h-4 font-display text-xs select-none" aria-hidden="true">
-                            {% for mark in marks %}
-                                <span key={{ mark.value }} className="absolute -translate-x-1/2" style="left: {{ mark.left }}%">{{ mark.value }}</span>
-                            {% endfor %}
-                        </div>
-                    </Slider>
-
-                    <NumberField phem:bind={{ draft.estimate }} min={{ 0 }} max={{ 40 }} className="flex flex-col gap-2">
-                        <NumberFieldScrubArea>
-                            <label htmlFor="task-estimate" className="task-label cursor-ew-resize">Estimate (points)</label>
-                        </NumberFieldScrubArea>
-                        <NumberFieldGroup>
-                            <NumberFieldDecrement aria-label="Fewer points" />
-                            <NumberFieldInput id="task-estimate" placeholder="None" />
-                            <NumberFieldIncrement aria-label="More points" />
-                        </NumberFieldGroup>
-                        <p phem:error={{ draft.estimate }} className="task-error" />
-                    </NumberField>
-
-                    <Combobox id="task-labels" phem:bind={{ draft.labels }} multiple filter="contains" className="md:col-span-2">
-                        <ComboboxLabel>Labels</ComboboxLabel>
-                        <ComboboxInputGroup className="w-full">
-                            <ComboboxChips aria-label="Chosen labels">
-                                {% for label in labels %}
-                                    <ComboboxChip key={{ label.id }} value="{{ label.id }}" aria-label={{ label.name }} className="font-display text-xs uppercase {{ labelColors[label.color.value] }}">
-                                        {{ label.name }}
-                                        <ComboboxChipRemove aria-label="Remove {{ label.name }}" />
-                                    </ComboboxChip>
-                                {% endfor %}
-                                <ComboboxInput placeholder="Add a label" selectedDescription="{count} chosen. From the start of the input, press Left Arrow to reach them" />
-                            </ComboboxChips>
-                        </ComboboxInputGroup>
-                        <ComboboxPopup>
-                            <ComboboxEmpty className="py-2">No label matches.</ComboboxEmpty>
-                            <ComboboxList>
-                                {% for label in labels %}
-                                    <ComboboxItem key={{ label.id }} value="{{ label.id }}" label={{ label.name }}>
-                                        <ComboboxItemIndicator />
-                                        <span className="col-start-2">{{ label.name }}</span>
-                                    </ComboboxItem>
-                                {% endfor %}
-                            </ComboboxList>
-                        </ComboboxPopup>
-                    </Combobox>
+                    <PriorityField phem:bind={{ draft.priority }} />
+                    <EstimateField phem:bind={{ draft.estimate }} />
+                    <LabelsField phem:bind={{ draft.labels }} labels={{ labels }} />
                 </fieldset>
 
                 {% if canEdit %}
@@ -236,4 +153,127 @@ final class TaskForm
             $this->users->searchMembers($this->task->getProject(), $query),
         );
     }
+}
+
+/**
+ * @param ?User                                                $assignee the assignee that the task has now
+ * @param list<array{id: string, name: string, email: string}> $people   the results of the search
+ * @param string                                               $query    the text of the search
+ */
+#[Component]
+function AssigneeField(Bound $value, ?User $assignee, array $people, string $query, \Closure $onSearch): Node
+{
+    return (
+        <Combobox id="task-assignee" phem:bind={{ value }} defaultInputValue={{ assignee ? assignee.name : null }}>
+            <ComboboxLabel>Assignee</ComboboxLabel>
+            <ComboboxInputGroup className="w-full">
+                <ComboboxInput onChange={{ onSearch }} placeholder="Nobody" />
+                <ComboboxActions>
+                    <ComboboxClear aria-label="Assign nobody" />
+                    <ComboboxTrigger aria-label="Show the members" />
+                </ComboboxActions>
+            </ComboboxInputGroup>
+            <ComboboxPopup>
+                <ComboboxStatus pending="Searching…" empty={{ 'No member matches "' ~ query ~ '".' }} error="The search failed. Try again." />
+                <ComboboxEmpty className="py-2">Try another name.</ComboboxEmpty>
+                <ComboboxList>
+                    {% for person in people %}
+                        <ComboboxItem key={{ person.id }} value={{ person.id }} label={{ person.name }} className="items-start">
+                            <ComboboxItemIndicator className="mt-1" />
+                            <span className="col-start-2 flex flex-col">
+                                <span className="font-bold">{{ person.name }}</span>
+                                <span className="text-xs">{{ person.email }}</span>
+                            </span>
+                        </ComboboxItem>
+                    {% endfor %}
+                </ComboboxList>
+            </ComboboxPopup>
+            <p phem:error={{ value }} className="task-error" />
+        </Combobox>
+    );
+}
+
+#[Component]
+function PriorityField(Bound $value): Node
+{
+    // A mark for each priority, as a percent of the track.
+    $marks = array_map(static fn (int $priority): array => ['value' => $priority, 'left' => ($priority - 1) * 25], range(1, 5));
+
+    return (
+        <Slider phem:bind={{ value }} min={{ 1 }} max={{ 5 }} step={{ 1 }} largeStep={{ 1 }} className="flex flex-col gap-3">
+            <div className="flex items-center justify-between">
+                <SliderLabel>Priority (1 is the highest)</SliderLabel>
+                <SliderValue className="font-display" />
+            </div>
+            <SliderControl className="w-full py-2.5">
+                <SliderTrack>
+                    <SliderIndicator className="bg-ink" />
+                    {% for mark in marks %}
+                        <div key={{ mark.value }} aria-hidden="true" className="absolute top-1/2 h-3 w-0.75 -translate-x-1/2 -translate-y-1/2 bg-ink" style="left: {{ mark.left }}%"></div>
+                    {% endfor %}
+                    <SliderThumb aria-label="Priority" />
+                </SliderTrack>
+            </SliderControl>
+            <div className="relative -mt-2 h-4 font-display text-xs select-none" aria-hidden="true">
+                {% for mark in marks %}
+                    <span key={{ mark.value }} className="absolute -translate-x-1/2" style="left: {{ mark.left }}%">{{ mark.value }}</span>
+                {% endfor %}
+            </div>
+        </Slider>
+    );
+}
+
+#[Component]
+function EstimateField(Bound $value): Node
+{
+    return (
+        <NumberField phem:bind={{ value }} min={{ 0 }} max={{ 40 }} className="flex flex-col gap-2">
+            <NumberFieldScrubArea>
+                <label htmlFor="task-estimate" className="task-label cursor-ew-resize">Estimate (points)</label>
+            </NumberFieldScrubArea>
+            <NumberFieldGroup>
+                <NumberFieldDecrement aria-label="Fewer points" />
+                <NumberFieldInput id="task-estimate" placeholder="None" />
+                <NumberFieldIncrement aria-label="More points" />
+            </NumberFieldGroup>
+            <p phem:error={{ value }} className="task-error" />
+        </NumberField>
+    );
+}
+
+/**
+ * @param list<Label> $labels the labels of the project
+ */
+#[Component]
+function LabelsField(Bound $value, array $labels): Node
+{
+    $colors = ['paper' => 'bg-paper', 'board' => 'bg-board text-coal', 'mint' => 'bg-mint text-coal', 'signal' => 'bg-signal text-coal'];
+
+    return (
+        <Combobox id="task-labels" phem:bind={{ value }} multiple filter="contains" className="md:col-span-2">
+            <ComboboxLabel>Labels</ComboboxLabel>
+            <ComboboxInputGroup className="w-full">
+                <ComboboxChips aria-label="Chosen labels">
+                    {% for label in labels %}
+                        <ComboboxChip key={{ label.id }} value="{{ label.id }}" aria-label={{ label.name }} className="font-display text-xs uppercase {{ colors[label.color.value] }}">
+                            {{ label.name }}
+                            <ComboboxChipRemove aria-label="Remove {{ label.name }}" />
+                        </ComboboxChip>
+                    {% endfor %}
+                    <ComboboxInput placeholder="Add a label" selectedDescription="{count} chosen. From the start of the input, press Left Arrow to reach them" />
+                </ComboboxChips>
+            </ComboboxInputGroup>
+            <ComboboxPopup>
+                <ComboboxEmpty className="py-2">No label matches.</ComboboxEmpty>
+                <ComboboxList>
+                    {% for label in labels %}
+                        <ComboboxItem key={{ label.id }} value="{{ label.id }}" label={{ label.name }}>
+                            <ComboboxItemIndicator />
+                            <span className="col-start-2">{{ label.name }}</span>
+                        </ComboboxItem>
+                    {% endfor %}
+                </ComboboxList>
+            </ComboboxPopup>
+        </Combobox>
+    );
 }

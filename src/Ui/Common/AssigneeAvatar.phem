@@ -1,0 +1,25 @@
+<?phem
+
+namespace App\Ui\Common;
+
+use App\Entity\User;
+use Phem\Attribute\Component;
+use Phem\Node;
+
+use function Phem\Ui\{Avatar, AvatarFallback};
+
+/**
+ * @param string $tone the background class of the avatar
+ */
+#[Component]
+function AssigneeAvatar(?User $user, string $tone = 'bg-paper'): Node
+{
+    $name = $user?->getName() ?? 'Nobody';
+    $initials = $user?->getInitials() ?? '—';
+
+    return (
+        <Avatar title={{ name }} className="size-9 shrink-0 rounded-none border-3 border-ink {{ tone }} text-[13px]">
+            <AvatarFallback className="font-display">{{ initials }}</AvatarFallback>
+        </Avatar>
+    );
+}

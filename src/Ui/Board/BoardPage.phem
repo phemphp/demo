@@ -12,8 +12,9 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\RateLimit;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
+use function App\Ui\Common\SelectOption;
 use function App\Ui\Layout\AppShell;
-use function Phem\Ui\{SelectIcon, SelectItem, SelectItemIndicator, SelectItemText, SelectLabel, SelectList, SelectPopup, SelectTrigger, SelectValue, Toggle, ToolbarButton};
+use function Phem\Ui\{SelectIcon, SelectLabel, SelectList, SelectPopup, SelectTrigger, SelectValue, Toggle, ToolbarButton};
 
 /**
  * The board of a project. The filters are in the URL, so a link opens the same view. The board
@@ -100,15 +101,9 @@ final class BoardPage
                                 </SelectTrigger>
                                 <SelectPopup>
                                     <SelectList>
-                                        <SelectItem value="">
-                                            <SelectItemIndicator />
-                                            <SelectItemText>Any</SelectItemText>
-                                        </SelectItem>
+                                        <SelectOption value="" label="Any" />
                                         {% for name in labels %}
-                                            <SelectItem key={{ name }} value={{ name }}>
-                                                <SelectItemIndicator />
-                                                <SelectItemText>{{ name }}</SelectItemText>
-                                            </SelectItem>
+                                            <SelectOption key={{ name }} value={{ name }} label={{ name }} />
                                         {% endfor %}
                                     </SelectList>
                                 </SelectPopup>
