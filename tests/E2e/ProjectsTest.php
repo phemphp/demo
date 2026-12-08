@@ -77,4 +77,28 @@ final class ProjectsTest extends E2eTestCase
         expect($page->getByRole('heading', ['name' => 'Projects', 'level' => 1]))->toBeVisible();
         self::assertStringEndsWith('/projects', $page->url());
     }
+
+    public function testOnlyTheKeyboardShowsTheFocusOutlineInAMenu(): void
+    {
+        $page = $this->visit('/projects', as: 'ana@example.com');
+
+        // No click and no key before: the browser shows the focus that a script gives.
+        $page->getByRole('menuitem', ['name' => 'Projects'])->hover();
+
+        $popup = $page->locator('[data-slot="menu-popup"]:visible');
+        expect($popup)->toBeFocused();
+        expect($popup)->toHaveCSS('outline-style', 'none');
+
+        $item = $page->getByRole('menuitem', ['name' => 'All projects']);
+        $item->hover();
+
+        expect($item)->toBeFocused();
+        expect($item)->toHaveCSS('outline-style', 'none');
+
+        $page->keyboard()->press('ArrowDown');
+
+        $next = $page->getByRole('menuitem', ['name' => 'New project']);
+        expect($next)->toBeFocused();
+        self::assertSame('solid', $next->evaluate('(el) => getComputedStyle(el).outlineStyle'));
+    }
 }
