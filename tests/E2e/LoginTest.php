@@ -80,6 +80,50 @@ final class LoginTest extends E2eTestCase
         self::assertStringEndsWith('/login', $page->url());
     }
 
+    public function testAUserSignsOutFromTheAccountMenu(): void
+    {
+        $page = $this->visit('/projects', as: 'ana@example.com');
+
+        $page->getByRole('menuitem', ['name' => 'Account of Ana Novak'])->click();
+        expect($page->getByRole('menuitem', ['name' => 'ana@example.com']))->toBeDisabled();
+        $page->getByRole('menuitem', ['name' => 'Sign out'])->click();
+
+        expect($page->getByRole('heading', ['name' => 'Sign in']))->toBeVisible();
+        self::assertStringEndsWith('/login', $page->url());
+
+        // The private pages ask for the sign-in again.
+        $page->goto(preg_replace('#/login$#', '/projects', $page->url()));
+        expect($page->getByRole('heading', ['name' => 'Sign in']))->toBeVisible();
+        self::assertStringEndsWith('/login', $page->url());
+    }
+
+    public function testTheSignInPageSendsAUserToTheProjects(): void
+    {
+        $page = $this->visit('/login', as: 'mo@example.com');
+
+        expect($page->getByRole('heading', ['name' => 'Projects', 'level' => 1]))->toBeVisible();
+        self::assertStringEndsWith('/projects', $page->url());
+    }
+
+    public function testTheBrowserChecksTheFieldsBeforeTheServer(): void
+    {
+        $page = $this->visit('/login');
+
+        $page->getByLabel('Email')->fill('');
+        $page->getByLabel('Password')->fill('');
+        $page->getByRole('button', ['name' => 'Sign in'])->click();
+
+        expect($page->getByText('Enter your email.'))->toBeVisible();
+        expect($page->getByText('Enter your password.'))->toBeVisible();
+
+        $page->getByLabel('Email')->fill('ana');
+        expect($page->getByText('Enter an email address.'))->toBeVisible();
+
+        // The server got no sign-in try.
+        expect($page->getByRole('alert'))->toHaveCount(0);
+        self::assertStringEndsWith('/login', $page->url());
+    }
+
     /** The limiter of the sign-in tries for Ana, the first demo user (see #[RateLimit] on LoginPage::logIn()). */
     private function loginLimiter(): LimiterInterface
     {

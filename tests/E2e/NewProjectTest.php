@@ -70,6 +70,18 @@ final class NewProjectTest extends E2eTestCase
         self::assertStringEndsWith('/p/PHEM', $page->url());
     }
 
+    public function testCancelClosesTheDialog(): void
+    {
+        $page = $this->visit('/projects', as: 'mo@example.com');
+        $dialog = $this->openDialog($page);
+
+        $dialog->getByLabel('Name')->fill('A project that nobody creates');
+        $dialog->getByRole('button', ['name' => 'Cancel'])->click();
+
+        expect($dialog)->toBeHidden();
+        self::assertStringEndsWith('/projects', $page->url());
+    }
+
     private function openDialog(PageInterface $page): LocatorInterface
     {
         $page->getByRole('menuitem', ['name' => 'Projects'])->click();

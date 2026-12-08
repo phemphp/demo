@@ -40,6 +40,26 @@ final class ActivityTest extends E2eTestCase
         self::assertMatchesRegularExpression('/To do|In progress|Review|Done/', $this->text($card));
     }
 
+    public function testTheLinkOfATaskOpensItsPageAndTheBackLinkOpensTheBoard(): void
+    {
+        $page = $this->visit('/p/PHEM/activity', as: 'sam@example.com');
+        expect($page->getByRole('link', ['name' => 'Activity', 'exact' => true]))->toHaveAttribute('aria-current', 'page');
+        $first = $page->getByRole('list', ['name' => 'Activity'])->getByRole('listitem')->first();
+        $title = $this->text($first->locator('span.truncate'));
+
+        $first->getByRole('link')->click();
+
+        // The link is not a phem:modal link: the task has the full page.
+        expect($page->getByRole('heading', ['name' => $title, 'level' => 1]))->toBeVisible();
+        expect($this->modal($page))->toHaveCount(0);
+        self::assertMatchesRegularExpression('#/p/PHEM/t/\d+$#', $page->url());
+
+        $page->getByRole('link', ['name' => '← Phem Demo'])->click();
+
+        expect($page->getByRole('heading', ['name' => 'Phem Demo', 'level' => 1]))->toBeVisible();
+        self::assertStringEndsWith('/p/PHEM', $page->url());
+    }
+
     public function testAMoveShowsUpAtTheTopOfTheActivityOfAnotherMember(): void
     {
         $ana = $this->visitInNewBrowser('/p/PHEM/activity', as: 'ana@example.com');

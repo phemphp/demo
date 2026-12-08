@@ -125,4 +125,48 @@ final class BoardTest extends E2eTestCase
         expect($this->modal($page)->getByRole('button', ['name' => 'Save task']))->toHaveCount(0);
         self::assertMatchesRegularExpression('#/p/WEB/t/\d+$#', $page->url());
     }
+
+    public function testAMoveFromTheMenuShowsUpOnTheBoardOfAnotherMember(): void
+    {
+        $ana = $this->visitInNewBrowser('/p/PHEM', as: 'ana@example.com');
+        $mo = $this->visit('/p/PHEM', as: 'mo@example.com');
+
+        // The first card of Review: its menu opens in the window with no scroll.
+        $mo->getByRole('button', ['name' => 'Actions of PHEM-15'])->click();
+        $mo->getByRole('menuitem', ['name' => 'Move to'])->hover();
+        expect($mo->getByRole('menuitem', ['name' => 'Done']))->toBeVisible();
+        // A card does not move to its own column.
+        expect($mo->getByRole('menuitem', ['name' => 'Review']))->toHaveAttribute('aria-disabled', 'true');
+        $mo->getByRole('menuitem', ['name' => 'Done'])->click();
+
+        expect($mo->locator('[data-phem-toast]'))->toContainText('PHEM-15 moved');
+        expect($mo->locator('[data-phem-toast]'))->toContainText('It is in Done now.');
+        expect($mo->getByRole('list', ['name' => 'Done', 'exact' => true])->getByRole('listitem')->last())->toHaveAttribute('aria-label', 'Sync moves in real time');
+
+        // The board of Ana moves the card, and a toast says who moved it.
+        $this->deliver($mo, $ana);
+        expect($ana->getByRole('list', ['name' => 'Done', 'exact' => true])->getByRole('listitem')->last())->toHaveAttribute('aria-label', 'Sync moves in real time');
+        expect($ana->locator('[data-phem-toast]'))->toContainText('Mo moved PHEM-15 to Done');
+        self::assertSame(0, $ana->getByRole('list', ['name' => 'Review', 'exact' => true])->getByRole('listitem', ['name' => 'Sync moves in real time'])->count());
+    }
+
+    public function testARightClickOnACardOpensItsActions(): void
+    {
+        $page = $this->visit('/p/PHEM', as: 'sam@example.com');
+        $card = $page->getByRole('listitem', ['name' => 'Unsaved-changes warning in the task form']);
+
+        // The title is a link that covers the card.
+        $card->getByRole('link')->click(['button' => 'right']);
+
+        expect($page->getByRole('menu')->getByText('Move to'))->toBeVisible();
+        $page->getByRole('menuitem', ['name' => 'Archive…'])->click();
+
+        $alert = $page->getByRole('alertdialog', ['name' => 'Archive PHEM-17?']);
+        expect($alert)->toContainText('“Unsaved-changes warning in the task form” leaves the board.');
+        $alert->getByRole('button', ['name' => 'Cancel'])->click();
+
+        expect($alert)->toBeHidden();
+        expect($card)->toBeVisible();
+        self::assertStringEndsWith('/p/PHEM', $page->url());
+    }
 }

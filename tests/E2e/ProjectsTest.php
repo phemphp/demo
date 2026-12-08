@@ -49,4 +49,32 @@ final class ProjectsTest extends E2eTestCase
         expect($page->getByRole('heading', ['name' => 'Website', 'level' => 1]))->toBeVisible();
         self::assertStringEndsWith('/p/WEB', $page->url());
     }
+
+    public function testEachProjectShowsTheRoleOfTheUser(): void
+    {
+        $page = $this->visit('/projects', as: 'ana@example.com');
+        $cards = $page->locator('main > ul > li');
+
+        expect($cards)->toHaveCount(2);
+        expect($cards->filter(['hasText' => 'Phem Demo'])->getByText('admin', ['exact' => true]))->toBeVisible();
+        expect($cards->filter(['hasText' => 'Website'])->getByText('viewer', ['exact' => true]))->toBeVisible();
+        self::assertSame(3, $cards->first()->getByRole('list', ['name' => 'Members'])->getByRole('listitem')->count());
+    }
+
+    public function testTheProjectsMenuAndTheBrandOpenTheProjects(): void
+    {
+        $page = $this->visit('/p/PHEM', as: 'ana@example.com');
+
+        $page->getByRole('menuitem', ['name' => 'Projects'])->click();
+        $page->getByRole('menuitem', ['name' => 'All projects'])->click();
+
+        expect($page->getByRole('heading', ['name' => 'Projects', 'level' => 1]))->toBeVisible();
+        self::assertStringEndsWith('/projects', $page->url());
+
+        $page = $this->visit('/p/PHEM/insights', as: 'ana@example.com');
+        $page->getByRole('banner')->getByRole('link', ['name' => 'Tasks Manager'])->click();
+
+        expect($page->getByRole('heading', ['name' => 'Projects', 'level' => 1]))->toBeVisible();
+        self::assertStringEndsWith('/projects', $page->url());
+    }
 }

@@ -28,6 +28,25 @@ use Symfony\Component\HttpFoundation\{Request, Response};
  */
 abstract class E2eTestCase extends PlaywrightTestCase
 {
+    /**
+     * Chromium gives no bytes of a file to an intercepted request, so the kernel gets each file of
+     * an upload empty: the page sends the form as bytes.
+     *
+     * @see https://github.com/playwright-php/playwright-symfony/issues/70
+     */
+    private const string UPLOAD_SCRIPT = <<<'JS'
+        (() => {
+            const send = XMLHttpRequest.prototype.send
+            XMLHttpRequest.prototype.send = function (body) {
+                if (!(body instanceof FormData)) return send.call(this, body)
+
+                const form = new Response(body)
+                this.setRequestHeader('Content-Type', form.headers.get('Content-Type'))
+                form.arrayBuffer().then((bytes) => send.call(this, bytes))
+            }
+        })()
+        JS;
+
     /** @var list<PageInterface> */
     private array $pages = [];
     /** @var \WeakMap<PlaywrightKernelClient, true> the clients with the fake EventSource of the hub */
@@ -149,6 +168,7 @@ abstract class E2eTestCase extends PlaywrightTestCase
 
         if (!isset($this->hubbed[$client])) {
             $client->context()?->addInitScript(BrowserHub::initScript());
+            $client->context()?->addInitScript(self::UPLOAD_SCRIPT);
             $this->hubbed[$client] = true;
         }
 

@@ -91,4 +91,54 @@ final class HomeTest extends E2eTestCase
         self::assertSame('public, s-maxage=1800', $response->headers->get('Cache-Control'));
         self::assertSame([], $response->headers->getCookies());
     }
+
+    public function testThePhemMenuOfTheHeaderLinksTheDocs(): void
+    {
+        $page = $this->visit('/');
+        $link = $page->getByRole('link', ['name' => 'Tutorial']);
+        expect($link)->toBeHidden();
+
+        $page->getByRole('navigation', ['name' => 'Site'])->getByRole('button', ['name' => 'Phem'])->click();
+
+        expect($link)->toBeVisible();
+        expect($link)->toHaveAttribute('href', 'https://phem.dev/tutorial/');
+        expect($link)->toHaveAttribute('target', '_blank');
+        self::assertSame('https://github.com/phemphp/demo', $page->getByRole('navigation', ['name' => 'Site'])->getByRole('link', ['name' => 'Source of this demo'])->getAttribute('href'));
+    }
+
+    public function testTheThemeControlGoesFromLightToDarkToAutoAndTheThemeStays(): void
+    {
+        $page = $this->visit('/');
+        $html = $page->locator('html');
+        $theme = $page->getByRole('radiogroup', ['name' => 'Theme']);
+        expect($theme)->toHaveAttribute('data-preference', 'system');
+        expect($html)->toHaveAttribute('data-theme', 'light');
+
+        // Each press picks the next theme.
+        $theme->click();
+        expect($theme)->toHaveAttribute('data-preference', 'light');
+        $theme->click();
+        expect($theme)->toHaveAttribute('data-preference', 'dark');
+        expect($html)->toHaveAttribute('data-theme', 'dark');
+
+        // The sign-in page has the theme too, after a full load.
+        $login = $this->visit('/login');
+        expect($login->locator('html'))->toHaveAttribute('data-theme', 'dark');
+        $theme = $login->getByRole('radiogroup', ['name' => 'Theme']);
+        expect($theme)->toHaveAttribute('data-preference', 'dark');
+
+        $theme->click();
+        expect($theme)->toHaveAttribute('data-preference', 'system');
+        self::assertSame('light', $login->locator('html')->getAttribute('data-theme'));
+    }
+
+    public function testTheHomePageShowsWhatTheDemoDoes(): void
+    {
+        $page = $this->visit('/');
+        $features = $page->getByRole('region', ['name' => 'What the demo shows'])->getByRole('heading', ['level' => 3]);
+
+        expect($features)->toHaveCount(6);
+        expect($page->getByRole('link', ['name' => 'Read the Phem docs']))->toHaveAttribute('href', 'https://phem.dev/');
+        self::assertSame('Home · Tasks Manager', $page->title());
+    }
 }

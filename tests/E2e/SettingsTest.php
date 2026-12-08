@@ -51,6 +51,44 @@ final class SettingsTest extends E2eTestCase
         self::assertSame(0, $board->getByRole('list', ['name' => 'Done'])->getByRole('listitem')->count());
     }
 
+    public function testAnAdminMakesTheBoardPublicAndPrivateAgain(): void
+    {
+        $page = $this->visit('/p/WEB/settings', as: 'sam@example.com');
+        $public = $page->getByRole('switch', ['name' => 'Public board']);
+        $link = $page->getByRole('link', ['name' => 'Open the public page']);
+        expect($public)->toHaveAttribute('aria-checked', 'false');
+        expect($link)->toHaveCount(0);
+
+        $public->click();
+        $page->getByRole('button', ['name' => 'Save', 'exact' => true])->click();
+
+        expect($page->locator('[data-phem-toast]')->filter(['hasText' => 'Anyone with the link can see the board.']))->toBeVisible();
+        expect($link)->toBeVisible();
+        self::assertSame(200, $this->get('/public/WEB')->getStatusCode());
+
+        $public->click();
+        $page->getByRole('button', ['name' => 'Save', 'exact' => true])->click();
+
+        expect($page->locator('[data-phem-toast]')->filter(['hasText' => 'Only the members can see the board.']))->toBeVisible();
+        expect($link)->toHaveCount(0);
+        self::assertSame(404, $this->get('/public/WEB')->getStatusCode());
+    }
+
+    public function testAProjectNeedsAName(): void
+    {
+        $page = $this->visit('/p/PHEM/settings', as: 'ana@example.com');
+        $name = $page->getByRole('main')->getByLabel('Name', ['exact' => true]);
+
+        $name->fill('   ');
+        $page->getByRole('button', ['name' => 'Save', 'exact' => true])->click();
+
+        expect($page->getByText('Give the project a name.'))->toBeVisible();
+        expect($page->locator('[data-phem-toast]'))->toHaveCount(0);
+
+        $page->reload();
+        self::assertSame('Phem Demo', $name->inputValue());
+    }
+
     public function testARenameShowsTheNewNameOnThePage(): void
     {
         $page = $this->visit('/p/WEB/settings', as: 'sam@example.com');

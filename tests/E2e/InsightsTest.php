@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\E2e;
 
+use App\Repository\{ProjectRepository, TaskRepository};
+use Doctrine\ORM\EntityManagerInterface;
+
 use function Playwright\Testing\expect;
 
 final class InsightsTest extends E2eTestCase
@@ -65,5 +68,32 @@ final class InsightsTest extends E2eTestCase
         $modal = $this->modal($page);
         expect($modal->getByLabel('Title'))->toHaveValue('Assignee combobox with server results');
         self::assertStringEndsWith('/p/PHEM/t/2', $page->url());
+    }
+
+    public function testTheInsightsCountTheOpenTasksPastTheirDueDate(): void
+    {
+        $page = $this->visit('/p/PHEM/insights', as: 'ana@example.com');
+        expect($page->getByText('0 open tasks are past the due date.'))->toBeVisible();
+
+        $this->due('-2 days');
+
+        try {
+            $page->reload();
+
+            expect($page->getByText('1 open task is past the due date.'))->toBeVisible();
+            self::assertSame(0, $page->getByText('0 open tasks are past the due date.')->count());
+        } finally {
+            $this->due(null);
+        }
+    }
+
+    /** Gives a due date to PHEM-4, an open task, on the server. */
+    private function due(?string $at): void
+    {
+        $container = static::getContainer();
+        $task = $container->get(TaskRepository::class)->getByNumber($container->get(ProjectRepository::class)->findOneBy(['key' => 'PHEM']), 4);
+        $task->setDueAt(null === $at ? null : new \DateTimeImmutable($at));
+
+        $container->get(EntityManagerInterface::class)->flush();
     }
 }

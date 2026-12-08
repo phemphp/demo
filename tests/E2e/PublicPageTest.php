@@ -65,6 +65,36 @@ final class PublicPageTest extends E2eTestCase
         expect($public->getByRole('heading', ['name' => 'Phem Demo Board', 'level' => 1]))->toBeVisible();
     }
 
+    public function testAColumnClosesAndTheNoteAboutTheCacheOpens(): void
+    {
+        $page = $this->visit('/public/PHEM');
+        $note = $page->getByText('The HTTP cache keeps this page, so it opens without PHP.');
+        $done = $page->getByRole('button', ['name' => 'Done ·']);
+        expect($note)->toBeHidden();
+        expect($page->getByRole('list', ['name' => 'Done'])->getByRole('listitem')->first())->toBeVisible();
+
+        $page->getByRole('button', ['name' => 'How this page is fast'])->click();
+        expect($note)->toBeVisible();
+
+        $done->click();
+
+        expect($done)->toHaveAttribute('aria-expanded', 'false');
+        expect($page->getByRole('list', ['name' => 'Done']))->toBeHidden();
+        // The other columns stay open.
+        expect($page->getByRole('list', ['name' => 'In progress'])->getByRole('listitem')->first())->toBeVisible();
+        self::assertSame('true', $page->getByRole('button', ['name' => 'In progress ·'])->getAttribute('aria-expanded'));
+    }
+
+    public function testASignInLinkTakesAGuestToTheSignInPage(): void
+    {
+        $page = $this->visit('/public/PHEM');
+
+        $page->getByRole('link', ['name' => 'Sign in'])->click();
+
+        expect($page->getByRole('heading', ['name' => 'Sign in']))->toBeVisible();
+        self::assertStringEndsWith('/login', $page->url());
+    }
+
     protected function tearDown(): void
     {
         // The other tests show the name of AppFixtures.

@@ -16,6 +16,33 @@ final class SecurityTest extends E2eTestCase
         self::assertSame(0, $page->getByRole('button', ['name' => 'Actions of WEB-1', 'exact' => true])->count());
     }
 
+    public function testAViewerCannotAddAFileOrAComment(): void
+    {
+        // Ana is a viewer of WEB.
+        $page = $this->visit('/p/WEB/t/2', as: 'ana@example.com');
+        expect($page->getByText('Read only', ['exact' => true]))->toBeVisible();
+
+        $page->getByRole('tab', ['name' => 'Files'])->click();
+        expect($page->getByText('No files yet.'))->toBeVisible();
+        expect($page->getByRole('button', ['name' => 'Upload']))->toHaveCount(0);
+
+        $page->getByRole('tab', ['name' => 'Comments'])->click();
+        expect($page->getByText('No comments yet.'))->toBeVisible();
+        expect($page->getByLabel('Add a comment'))->toHaveCount(0);
+        self::assertSame(0, $page->getByRole('button', ['name' => 'Comment', 'exact' => true])->count());
+    }
+
+    public function testAViewerSeesTheBoardAsReadOnly(): void
+    {
+        $page = $this->visit('/p/WEB', as: 'ana@example.com');
+        $card = $page->getByRole('listitem', ['name' => 'Search in the docs']);
+
+        expect($page->getByText('READ ONLY', ['exact' => true]))->toBeVisible();
+        // The cards are not parts of a sortable list.
+        expect($card)->not()->toHaveAttribute('data-phem-sortable-target', 'item');
+        self::assertSame(0, $page->locator('[data-controller="phem-sortable"]')->count());
+    }
+
     public function testTheServerRefusesAMoveOfAMemberWhoBecameAViewer(): void
     {
         $mo = $this->visit('/p/WEB', as: 'mo@example.com');

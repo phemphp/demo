@@ -66,4 +66,40 @@ final class QuickAddTest extends E2eTestCase
         expect($page->getByRole('heading', ['name' => 'Website', 'level' => 1]))->toBeVisible();
         self::assertSame(0, $page->getByRole('button', ['name' => 'New task'])->count());
     }
+
+    public function testAnEmptyTitleAddsNoTask(): void
+    {
+        $page = $this->visit('/p/PHEM', as: 'mo@example.com');
+        $todo = $page->getByRole('region', ['name' => 'To do', 'exact' => true]);
+        $cards = $page->getByRole('list', ['name' => 'To do', 'exact' => true])->getByRole('listitem');
+        $count = $cards->count();
+
+        $page->getByRole('button', ['name' => 'New task'])->click();
+        $dialog = $page->getByRole('dialog', ['name' => 'New task']);
+        expect($dialog->getByRole('combobox', ['name' => 'Column']))->toContainText('To do');
+        $dialog->getByRole('button', ['name' => 'Add task'])->click();
+
+        expect($page->locator('[data-phem-toast]'))->toContainText('Not added');
+        expect($page->locator('[data-phem-toast]'))->toContainText('Write a title for the task.');
+        // The copy of the new card goes away, and the column counts its tasks again.
+        expect($todo->locator('.task-card-pending'))->toHaveCount(0);
+        expect($todo->locator('[data-phem-optimistic-target^="count-"]'))->toHaveText((string) $count);
+        self::assertSame($count, $cards->count());
+    }
+
+    public function testCancelClosesTheDialogAndAddsNoTask(): void
+    {
+        $page = $this->visit('/p/PHEM', as: 'mo@example.com');
+        $cards = $page->getByRole('list', ['name' => 'To do', 'exact' => true])->getByRole('listitem');
+        $count = $cards->count();
+
+        $page->getByRole('button', ['name' => 'New task'])->click();
+        $dialog = $page->getByRole('dialog', ['name' => 'New task']);
+        $dialog->getByLabel('Title')->fill('A task that nobody adds');
+        $dialog->getByRole('button', ['name' => 'Cancel'])->click();
+
+        expect($dialog)->toBeHidden();
+        expect($page->locator('[data-phem-toast]'))->toHaveCount(0);
+        self::assertSame($count, $cards->count());
+    }
 }
