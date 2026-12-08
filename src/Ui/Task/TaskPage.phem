@@ -5,14 +5,15 @@ namespace App\Ui\Task;
 use App\Board\AttachmentStore;
 use App\Entity\{Attachment, Comment, Project, Task, User};
 use App\Repository\{AttachmentRepository, CommentRepository, TaskRepository};
-use App\Security\{CurrentUser, ProjectVoter, TaskAccess};
+use App\Security\{ProjectVoter, TaskVoter};
 use Phem\Attribute\{Broadcast, Component, Page, Path};
 use Phem\{Event, Node, Reply, ToastType};
 use Phem\Ui\{Tabs, ToastViewport};
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\RateLimit;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
 
 use function App\Ui\Common\BackToBoard;
 use function App\Ui\Layout\{AppShell, Document};
@@ -36,8 +37,6 @@ final class TaskPage
 
     public Task $task;
 
-    public User $user;
-
     public bool $canEdit = false;
 
     public bool $modal = false;
@@ -48,8 +47,7 @@ final class TaskPage
     public int $comments = 0;
 
     public function __construct(
-        private readonly CurrentUser $currentUser,
-        private readonly TaskAccess $access,
+        private readonly Security $security,
         private readonly TaskRepository $tasks,
         private readonly AttachmentRepository $repository,
         private readonly CommentRepository $commentRepository,
@@ -60,18 +58,16 @@ final class TaskPage
 
     public function mount(): void
     {
-        $this->user = $this->currentUser->get();
         $this->task = $this->tasks->getByNumber($this->project, $this->number);
-        $this->canEdit = $this->access->canEdit($this->task);
+        $this->canEdit = $this->security->isGranted(TaskVoter::EDIT, $this->task);
         $this->modal = $this->requests->getMainRequest()?->headers->has('X-Phem-Modal') ?? false;
         $this->attachments = $this->repository->findForTask($this->task);
         $this->comments = $this->commentRepository->countForTask($this->task);
     }
 
-    public function upload(Event $e, Reply $reply): void
+    #[IsGranted(TaskVoter::EDIT, subject: 'task')]
+    public function upload(Event $e, Reply $reply, #[CurrentUser] User $user): void
     {
-        $this->access->denyUnlessEditable($this->task);
-
         $files = $this->store->uploaded($e->files);
 
         if ([] === $files) {
@@ -80,7 +76,7 @@ final class TaskPage
             return;
         }
 
-        $errors = $this->store->addAll($this->task, $files, $this->user);
+        $errors = $this->store->addAll($this->task, $files, $user);
 
         $reply->clearFiles();
         $this->attachments = $this->repository->findForTask($this->task);
@@ -96,10 +92,9 @@ final class TaskPage
         }
     }
 
+    #[IsGranted(TaskVoter::EDIT, subject: 'task')]
     public function remove(Attachment $attachment, Reply $reply): void
     {
-        $this->access->denyUnlessEditable($this->task);
-
         $this->store->removeFrom($this->task, $attachment);
         $this->attachments = $this->repository->findForTask($this->task);
 
@@ -127,7 +122,7 @@ final class TaskPage
         }
 
         return (
-            <AppShell title={{ title }} user={{ user }} project={{ project }} docs={{ docs }}>
+            <AppShell title={{ title }} project={{ project }} docs={{ docs }}>
                 <BackToBoard project={{ project }} />
                 <div className="border-4 border-ink bg-card p-5 shadow-hard sm:p-8">
                     <TaskSheet task={{ task }} canEdit={{ canEdit }} attachments={{ attachments }} comments={{ comments }} onUpload={{ upload }} onRemove={{ remove }} />

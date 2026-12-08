@@ -2,14 +2,15 @@
 
 namespace App\Ui\Task;
 
-use App\Board\{BoardNotifier, TaskDraft, TaskEditor};
+use App\Board\{TaskDraft, TaskEditor};
 use App\Entity\{Label, Task, User};
 use App\Repository\UserRepository;
-use App\Security\{CurrentUser, TaskAccess};
-use App\Ui\Board\BoardPage;
+use App\Security\TaskVoter;
+use App\Ui\Board\{BoardNotifier, BoardPage};
 use Phem\Attribute\{Component, Prop, State, Validated};
 use Phem\{Bound, Event, Node, RedirectTo, Reply, ToastType, Validation};
 use Phem\Ui\{Button, Combobox, Field, Slider};
+use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
 use Symfony\Component\Validator\Constraints as Assert;
 
 use function Phem\Ui\{ComboboxActions, ComboboxChip, ComboboxChipRemove, ComboboxChips, ComboboxClear, ComboboxEmpty, ComboboxInput, ComboboxInputGroup, ComboboxItem, ComboboxItemIndicator, ComboboxLabel, ComboboxList, ComboboxPopup, ComboboxStatus, ComboboxTrigger, FieldControl, FieldLabel, NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput, NumberFieldScrubArea, SliderControl, SliderIndicator, SliderLabel, SliderThumb, SliderTrack, SliderValue};
@@ -31,8 +32,6 @@ final class TaskForm
     #[State] public string $query = '';
 
     public function __construct(
-        private readonly CurrentUser $currentUser,
-        private readonly TaskAccess $access,
         private readonly UserRepository $users,
         private readonly TaskEditor $editor,
         private readonly BoardNotifier $notifier,
@@ -58,13 +57,9 @@ final class TaskForm
      * Saves the draft and goes back to the board: in the modal, the redirect to the page under it
      * closes the modal.
      */
-    #[Validated]
-    public function save(Reply $reply): ?RedirectTo
+    #[IsGranted(TaskVoter::EDIT, subject: 'task'), Validated]
+    public function save(Reply $reply, #[CurrentUser] User $user): ?RedirectTo
     {
-        $this->access->denyUnlessEditable($this->task);
-
-        $user = $this->currentUser->get();
-
         try {
             $this->editor->save($this->task, $this->draft, $user);
         } catch (\InvalidArgumentException) {

@@ -15,11 +15,12 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 final class ProjectVoter extends Voter
 {
     public const VIEW = 'PROJECT_VIEW';
+    public const EDIT = 'PROJECT_EDIT';
     public const ADMIN = 'PROJECT_ADMIN';
 
     protected function supports(string $attribute, mixed $subject): bool
     {
-        return \in_array($attribute, [self::VIEW, self::ADMIN], true) && $subject instanceof Project;
+        return \in_array($attribute, [self::VIEW, self::EDIT, self::ADMIN], true) && $subject instanceof Project;
     }
 
     protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
@@ -34,6 +35,7 @@ final class ProjectVoter extends Voter
 
         return match ($attribute) {
             self::ADMIN => Role::Admin === $role,
+            self::EDIT => $role?->canEditTasks() ?? false,
             default => null !== $role,
         };
     }

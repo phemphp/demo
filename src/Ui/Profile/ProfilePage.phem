@@ -2,8 +2,6 @@
 
 namespace App\Ui\Profile;
 
-use App\Entity\User;
-use App\Security\CurrentUser;
 use Phem\Attribute\Page;
 use Phem\Node;
 use Phem\Ui\SwitchRoot;
@@ -16,18 +14,6 @@ use function Phem\Ui\{Avatar, AvatarFallback, AvatarImage, SwitchThumb};
 #[Page('/me'), IsGranted('ROLE_USER')]
 final class ProfilePage
 {
-    public User $user;
-
-    public function __construct(
-        private readonly CurrentUser $currentUser,
-    ) {
-    }
-
-    public function mount(): void
-    {
-        $this->user = $this->currentUser->get();
-    }
-
     public function render(): Node
     {
         $docs = [
@@ -36,15 +22,15 @@ final class ProfilePage
         ];
 
         return (
-            <AppShell title="Profile" user={{ user }} docs={{ docs }}>
+            <AppShell title="Profile" docs={{ docs }}>
                 <div className="flex flex-wrap items-center gap-6">
                     <Avatar className="size-24 rounded-none border-4 border-ink bg-board text-coal">
-                        {% if user.avatarUrl %}
-                            <AvatarImage src={{ user.avatarUrl }} alt="" />
+                        {% if app.user.avatarUrl %}
+                            <AvatarImage src={{ app.user.avatarUrl }} alt="" />
                         {% endif %}
-                        <AvatarFallback className="font-display text-3xl">{{ user.initials }}</AvatarFallback>
+                        <AvatarFallback className="font-display text-3xl">{{ app.user.initials }}</AvatarFallback>
                     </Avatar>
-                    <PageTitle title={{ user.name }} className="min-w-0">{{ user.email }}</PageTitle>
+                    <PageTitle title={{ app.user.name }} className="min-w-0">{{ app.user.email }}</PageTitle>
                 </div>
                 <section aria-labelledby="appearance" className="flex max-w-3xl flex-col gap-6 border-4 border-ink bg-card p-6 shadow-hard">
                     <div className="flex flex-col gap-1">

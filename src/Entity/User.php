@@ -5,13 +5,16 @@ namespace App\Entity;
 use App\Repository\UserRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Scheb\TwoFactorBundle\Model\Totp\TotpConfiguration;
+use Scheb\TwoFactorBundle\Model\Totp\TotpConfigurationInterface;
+use Scheb\TwoFactorBundle\Model\Totp\TwoFactorInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
 #[ORM\Table(name: '`user`')]
 #[ORM\UniqueConstraint(name: 'uniq_user_email', fields: ['email'])]
-class User implements UserInterface, PasswordAuthenticatedUserInterface
+class User implements UserInterface, PasswordAuthenticatedUserInterface, TwoFactorInterface
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
@@ -37,10 +40,6 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     /** The base32 secret of the authenticator app, for the code of the second step of the sign-in. */
     #[ORM\Column(length: 64, nullable: true)]
     private ?string $totpSecret = null;
-
-    /** The time step of the last code that signed the user in: a code works one time only. */
-    #[ORM\Column(nullable: true)]
-    private ?int $totpLastStep = null;
 
     public function __construct(
         string $email,
@@ -96,20 +95,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->totpSecret = $totpSecret;
     }
 
-    /**
-     * Uses the code of a time step to sign in.
-     *
-     * @return bool false when a code of this step or of a later step signed the user in already
-     */
-    public function useTotpStep(int $step): bool
+    public function isTotpAuthenticationEnabled(): bool
     {
-        if (null !== $this->totpLastStep && $step <= $this->totpLastStep) {
-            return false;
-        }
+        return null !== $this->totpSecret;
+    }
 
-        $this->totpLastStep = $step;
+    public function getTotpAuthenticationUsername(): string
+    {
+        return $this->email;
+    }
 
-        return true;
+    public function getTotpAuthenticationConfiguration(): ?TotpConfigurationInterface
+    {
+        // The defaults of the authenticator apps: 6 digits, a new code each 30 seconds.
+        return null === $this->totpSecret ? null : new TotpConfiguration($this->totpSecret, TotpConfiguration::ALGORITHM_SHA1, 30, 6);
     }
 
     public function getUserIdentifier(): string

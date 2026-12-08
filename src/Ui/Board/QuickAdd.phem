@@ -3,11 +3,12 @@
 namespace App\Ui\Board;
 
 use App\Board\TaskCreator;
-use App\Entity\{Column, Project};
-use App\Security\{CurrentUser, TaskAccess};
+use App\Entity\{Column, Project, User};
+use App\Security\ProjectVoter;
 use Phem\Attribute\{Component, Prop, State};
 use Phem\{Node, Reply, ToastType};
 use Phem\Ui\{Button, Dialog, Select, Tooltip};
+use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
 
 use function App\Ui\Common\SelectOption;
 use function Phem\Ui\{DialogClose, DialogPopup, DialogTitle, SelectIcon, SelectLabel, SelectList, SelectPopup, SelectTrigger, SelectValue, TooltipPopup, TooltipTrigger};
@@ -27,17 +28,14 @@ final class QuickAdd
     #[State] public string $column = '';
 
     public function __construct(
-        private readonly CurrentUser $currentUser,
-        private readonly TaskAccess $access,
         private readonly TaskCreator $creator,
     ) {
     }
 
-    public function add(Reply $reply): void
+    #[IsGranted(ProjectVoter::EDIT, subject: 'project')]
+    public function add(Reply $reply, #[CurrentUser] User $user): void
     {
-        $this->access->denyUnlessCanAddTasks($this->project);
-
-        $task = $this->creator->add($this->project, $this->column, $this->title, $this->currentUser->get());
+        $task = $this->creator->add($this->project, $this->column, $this->title, $user);
 
         if (null === $task) {
             $reply->toast('Write a title for the task.', ToastType::Warning, title: 'Not added');

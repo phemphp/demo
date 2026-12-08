@@ -2,7 +2,7 @@
 
 namespace App\Ui\Layout;
 
-use App\Entity\{Project, User};
+use App\Entity\Project;
 use App\Ui\Activity\ActivityPage;
 use App\Ui\HomePage;
 use App\Ui\Insights\InsightsPage;
@@ -21,7 +21,7 @@ use function Phem\Ui\{Avatar, AvatarFallback, AvatarImage, MenuGroup, MenuGroupL
  * @param array<string, string> $docs    what the screen does => the key of the Phem doc about it
  */
 #[Component]
-function AppShell(string $title, User $user, Html $children, ?Project $project = null, string $current = '', array $docs = []): Node
+function AppShell(string $title, Html $children, ?Project $project = null, string $current = '', array $docs = []): Node
 {
     return (
         <Document title={{ title }}>
@@ -37,7 +37,7 @@ function AppShell(string $title, User $user, Html $children, ?Project $project =
                             <DocLink docs={{ docs }} />
                         {% endif %}
                         <ThemeToggle />
-                        <AccountMenu user={{ user }} />
+                        <AccountMenu />
                     </div>
                 </header>
                 <main className="flex flex-col gap-7">{{ children }}</main>
@@ -78,27 +78,27 @@ function AppMenu(?Project $project, string $current): Node
 }
 
 #[Component]
-function AccountMenu(User $user): Node
+function AccountMenu(): Node
 {
     return (
         <Menubar aria-label="Account" className="app-menubar">
             <Menu sideOffset={{ 8 }} align="end" openOnHover>
-                <MenuTrigger aria-label="Account of {{ user.name }}" className="size-11 p-0">
+                <MenuTrigger aria-label="Account of {{ app.user.name }}" className="size-11 p-0">
                     <Avatar className="size-full rounded-none border-3 border-ink bg-board text-coal">
-                        {% if user.avatarUrl %}
-                            <AvatarImage src={{ user.avatarUrl }} alt="" />
+                        {% if app.user.avatarUrl %}
+                            <AvatarImage src={{ app.user.avatarUrl }} alt="" />
                         {% endif %}
-                        <AvatarFallback className="font-display">{{ user.initials }}</AvatarFallback>
+                        <AvatarFallback className="font-display">{{ app.user.initials }}</AvatarFallback>
                     </Avatar>
                 </MenuTrigger>
                 <MenuPopup>
                     <MenuGroup>
-                        <MenuGroupLabel>{{ user.name }}</MenuGroupLabel>
-                        <MenuItem disabled>{{ user.email }}</MenuItem>
+                        <MenuGroupLabel>{{ app.user.name }}</MenuGroupLabel>
+                        <MenuItem disabled>{{ app.user.email }}</MenuItem>
                     </MenuGroup>
                     <MenuSeparator />
                     <MenuLinkItem href={{ path(ProfilePage) }}>Profile</MenuLinkItem>
-                    <MenuLinkItem href="/logout" phem:prefetch={{ false }}>Sign out</MenuLinkItem>
+                    <MenuLinkItem href={{ logout_path() }} phem:prefetch={{ false }}>Sign out</MenuLinkItem>
                 </MenuPopup>
             </Menu>
         </Menubar>

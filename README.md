@@ -56,7 +56,7 @@ Run PHP, Composer and the console in the containers, not on the host.
 | `src/Ui/` | The pages and the components (`.phem` files), one folder for each area |
 | `src/Board/` | The services that change and read the boards |
 | `src/Entity/`, `src/Repository/` | The Doctrine entities and their repositories |
-| `src/Security/` | The sign-in, the voters and the codes of the authenticator app |
+| `src/Security/` | The voters and the signed-in user |
 | `src/DataFixtures/AppFixtures.php` | The demo data |
 | `assets/styles/app.css` | The design system, on Tailwind CSS v4 |
 | `config/packages/phem.yaml` | The Phem configuration |

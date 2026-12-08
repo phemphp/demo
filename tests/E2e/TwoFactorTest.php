@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\E2e;
 
 use App\DataFixtures\AppFixtures;
-use App\Repository\UserRepository;
-use App\Security\Totp;
+use OTPHP\TOTP;
 use Playwright\Page\PageInterface;
 
 use function Playwright\Testing\expect;
@@ -15,10 +14,9 @@ final class TwoFactorTest extends E2eTestCase
 {
     protected function tearDown(): void
     {
-        // Sam signs in and enters codes more often than the limits of a minute allow.
-        $limiter = static::getContainer()->get('limiter.login');
-        $limiter->create('login~sam@example.com')->reset();
-        $limiter->create('code~'.static::getContainer()->get(UserRepository::class)->findOneBy(['email' => 'sam@example.com'])->getId())->reset();
+        // The wrong codes and the used codes of a test do not count in the next test.
+        static::getContainer()->get('cache.rate_limiter')->clear();
+        static::getContainer()->get('cache.app')->clear();
 
         parent::tearDown();
     }
@@ -44,38 +42,38 @@ final class TwoFactorTest extends E2eTestCase
         self::assertMatchesRegularExpression('/the app of Sam Rivera shows \d{6} now/', $this->text($page->getByText('This is a demo')));
     }
 
-    public function testFiveWrongCodesNeedThePasswordAgain(): void
+    public function testTheSixthCodeInAMinuteWaits(): void
     {
         $page = $this->signInAsSam(newBrowser: true);
 
         for ($try = 1; $try <= 5; ++$try) {
             $this->enterCode($page, $this->wrongCode());
+            expect($page->getByRole('alert'))->toHaveText('The code is not correct. Enter the code that the app shows now.');
         }
 
-        expect($page->getByRole('heading', ['name' => 'Sign in']))->toBeVisible();
-        expect($page->getByRole('alert'))->toHaveText('Too many wrong codes. Sign in with your password again.');
-        self::assertStringEndsWith('/login', $page->url());
+        // The right code waits too.
+        $this->enterCode($page, $this->code());
 
-        // The page of the code does not come back: the user gives the password again.
-        $page->goto(preg_replace('#/login$#', '/login/2fa', $page->url()));
-        expect($page->getByRole('heading', ['name' => 'Sign in']))->toBeVisible();
-        expect($page->getByRole('alert'))->toHaveCount(0);
-        self::assertStringEndsWith('/login', $page->url());
+        expect($page->getByRole('alert'))->toHaveText('Too many tries. Wait a minute and try again.');
+        self::assertStringEndsWith('/login/2fa', $page->url());
     }
 
     public function testANewSignInDoesNotGiveMoreCodesInTheSameMinute(): void
     {
         $page = $this->signInAsSam(newBrowser: true);
 
-        for ($try = 1; $try <= 5; ++$try) {
+        for ($try = 1; $try <= 4; ++$try) {
             $this->enterCode($page, $this->wrongCode());
         }
 
-        // The password again, in a new session: the code tries are counted for the user.
+        // The right password again, in a new session: the tries of the code stay counted.
         $page = $this->signInAsSam(newBrowser: true);
+        $this->enterCode($page, $this->wrongCode());
+        expect($page->getByRole('alert'))->toHaveText('The code is not correct. Enter the code that the app shows now.');
+
         $this->enterCode($page, $this->code());
 
-        expect($page->locator('[data-phem-toast]'))->toContainText('Too many tries. Wait a minute and try again.');
+        expect($page->getByRole('alert'))->toHaveText('Too many tries. Wait a minute and try again.');
         self::assertStringEndsWith('/login/2fa', $page->url());
     }
 
@@ -87,10 +85,25 @@ final class TwoFactorTest extends E2eTestCase
         self::assertStringEndsWith('/login', $page->url());
     }
 
+    public function testAUserWhoWaitsForTheCodeOpensNoPrivatePage(): void
+    {
+        $page = $this->signInAsSam(newBrowser: true);
+
+        $page->goto('http://localhost:8000/projects');
+
+        expect($page->getByRole('heading', ['name' => 'Enter the code']))->toBeVisible();
+        self::assertStringEndsWith('/login/2fa', $page->url());
+
+        // The login page stays open, to sign in as another user.
+        $page->getByRole('link', ['name' => 'Sign in as another user'])->click();
+
+        expect($page->getByRole('heading', ['name' => 'Sign in']))->toBeVisible();
+        self::assertStringEndsWith('/login', $page->url());
+    }
+
     public function testACodeSignsInOneTimeOnly(): void
     {
-        // The code of the next step: no other test used it.
-        $code = $this->code(1);
+        $code = $this->code();
 
         $page = $this->signInAsSam(newBrowser: true);
         $this->enterCode($page, $code);
@@ -122,16 +135,21 @@ final class TwoFactorTest extends E2eTestCase
         $page->locator('#code-1')->click();
         $page->keyboard()->type($code);
 
-        // The answer of each try, before the next try: the error of a wrong code does not change.
-        $page->waitForResponse('**/login/2fa**', ['action' => "document.querySelector('button[type=submit]').click()"]);
+        // The next page, before the next step: Turbo puts a new body in the page after the answer.
+        $page->evaluate("document.body.dataset.sent = '1'");
+        $page->getByRole('button', ['name' => 'Verify'])->click();
+        $page->waitForSelector('body:not([data-sent])');
     }
 
+    /**
+     * @param int $offset 0 for the code of now, -1 for the code of the 30 seconds before
+     */
     private function code(int $offset = 0): string
     {
-        return static::getContainer()->get(Totp::class)->code(AppFixtures::SAM_TOTP_SECRET, $offset);
+        return TOTP::createFromSecret(AppFixtures::SAM_TOTP_SECRET)->at(time() + 30 * $offset);
     }
 
-    /** A code that is not the code of the step before, of now or of the step after. */
+    /** A code that is not the code of the 30 seconds before, of now or of the 30 seconds after. */
     private function wrongCode(): string
     {
         $codes = array_map($this->code(...), [-1, 0, 1, 2]);

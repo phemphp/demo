@@ -42,7 +42,7 @@ final class DocLinkTest extends E2eTestCase
         $page->getByRole('button', ['name' => 'How this works'])->click();
 
         $popup = $page->locator('[data-slot="popover-popup"]');
-        expect($popup->getByRole('link', ['name' => 'The limit on the sign-in tries']))->toHaveAttribute('href', 'https://phem.dev/security/#rate-limit-events');
+        expect($popup->getByRole('link', ['name' => 'A redirect before the page renders']))->toHaveAttribute('href', 'https://phem.dev/pages/#redirect-before-a-page-renders');
         self::assertSame(0, $popup->getByRole('link', ['name' => 'A task in a modal'])->count());
     }
 }

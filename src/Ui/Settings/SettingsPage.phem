@@ -2,8 +2,8 @@
 
 namespace App\Ui\Settings;
 
-use App\Entity\{Project, User};
-use App\Security\{CurrentUser, ProjectVoter};
+use App\Entity\Project;
+use App\Security\ProjectVoter;
 use Phem\Attribute\{Page, Path};
 use Phem\Node;
 use Phem\Ui\ToastViewport;
@@ -19,19 +19,15 @@ final class SettingsPage
 {
     #[Path] public Project $project;
 
-    public User $user;
-
     public bool $admin = false;
 
     public function __construct(
-        private readonly CurrentUser $currentUser,
         private readonly Security $security,
     ) {
     }
 
     public function mount(): void
     {
-        $this->user = $this->currentUser->get();
         $this->admin = $this->security->isGranted(ProjectVoter::ADMIN, $this->project);
     }
 
@@ -44,7 +40,7 @@ final class SettingsPage
         ];
 
         return (
-            <AppShell title="Settings · {{ project.name }}" user={{ user }} project={{ project }} current="settings" docs={{ docs }}>
+            <AppShell title="Settings · {{ project.name }}" project={{ project }} current="settings" docs={{ docs }}>
                 <BackToBoard project={{ project }} />
                 <PageTitle title="Settings">
                     {{ admin ? 'How ' ~ project.name ~ ' works for its members.' : 'Only the admins of ' ~ project.name ~ ' can change these settings.' }}

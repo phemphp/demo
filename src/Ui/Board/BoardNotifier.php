@@ -1,9 +1,8 @@
 <?php
 
-namespace App\Board;
+namespace App\Ui\Board;
 
 use App\Entity\{Task, User};
-use App\Ui\Board\BoardPage;
 use Phem\Stream\Streams;
 
 /**

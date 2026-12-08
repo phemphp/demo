@@ -19,9 +19,22 @@ security:
             lazy: true
             provider: app_users
             user_checker_on_refresh: true
-            # The login page signs the user in from its submit handler, with Security::login().
-            custom_authenticator: App\Security\LoginAuthenticator
-            entry_point: App\Security\LoginAuthenticator
+            # The login page is UI only: its form posts to check_path, and the firewall signs the
+            # user in. check_path is not the path of the page: a POST to the page is a Phem event.
+            form_login:
+                login_path: /login
+                check_path: login_check
+                enable_csrf: true
+                default_target_path: /projects
+            # A user with an authenticator app gives its code after the password.
+            two_factor:
+                auth_form_path: /login/2fa
+                check_path: 2fa_login_check
+                enable_csrf: true
+                default_target_path: /projects
+            # The tries of the password and of the code, for one email.
+            login_throttling:
+                limiter: App\Security\LoginLimiter
             # Phem clears the history of every tab at logout, so Back does not show private pages.
             logout:
                 path: /logout
@@ -29,9 +42,14 @@ security:
 
     # Note: Only the *first* matching rule is applied
     access_control:
-        # The pages protect themselves with #[IsGranted].
+        # The pages protect themselves with #[IsGranted]. These rules name the paths that read no
+        # session, and the paths that stay open while a sign-in waits for its code: each other
+        # path sends such a user to the page of the code.
         # The browser fetches the icons and the offline page of the PWA without the cookies.
         - { path: ^/(manifest\.webmanifest|sw\.js|offline)$, roles: PUBLIC_ACCESS }
+        # The HTTP cache keeps the home page and the public boards.
+        - { path: ^/($|public/), roles: PUBLIC_ACCESS }
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
 
 when@test:
     security:

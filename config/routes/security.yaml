@@ -2,3 +2,8 @@
 _security:
     resource: security.route_loader
     type: service
+
+# The firewall answers this path: it checks the password of the login page (LoginPage).
+login_check:
+    path: /login/check
+    methods: POST

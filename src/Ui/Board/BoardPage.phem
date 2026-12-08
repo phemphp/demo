@@ -4,10 +4,11 @@ namespace App\Ui\Board;
 
 use App\Board\TaskFilter;
 use App\Entity\{Label, Project, Task};
-use App\Security\{ProjectVoter, TaskAccess};
+use App\Security\ProjectVoter;
 use Phem\Attribute\{Broadcast, Page, Path, State, Url};
 use Phem\Node;
 use Phem\Ui\{Select, ToggleGroup, Toolbar};
+use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\RateLimit;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
@@ -37,13 +38,13 @@ final class BoardPage
     /** Whether the user can add tasks: the server checks it again in each add. */
     #[State] public bool $canAdd = false;
 
-    public function __construct(private readonly TaskAccess $access)
+    public function __construct(private readonly Security $security)
     {
     }
 
     public function mount(): void
     {
-        $this->canAdd = $this->access->canAddTasks($this->project);
+        $this->canAdd = $this->security->isGranted(ProjectVoter::EDIT, $this->project);
     }
 
     /**
@@ -79,7 +80,7 @@ final class BoardPage
         ];
 
         return (
-            <AppShell title={{ project.name }} user={{ app.user }} project={{ project }} docs={{ docs }}>
+            <AppShell title={{ project.name }} project={{ project }} docs={{ docs }}>
                 <Board project={{ project }} filter={{ filter }}>
                     <div role="search" aria-label="Filter the tasks" className="flex flex-wrap items-center gap-3">
                         <label className="board-search">

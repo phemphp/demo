@@ -25,9 +25,4 @@ final class CurrentUser
 
         return $user;
     }
-
-    public function isSignedIn(): bool
-    {
-        return $this->security->getUser() instanceof User;
-    }
 }

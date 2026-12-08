@@ -3,12 +3,12 @@
 namespace App\Ui\Projects;
 
 use App\Board\ProjectCreator;
-use App\Security\CurrentUser;
+use App\Entity\User;
 use App\Ui\Board\BoardPage;
 use Phem\Attribute\{Component, State, Transactional, Validated};
 use Phem\{Node, RedirectTo, Reply, ToastType, Validation};
 use Phem\Ui\{Button, Dialog, Field};
-use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
 use Symfony\Component\Validator\Constraints as Assert;
 
 use function Phem\Ui\{DialogClose, DialogPopup, DialogTitle, FieldControl, FieldDescription, FieldLabel};
@@ -34,13 +34,12 @@ final class NewProject
     #[State] public Validation $validation;
 
     public function __construct(
-        private readonly CurrentUser $currentUser,
         private readonly ProjectCreator $creator,
     ) {
     }
 
     #[IsGranted('ROLE_USER'), Transactional, Validated]
-    public function create(Reply $reply): ?RedirectTo
+    public function create(Reply $reply, #[CurrentUser] User $user): ?RedirectTo
     {
         if ($this->creator->hasKey($this->projectKey)) {
             $this->validation = $this->validation->withError('projectKey', 'Another project has this key.');
@@ -48,7 +47,7 @@ final class NewProject
             return null;
         }
 
-        $project = $this->creator->create($this->projectKey, $this->name, $this->description, $this->currentUser->get());
+        $project = $this->creator->create($this->projectKey, $this->name, $this->description, $user);
 
         $reply->toast('You are the admin of the project.', ToastType::Success, title: $project->getName().' created');
 

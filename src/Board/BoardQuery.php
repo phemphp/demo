@@ -41,9 +41,9 @@ final class BoardQuery
         return [] === $shown ? \count($all) : (int) array_search(end($shown), $all, true) + 1;
     }
 
-    public function task(int $id): ?Task
+    public function task(Project $project, int $id): ?Task
     {
-        return $this->tasks->find($id);
+        return $this->tasks->findOneBy(['id' => $id, 'project' => $project]);
     }
 
     public function column(Project $project, int $id): ?Column

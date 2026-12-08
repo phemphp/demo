@@ -3,12 +3,12 @@
 namespace App\Ui\Settings;
 
 use App\Board\ProjectSettings;
-use App\Entity\Project;
+use App\Entity\{Project, User};
 use App\Repository\TaskRepository;
-use App\Security\{CurrentUser, ProjectVoter};
+use App\Security\ProjectVoter;
 use Phem\Attribute\{Component, Prop, Transactional};
 use Phem\{Node, Reply, ToastType};
-use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
 
 use function App\Ui\Common\ConfirmPopup;
 use function Phem\Ui\{AlertDialog, AlertDialogTrigger};
@@ -25,7 +25,6 @@ final class DangerZone
     public function __construct(
         private readonly ProjectSettings $settings,
         private readonly TaskRepository $tasks,
-        private readonly CurrentUser $currentUser,
     ) {
     }
 
@@ -38,9 +37,9 @@ final class DangerZone
     }
 
     #[IsGranted(ProjectVoter::ADMIN, subject: 'project'), Transactional]
-    public function archiveDone(Reply $reply): void
+    public function archiveDone(Reply $reply, #[CurrentUser] User $user): void
     {
-        $count = $this->settings->archiveDone($this->project, $this->currentUser->get());
+        $count = $this->settings->archiveDone($this->project, $user);
 
         $reply->toast(\sprintf('%d %s left the board.', $count, 1 === $count ? 'task' : 'tasks'), ToastType::Success, title: $this->column.' is empty');
     }

@@ -3,14 +3,14 @@
 namespace App\Ui\Auth;
 
 use App\Repository\UserRepository;
-use App\Security\{CurrentUser, PasswordLogin, PendingSignIn};
 use App\Ui\HomePage;
 use App\Ui\Projects\ProjectsPage;
 use Phem\Attribute\{Component, Page, State};
-use Phem\{Event, Node, RedirectTo};
+use Phem\{Node, RedirectTo};
 use Phem\Ui\{Field, Fieldset};
-use Symfony\Component\HttpFoundation\{Request, RequestStack};
-use Symfony\Component\HttpKernel\Attribute\RateLimit;
+use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\Security\Core\Exception\TooManyLoginAttemptsAuthenticationException;
+use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
 
 use function App\Ui\Common\Sticker;
 use function Phem\Ui\{FieldControl, FieldError, FieldLabel, FieldsetLegend};
@@ -21,9 +21,6 @@ final class LoginPage
     /** The password of each user of AppFixtures. */
     private const string DEMO_PASSWORD = 'phem-demo';
 
-    /** The flash type of an error that another page gives to this page. */
-    public const string ERROR = 'login_error';
-
     #[State] public string $email = '';
     #[State] public ?string $error = null;
 
@@ -32,26 +29,31 @@ final class LoginPage
 
     public function __construct(
         private readonly UserRepository $users,
-        private readonly CurrentUser $currentUser,
-        private readonly PasswordLogin $login,
-        private readonly PendingSignIn $pending,
-        private readonly RequestStack $requests,
+        private readonly Security $security,
+        private readonly AuthenticationUtils $authentication,
     ) {
     }
 
     public function mount(): ?RedirectTo
     {
-        if ($this->currentUser->isSignedIn()) {
+        // A user who must still give the code has no role yet.
+        if ($this->security->isGranted('ROLE_USER')) {
             return new RedirectTo(ProjectsPage::class);
         }
 
-        $this->error = $this->requests->getSession()->getFlashBag()->get(self::ERROR)[0] ?? null;
+        // The same message for an unknown email and a wrong password.
+        $error = $this->authentication->getLastAuthenticationError();
+        $this->error = match (true) {
+            null === $error => null,
+            $error instanceof TooManyLoginAttemptsAuthenticationException => 'Too many sign-in tries. Wait a minute and try again.',
+            default => 'The email or the password is not correct.',
+        };
 
         foreach ($this->users->findBy([], ['name' => 'ASC']) as $user) {
             $this->demoUsers[] = ['email' => $user->getEmail(), 'name' => $user->getName(), 'initials' => $user->getInitials()];
         }
 
-        $this->email = $this->demoUsers[0]['email'] ?? '';
+        $this->email = $this->authentication->getLastUsername() ?: ($this->demoUsers[0]['email'] ?? '');
 
         return null;
     }
@@ -62,68 +64,35 @@ final class LoginPage
         $this->error = null;
     }
 
-    // The tries for one email, from any IP: a guess of a password cannot change IPs, and one
-    // client cannot stop the others. The bound email field gives `email` its value first, and the
-    // password is checked for this email only, not for the `email` of the form.
-    #[RateLimit('login', key: static function (array $args, ?Request $request, self $page): string { return 'login~'.mb_strtolower(trim($page->email)); })]
-    public function logIn(Event $e): ?RedirectTo
-    {
-        $this->email = trim($this->email);
-        $password = (string) ($e->form['password'] ?? '');
-
-        // A new try with the password ends a sign-in that waits for its code.
-        $this->pending->finish();
-        $user = $this->login->check($this->email, $password);
-
-        // The same message for an unknown email and a wrong password.
-        if (null === $user) {
-            $this->error = 'The email or the password is not correct.';
-
-            return null;
-        }
-
-        // A user with an authenticator app gives its code first.
-        if (null !== $user->getTotpSecret()) {
-            $this->pending->start($user);
-
-            return new RedirectTo(TwoFactorPage::class);
-        }
-
-        $this->login->logIn($user);
-
-        return new RedirectTo(ProjectsPage::class);
-    }
-
     public function render(): Node
     {
         $password = [] === $this->demoUsers ? null : self::DEMO_PASSWORD;
 
         $docs = [
             'The fields that the browser validates' => 'controllers#validate-a-field-in-the-browser',
-            'The limit on the sign-in tries' => 'security#rate-limit-events',
-            'A redirect after a handler' => 'events#redirect-after-a-handler',
+            'A redirect before the page renders' => 'pages#redirect-before-a-page-renders',
             'The history that a sign-out clears' => 'security#clear-the-history-at-logout',
         ];
 
         return (
-            <AuthLayout title="Sign in" docs={{ docs }} rateLimited="Too many sign-in tries. Wait a minute and try again.">
+            <AuthLayout title="Sign in" docs={{ docs }}>
                 <div className="flex items-center gap-4">
                     <h1 className="m-0 font-display text-[clamp(36px,8vw,52px)] leading-none"><a href={{ path(HomePage) }} className="no-underline">TASKS MANAGER</a></h1>
                     <Sticker className="-rotate-4">DEMO</Sticker>
                 </div>
-                <AuthCard heading="SIGN IN" submit="Sign in" errorId="login-error" error={{ error }} onSubmit={{ logIn }}>
+                <AuthCard heading="SIGN IN" submit="Sign in" action={{ path('login_check') }} csrf="authenticate" errorId="login-error" error={{ error }}>
                     {% if demoUsers %}
                         <DemoUsers users={{ demoUsers }} chosen={{ email }} onChoose={{ chooseUser }} />
                     {% endif %}
                     <Field id="email" className="max-w-none">
                         <FieldLabel>Email</FieldLabel>
-                        <FieldControl type="email" name="email" autocomplete="username" required phem:bind={{ email }} aria-describedby={{ error ? 'login-error' : null }} />
+                        <FieldControl type="email" name="_username" autocomplete="username" required phem:bind={{ email }} aria-describedby={{ error ? 'login-error' : null }} />
                         <FieldError match="valueMissing">Enter your email.</FieldError>
                         <FieldError match="typeMismatch">Enter an email address.</FieldError>
                     </Field>
                     <Field id="password" className="max-w-none">
                         <FieldLabel>Password</FieldLabel>
-                        <FieldControl type="password" name="password" autocomplete="current-password" required defaultValue={{ password }} aria-describedby={{ error ? 'login-error' : null }} />
+                        <FieldControl type="password" name="_password" autocomplete="current-password" required defaultValue={{ password }} aria-describedby={{ error ? 'login-error' : null }} />
                         <FieldError match="valueMissing">Enter your password.</FieldError>
                     </Field>
                 </AuthCard>

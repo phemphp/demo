@@ -41,7 +41,7 @@ final class ProjectsPage
         ];
 
         return (
-            <AppShell title="Projects" user={{ user }} docs={{ docs }}>
+            <AppShell title="Projects" docs={{ docs }}>
                 <PageTitle title="PROJECTS">Hello, {{ user.name }}.</PageTitle>
                 {% if projects is empty %}
                     <NoProjects />

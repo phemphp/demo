@@ -4,12 +4,18 @@ declare(strict_types=1);
 
 namespace App\Tests\E2e;
 
-use Symfony\Component\RateLimiter\LimiterInterface;
-
 use function Playwright\Testing\expect;
 
 final class LoginTest extends E2eTestCase
 {
+    protected function tearDown(): void
+    {
+        // The wrong passwords of a test do not count in the next test.
+        static::getContainer()->get('cache.rate_limiter')->clear();
+
+        parent::tearDown();
+    }
+
     public function testADemoUserSignsInWithThePassword(): void
     {
         $page = $this->visit('/login');
@@ -45,38 +51,34 @@ final class LoginTest extends E2eTestCase
         self::assertStringEndsWith('/login', $page->url());
     }
 
+    public function testAGuestGoesBackToThePrivatePageAfterTheSignIn(): void
+    {
+        $page = $this->visit('/p/PHEM/activity');
+        expect($page->getByRole('heading', ['name' => 'Sign in']))->toBeVisible();
+
+        $page->getByRole('button', ['name' => 'Sign in'])->click();
+
+        expect($page->getByRole('heading', ['name' => 'Activity', 'level' => 1]))->toBeVisible();
+        self::assertStringEndsWith('/p/PHEM/activity', $page->url());
+    }
+
     public function testTheSixthTryInAMinuteWaits(): void
     {
         $page = $this->visit('/login');
-        $tries = $this->loginLimiter();
-        $tries->consume(5);
 
-        try {
+        for ($try = 1; $try <= 5; ++$try) {
+            $page->getByLabel('Password')->fill('not-the-password-'.$try);
             $page->getByRole('button', ['name' => 'Sign in'])->click();
 
-            expect($page->locator('[data-phem-toast]'))->toContainText('Too many sign-in tries. Wait a minute and try again.');
-            self::assertStringEndsWith('/login', $page->url());
-        } finally {
-            $tries->reset();
+            // The page of the answer has the demo password in the field again.
+            expect($page->getByLabel('Password'))->toHaveValue('phem-demo');
+            expect($page->getByRole('alert'))->toHaveText('The email or the password is not correct.');
         }
-    }
 
-    public function testTheFormChecksThePasswordOfTheEmailThatTheLimitCounts(): void
-    {
-        $page = $this->visit('/login');
-
-        // A crafted request: the bound email counts the tries, a second field sends another email.
-        $page->getByLabel('Email')->fill('nobody@example.com');
-        $page->evaluate(<<<'JS'
-            const email = document.querySelector('input[type=email]');
-            email.name = 'not-email';
-            const other = document.createElement('input');
-            Object.assign(other, {type: 'hidden', name: 'email', value: 'ana@example.com'});
-            email.form.append(other);
-            JS);
+        // The right password waits too.
         $page->getByRole('button', ['name' => 'Sign in'])->click();
 
-        expect($page->getByRole('alert'))->toHaveText('The email or the password is not correct.');
+        expect($page->getByRole('alert'))->toHaveText('Too many sign-in tries. Wait a minute and try again.');
         self::assertStringEndsWith('/login', $page->url());
     }
 
@@ -122,11 +124,5 @@ final class LoginTest extends E2eTestCase
         // The server got no sign-in try.
         expect($page->getByRole('alert'))->toHaveCount(0);
         self::assertStringEndsWith('/login', $page->url());
-    }
-
-    /** The limiter of the sign-in tries for Ana, the first demo user (see #[RateLimit] on LoginPage::logIn()). */
-    private function loginLimiter(): LimiterInterface
-    {
-        return static::getContainer()->get('limiter.login')->create('login~ana@example.com');
     }
 }

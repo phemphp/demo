@@ -1,0 +1,4 @@
+# The firewall answers this path: it checks the code of the page of the code (TwoFactorPage).
+2fa_login_check:
+    path: /login/2fa/check
+    methods: POST

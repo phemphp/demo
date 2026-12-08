@@ -1,0 +1,11 @@
+# See the configuration reference at https://symfony.com/bundles/SchebTwoFactorBundle/8.x/configuration.html
+scheb_two_factor:
+    totp:
+        enabled: true
+        # The clock of a phone can differ from the clock of the server: the code of the period
+        # before or after now is right for 29 more seconds.
+        leeway: 29
+    # A code signs the user in one time only. With the leeway, a code is right for 88 seconds
+    # (30 + 2 x 29): the cache keeps a used code for longer than that.
+    code_reuse_cache: cache.app
+    code_reuse_cache_duration: 120

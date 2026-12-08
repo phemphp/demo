@@ -1,7 +1,7 @@
 # yaml-language-server: $schema=../schema.json
 rate_limiter:
     limiters:
-        # The sign-in tries for one email, and the code tries of one user: it slows down a guess.
+        # The tries of the password for one email, and the tries of the code: it slows down a guess.
         login:
             policy: sliding_window
             limit: 5
