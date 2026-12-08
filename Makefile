@@ -3,7 +3,7 @@
 DC := docker compose
 EXEC := $(DC) exec php
 
-.PHONY: up down logs sh console composer seed check test
+.PHONY: up install down logs sh console composer seed check test
 
 ## Build the image, install the dependencies and start the services: http://localhost:8000
 up: vendor/autoload.php
@@ -13,6 +13,9 @@ vendor/autoload.php: composer.lock
 	$(DC) build php
 	$(DC) run --rm --no-deps php composer install --no-interaction
 	@touch $@
+
+## Get the demo ready: start the services, create the schema and load the demo data.
+install: up seed
 
 ## Stop the services.
 down:
@@ -36,7 +39,8 @@ composer:
 
 ## Create the schema and load the demo data (this empties the database).
 seed:
-	$(EXEC) bin/console doctrine:migrations:migrate -n
+	$(EXEC) bin/console doctrine:schema:drop --full-database --force
+	$(EXEC) bin/console doctrine:schema:create
 	$(EXEC) bin/console doctrine:fixtures:load -n
 
 ## Check the .phem files.

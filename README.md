@@ -10,13 +10,15 @@ PWA.
 You need Docker and `make`. PHP, Composer and Node.js run in the containers.
 
 ```bash
-make up     # build the image, install the dependencies, start the services
-make seed   # create the schema and load the demo data
+make install
 ```
 
-Open <http://localhost:8000>. To use another port, start the app with `HTTP_PORT=8080 make up`.
+`make install` builds the image, installs the dependencies, starts the services, creates the
+schema and loads the demo data. Open <http://localhost:8000>. To use another port, run
+`HTTP_PORT=8080 make install`.
 
-`make seed` empties the database. Run it again to get the demo data back.
+After the first time, start the services with `make up`. `make install` and `make seed` empty
+the database: run `make seed` to get the demo data back.
 
 ## Sign in
 
@@ -37,6 +39,7 @@ window.
 
 | Command | What it does |
 | --- | --- |
+| `make install` | Start the services, create the schema and load the demo data |
 | `make up` | Start the services |
 | `make down` | Stop the services |
 | `make logs` | Follow the logs of the services |

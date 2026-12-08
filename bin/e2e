@@ -12,7 +12,7 @@ export APP_ENV=test
 # Each run starts with the data of AppFixtures, in the database app_test.
 bin/console doctrine:database:drop --force --if-exists --quiet
 bin/console doctrine:database:create --quiet
-bin/console doctrine:migrations:migrate --no-interaction --quiet
+bin/console doctrine:schema:create --quiet
 bin/console doctrine:fixtures:load --no-interaction --quiet
 
 vendor/bin/phemc build src

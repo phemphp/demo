@@ -2,8 +2,6 @@
 
 - possible bug: check http://localhost:8000/projects and mouse hover the menu item, you will see that there is a focus (keyboard) effect visible even when I navigate with the mouse only. This also happen with toggle components. Fix that so only the keyboard arrows and tab can show that. Asses whether it's a Phem issue or here. Try on phem.dev/ui to confirm.
 
-- Remove migrations from this repo and use doctrine:schema:* commands to get the DB ready. Create a make command so it's easier for people to get the demo app ready. Just one command is enough.
-
 ## Blocked by a Phem issue
 
 - Get the user as an argument of `mount()`, with `#[CurrentUser] User $user`, and remove the `App\Security\CurrentUser` service (`ProjectsPage`, `Board`, `CommentFeed`, `TwoFactorPage`). https://github.com/phemphp/phem/issues/16
