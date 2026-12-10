@@ -24,16 +24,15 @@ final class DangerZone
 
     public function __construct(
         private readonly ProjectSettings $settings,
-        private readonly TaskRepository $tasks,
     ) {
     }
 
-    public function mount(): void
+    public function mount(TaskRepository $tasks): void
     {
         $columns = $this->project->getColumns();
         $last = end($columns);
         $this->column = $last->getName();
-        $this->done = \count($this->tasks->findInColumn($last));
+        $this->done = \count($tasks->findInColumn($last));
     }
 
     #[IsGranted(ProjectVoter::ADMIN, subject: 'project'), Transactional]

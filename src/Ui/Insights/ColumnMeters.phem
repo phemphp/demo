@@ -23,16 +23,11 @@ final class ColumnMeters
 
     public int $overdue = 0;
 
-    public function __construct(
-        private readonly ProjectInsights $insights,
-    ) {
-    }
-
-    public function mount(): void
+    public function mount(ProjectInsights $insights): void
     {
-        $this->loads = $this->insights->loads($this->project);
+        $this->loads = $insights->loads($this->project);
         $this->open = array_sum(array_map(static fn (ColumnLoad $load): int => $load->count, $this->loads));
-        $this->overdue = $this->insights->overdue($this->project);
+        $this->overdue = $insights->overdue($this->project);
     }
 
     /**

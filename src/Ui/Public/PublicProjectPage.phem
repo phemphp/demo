@@ -22,19 +22,14 @@ final class PublicProjectPage
     /** @var array<int, list<Task>> */
     public array $board = [];
 
-    public function __construct(
-        private readonly TaskRepository $tasks,
-    ) {
-    }
-
-    public function mount(): void
+    public function mount(TaskRepository $tasks): void
     {
         // The HTTP cache gives the same copy to each visitor: the page reads no session.
         if (!$this->project->isPublic()) {
             throw new NotFoundHttpException(\sprintf('%s is not a public project.', $this->project->getKey()));
         }
 
-        $this->board = $this->tasks->findOnBoard($this->project);
+        $this->board = $tasks->findOnBoard($this->project);
     }
 
     public function render(): Node

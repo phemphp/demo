@@ -37,15 +37,10 @@ final class HomePage
     /** @var list<Project> */
     public array $publicProjects = [];
 
-    public function __construct(
-        private readonly ProjectRepository $projects,
-    ) {
-    }
-
-    public function mount(): void
+    public function mount(ProjectRepository $projects): void
     {
         // The HTTP cache gives the same copy to each visitor: the page reads no session.
-        $this->publicProjects = $this->projects->findBy(['isPublic' => true], ['name' => 'ASC']);
+        $this->publicProjects = $projects->findBy(['isPublic' => true], ['name' => 'ASC']);
     }
 
     public function render(): Node

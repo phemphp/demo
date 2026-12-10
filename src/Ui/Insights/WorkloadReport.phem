@@ -22,15 +22,10 @@ final class WorkloadReport
     /** @var array{done: int, total: int} */
     public array $progress = ['done' => 0, 'total' => 0];
 
-    public function __construct(
-        private readonly ProjectInsights $insights,
-    ) {
-    }
-
-    public function mount(): void
+    public function mount(ProjectInsights $insights): void
     {
-        $this->workloads = $this->insights->workloads($this->project);
-        $this->progress = $this->insights->progress($this->project);
+        $this->workloads = $insights->workloads($this->project);
+        $this->progress = $insights->progress($this->project);
     }
 
     public function render(): Node

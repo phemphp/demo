@@ -48,19 +48,17 @@ final class TaskPage
     public int $comments = 0;
 
     public function __construct(
-        private readonly TaskRepository $tasks,
         private readonly AttachmentRepository $repository,
-        private readonly CommentRepository $commentRepository,
         private readonly AttachmentStore $store,
     ) {
     }
 
-    public function mount(Security $security): void
+    public function mount(Security $security, TaskRepository $tasks, CommentRepository $commentRepository): void
     {
-        $this->task = $this->tasks->getByNumber($this->project, $this->number);
+        $this->task = $tasks->getByNumber($this->project, $this->number);
         $this->canEdit = $security->isGranted(TaskVoter::EDIT, $this->task);
         $this->attachments = $this->repository->findForTask($this->task);
-        $this->comments = $this->commentRepository->countForTask($this->task);
+        $this->comments = $commentRepository->countForTask($this->task);
     }
 
     /**

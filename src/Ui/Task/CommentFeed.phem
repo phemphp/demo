@@ -35,16 +35,15 @@ final class CommentFeed
     public Feed $comments;
 
     public function __construct(
-        private readonly CommentRepository $repository,
         private readonly Discussion $discussion,
         private readonly Streams $streams,
     ) {
     }
 
-    public function mount(#[CurrentUser] User $user): void
+    public function mount(#[CurrentUser] User $user, CommentRepository $repository): void
     {
         $this->me = (int) $user->getId();
-        $this->comments->append(...$this->repository->findForTask($this->task));
+        $this->comments->append(...$repository->findForTask($this->task));
     }
 
     #[IsGranted(TaskVoter::EDIT, subject: 'task'), Transactional, Validated]
