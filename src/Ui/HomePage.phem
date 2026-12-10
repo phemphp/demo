@@ -18,22 +18,6 @@ use function Phem\Ui\{NavigationMenuContent, NavigationMenuIcon, NavigationMenuI
 #[Page('/'), Cache(maxAge: 1800, on: [Project::class])]
 final class HomePage
 {
-    private const FEATURES = [
-        ['title' => 'Live board', 'head' => 'bg-board', 'text' => 'Drag a card to another column. The board of each other member moves the card at once.'],
-        ['title' => 'Task in a modal', 'head' => 'bg-signal', 'text' => 'A task opens over the board with its own URL. Its form checks each field while you type.'],
-        ['title' => 'Comments and files', 'head' => 'bg-mint', 'text' => 'A new comment shows in the other browsers. Only the members can open the files of a task.'],
-        ['title' => 'Filters in the URL', 'head' => 'bg-mint', 'text' => 'The search, the assignee and the label are in the link, so a shared link opens the same view.'],
-        ['title' => 'Roles and codes', 'head' => 'bg-board', 'text' => 'A viewer cannot move a card. One demo user signs in with the code of an authenticator app.'],
-        ['title' => 'Fast and installable', 'head' => 'bg-signal', 'text' => 'The HTTP cache keeps the public pages. The app installs on a device and has an offline page.'],
-    ];
-
-    private const DOCS = [
-        ['href' => 'https://phem.dev/introduction/', 'title' => 'How Phem works', 'text' => 'The five ideas of Phem, on one page.'],
-        ['href' => 'https://phem.dev/tutorial/', 'title' => 'Tutorial', 'text' => 'Build a task list, one Phem idea at a time.'],
-        ['href' => 'https://phem.dev/ui/', 'title' => 'Base UI components', 'text' => 'The dialogs, the menus and the fields of this demo.'],
-        ['href' => 'https://github.com/phemphp/demo', 'title' => 'Source of this demo', 'text' => 'Each screen is a .phem file in src/Ui.'],
-    ];
-
     /** @var list<Project> */
     public array $publicProjects = [];
 
@@ -45,8 +29,21 @@ final class HomePage
 
     public function render(): Node
     {
-        $features = self::FEATURES;
-        $docs = self::DOCS;
+        $features = [
+            ['title' => 'Live board', 'head' => 'bg-board', 'text' => 'Drag a card to another column. The board of each other member moves the card at once.'],
+            ['title' => 'Task in a modal', 'head' => 'bg-signal', 'text' => 'A task opens over the board with its own URL. Its form checks each field while you type.'],
+            ['title' => 'Comments and files', 'head' => 'bg-mint', 'text' => 'A new comment shows in the other browsers. Only the members can open the files of a task.'],
+            ['title' => 'Filters in the URL', 'head' => 'bg-mint', 'text' => 'The search, the assignee and the label are in the link, so a shared link opens the same view.'],
+            ['title' => 'Roles and codes', 'head' => 'bg-board', 'text' => 'A viewer cannot move a card. One demo user signs in with the code of an authenticator app.'],
+            ['title' => 'Fast and installable', 'head' => 'bg-signal', 'text' => 'The HTTP cache keeps the public pages. The app installs on a device and has an offline page.'],
+        ];
+
+        $docs = [
+            ['href' => 'https://phem.dev/introduction/', 'title' => 'How Phem works', 'text' => 'The five ideas of Phem, on one page.'],
+            ['href' => 'https://phem.dev/tutorial/', 'title' => 'Tutorial', 'text' => 'Build a task list, one Phem idea at a time.'],
+            ['href' => 'https://phem.dev/ui/', 'title' => 'Base UI components', 'text' => 'The dialogs, the menus and the fields of this demo.'],
+            ['href' => 'https://github.com/phemphp/demo', 'title' => 'Source of this demo', 'text' => 'Each screen is a .phem file in src/Ui.'],
+        ];
 
         return (
             <Document title="Home">
