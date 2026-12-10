@@ -78,6 +78,17 @@ data of `AppFixtures` (`bin/e2e`). Extend `E2eTestCase`:
 - wait with `expect()`, never with a fixed sleep. A failed test saves a
   screenshot and the HTML of each page in `var/e2e-failures/`.
 
+The component tests are in `tests/Ui/`: they render a component or a page with
+no browser (`Phem\Test\InteractsWithPhem`), in the same run and the same
+database as the e2e tests:
+
+- `mount(QuickAdd::class, $props, user: $user)` renders one component as the
+  user, and `visit($path, user: $user)` loads a page through the kernel;
+- under `mount()`, a handler that saves data fails, because the entities of the
+  props are detached after the first event. Test such a handler with `visit()`;
+- restore the data that a test changes: the other tests need the data of
+  `AppFixtures`.
+
 ## Writing
 
 These rules apply to comments, commit messages, docs and anything written for

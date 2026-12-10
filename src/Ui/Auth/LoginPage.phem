@@ -27,33 +27,26 @@ final class LoginPage
     /** @var list<array{email: string, name: string, initials: string}> */
     #[State] public array $demoUsers = [];
 
-    public function __construct(
-        private readonly UserRepository $users,
-        private readonly Security $security,
-        private readonly AuthenticationUtils $authentication,
-    ) {
-    }
-
-    public function mount(): ?RedirectTo
+    public function mount(Security $security, AuthenticationUtils $authentication, UserRepository $users): ?RedirectTo
     {
         // A user who must still give the code has no role yet.
-        if ($this->security->isGranted('ROLE_USER')) {
+        if ($security->isGranted('ROLE_USER')) {
             return new RedirectTo(ProjectsPage::class);
         }
 
         // The same message for an unknown email and a wrong password.
-        $error = $this->authentication->getLastAuthenticationError();
+        $error = $authentication->getLastAuthenticationError();
         $this->error = match (true) {
             null === $error => null,
             $error instanceof TooManyLoginAttemptsAuthenticationException => 'Too many sign-in tries. Wait a minute and try again.',
             default => 'The email or the password is not correct.',
         };
 
-        foreach ($this->users->findBy([], ['name' => 'ASC']) as $user) {
+        foreach ($users->findBy([], ['name' => 'ASC']) as $user) {
             $this->demoUsers[] = ['email' => $user->getEmail(), 'name' => $user->getName(), 'initials' => $user->getInitials()];
         }
 
-        $this->email = $this->authentication->getLastUsername() ?: ($this->demoUsers[0]['email'] ?? '');
+        $this->email = $authentication->getLastUsername() ?: ($this->demoUsers[0]['email'] ?? '');
 
         return null;
     }
@@ -72,6 +65,7 @@ final class LoginPage
             'The fields that the browser validates' => 'controllers#validate-a-field-in-the-browser',
             'A redirect before the page renders' => 'pages#redirect-before-a-page-renders',
             'The history that a sign-out clears' => 'security#clear-the-history-at-logout',
+            'The toast after a sign-out' => 'controllers#show-symfony-flashes-as-toasts',
         ];
 
         return (

@@ -38,13 +38,9 @@ final class BoardPage
     /** Whether the user can add tasks: the server checks it again in each add. */
     #[State] public bool $canAdd = false;
 
-    public function __construct(private readonly Security $security)
+    public function mount(Security $security): void
     {
-    }
-
-    public function mount(): void
-    {
-        $this->canAdd = $this->security->isGranted(ProjectVoter::EDIT, $this->project);
+        $this->canAdd = $security->isGranted(ProjectVoter::EDIT, $this->project);
     }
 
     /**

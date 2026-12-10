@@ -21,14 +21,9 @@ final class SettingsPage
 
     public bool $admin = false;
 
-    public function __construct(
-        private readonly Security $security,
-    ) {
-    }
-
-    public function mount(): void
+    public function mount(Security $security): void
     {
-        $this->admin = $this->security->isGranted(ProjectVoter::ADMIN, $this->project);
+        $this->admin = $security->isGranted(ProjectVoter::ADMIN, $this->project);
     }
 
     public function render(): Node

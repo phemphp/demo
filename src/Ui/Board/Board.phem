@@ -4,13 +4,13 @@ namespace App\Ui\Board;
 
 use App\Board\{BoardQuery, BoardView, TaskFilter, TaskMover};
 use App\Entity\{Column, Project, Task, User};
-use App\Security\{CurrentUser, ProjectVoter, TaskVoter};
-use Phem\Attribute\{Component, Prop, Transactional};
+use App\Security\{ProjectVoter, TaskVoter};
+use Phem\Attribute\{Component, MapDetail, Prop, Transactional};
 use Phem\Html;
-use Phem\{Event, Node, Reply, ToastType};
+use Phem\{Node, Reply, ToastType};
 use Phem\Ui\ToastViewport;
 use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
 
 use function App\Ui\Common\Sticker;
 
@@ -35,18 +35,16 @@ final class Board
     public bool $canEdit = false;
 
     public function __construct(
-        private readonly CurrentUser $currentUser,
-        private readonly Security $security,
         private readonly BoardQuery $query,
         private readonly TaskMover $mover,
         private readonly BoardNotifier $notifier,
     ) {
     }
 
-    public function mount(): void
+    public function mount(#[CurrentUser] User $user, Security $security): void
     {
-        $this->user = $this->currentUser->get();
-        $this->canEdit = $this->security->isGranted(ProjectVoter::EDIT, $this->project);
+        $this->user = $user;
+        $this->canEdit = $security->isGranted(ProjectVoter::EDIT, $this->project);
         $this->load();
     }
 
@@ -61,29 +59,21 @@ final class Board
     }
 
     /**
-     * A drop of the board. The browser builds the detail, so check each value: the task and the
-     * column are of the project, which the user can edit.
+     * A drop of the board. The browser builds the detail: CardDrop checks its values, and the
+     * task and the column must be of the project, which the user can edit.
      */
     #[IsGranted(ProjectVoter::EDIT, subject: 'project'), Transactional]
-    public function drop(Event $e): void
+    public function drop(#[MapDetail] CardDrop $drop): void
     {
-        $id = $e->detail['id'] ?? null;
-        $index = $e->detail['index'] ?? null;
-        $list = $e->detail['list'] ?? null;
-
-        if (!\is_string($id) || !ctype_digit($id) || !\is_int($index) || !\is_string($list) || !ctype_digit($list)) {
-            return;
-        }
-
-        $task = $this->query->task($this->project, (int) $id);
-        $column = $this->query->column($this->project, (int) $list);
+        $task = $this->query->task($this->project, (int) $drop->id);
+        $column = $this->query->column($this->project, (int) $drop->list);
 
         if (null === $task || null === $column) {
             return;
         }
 
         $from = $task->getColumn();
-        $this->mover->moveTo($task, $column, $this->query->position($task, $column, $index, $this->filter, $this->user), $this->user);
+        $this->mover->moveTo($task, $column, $this->query->position($task, $column, $drop->index, $this->filter, $this->user), $this->user);
         $this->load();
 
         $this->notifier->tell($task, $this->user, $from === $column ? 'moved %s in '.$column->getName() : 'moved %s to '.$column->getName());
@@ -100,14 +90,13 @@ final class Board
     }
 
     /**
-     * The Undo button of the archive toast. The browser builds the detail, so check the task again:
-     * it is a task of the project, which the user can edit.
+     * The Undo button of the archive toast. The browser builds the detail: ArchiveUndo checks its
+     * value, and the task must be of the project, which the user can edit.
      */
     #[IsGranted(ProjectVoter::EDIT, subject: 'project'), Transactional]
-    public function undo(Event $e, Reply $reply): void
+    public function undo(#[MapDetail] ArchiveUndo $undo, Reply $reply): void
     {
-        $id = $e->detail['data']['task'] ?? null;
-        $task = \is_int($id) ? $this->query->task($this->project, $id) : null;
+        $task = $this->query->task($this->project, $undo->task);
 
         if (null === $task) {
             return;

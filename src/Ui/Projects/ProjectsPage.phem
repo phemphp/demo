@@ -4,10 +4,9 @@ namespace App\Ui\Projects;
 
 use App\Entity\{Project, User};
 use App\Repository\ProjectRepository;
-use App\Security\CurrentUser;
 use Phem\Attribute\{Component, Page};
 use Phem\Node;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
 
 use function App\Ui\Common\{PageTitle, Sticker};
 use function App\Ui\Layout\AppShell;
@@ -20,16 +19,10 @@ final class ProjectsPage
     /** @var list<Project> */
     public array $projects = [];
 
-    public function __construct(
-        private readonly CurrentUser $currentUser,
-        private readonly ProjectRepository $repository,
-    ) {
-    }
-
-    public function mount(): void
+    public function mount(#[CurrentUser] User $user, ProjectRepository $repository): void
     {
-        $this->user = $this->currentUser->get();
-        $this->projects = $this->repository->findForMember($this->user);
+        $this->user = $user;
+        $this->projects = $repository->findForMember($user);
     }
 
     public function render(): Node

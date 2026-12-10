@@ -92,6 +92,8 @@ final class LoginTest extends E2eTestCase
 
         expect($page->getByRole('heading', ['name' => 'Sign in']))->toBeVisible();
         self::assertStringEndsWith('/login', $page->url());
+        // The flash of the logout listener is a toast.
+        expect($page->locator('[data-phem-toast]'))->toContainText('You are signed out.');
 
         // The private pages ask for the sign-in again.
         $page->goto(preg_replace('#/login$#', '/projects', $page->url()));

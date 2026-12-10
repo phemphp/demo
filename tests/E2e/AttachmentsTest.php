@@ -98,17 +98,19 @@ final class AttachmentsTest extends E2eTestCase
         self::assertSame(2, $this->tiles($page)->count());
     }
 
-    public function testAFileOfAnotherTypeIsNotAdded(): void
+    public function testAFileOfAnotherTypeStopsTheUpload(): void
     {
         $page = $this->visit('/p/PHEM/t/5', as: 'mo@example.com');
         $tab = $this->openFiles($page);
 
         // The server reads the content of the file, not its name.
-        $this->upload($page, $this->file('page.txt', '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"></svg>'));
+        $this->upload($page, $this->file('notes.txt', 'The notes of the meeting.'), $this->file('page.txt', '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"></svg>'));
 
-        expect($this->toast($page, 'Not added'))->toContainText('page.txt is not an image, a PDF or a text file.');
+        expect($this->toast($page, 'is not an image, a PDF or a text file.'))->toContainText('"page.txt" is not an image');
+        // The server stores no file of the upload, and the form keeps the files.
         expect($page->getByText('No files yet.'))->toBeVisible();
         self::assertStringContainsString('0', $this->text($tab));
+        self::assertSame(2, $this->input($page)->evaluate('(input) => input.files.length'));
     }
 
     public function testAnUploadWithNoFileAsksForAFile(): void

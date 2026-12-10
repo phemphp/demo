@@ -3,14 +3,14 @@
 namespace App\Ui\Task;
 
 use App\Board\Discussion;
-use App\Entity\{Comment, Task};
+use App\Entity\{Comment, Task, User};
 use App\Repository\CommentRepository;
-use App\Security\{CommentVoter, CurrentUser, TaskVoter};
+use App\Security\{CommentVoter, TaskVoter};
 use Phem\Attribute\{Broadcast, BroadcastKey, Component, Prop, State, Transactional, Validated};
 use Phem\Stream\Streams;
 use Phem\{Feed, Node, Validation};
 use Phem\Ui\Button;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
 use Symfony\Component\Validator\Constraints as Assert;
 
 /**
@@ -35,23 +35,22 @@ final class CommentFeed
     public Feed $comments;
 
     public function __construct(
-        private readonly CurrentUser $currentUser,
         private readonly CommentRepository $repository,
         private readonly Discussion $discussion,
         private readonly Streams $streams,
     ) {
     }
 
-    public function mount(): void
+    public function mount(#[CurrentUser] User $user): void
     {
-        $this->me = (int) $this->currentUser->get()->getId();
+        $this->me = (int) $user->getId();
         $this->comments->append(...$this->repository->findForTask($this->task));
     }
 
     #[IsGranted(TaskVoter::EDIT, subject: 'task'), Transactional, Validated]
-    public function post(): void
+    public function post(#[CurrentUser] User $user): void
     {
-        $comment = $this->discussion->comment($this->task, $this->currentUser->get(), $this->body);
+        $comment = $this->discussion->comment($this->task, $user, $this->body);
         $this->comments->append($comment);
         $this->body = '';
         $this->validation = new Validation();

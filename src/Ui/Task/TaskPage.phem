@@ -6,13 +6,15 @@ use App\Board\AttachmentStore;
 use App\Entity\{Attachment, Comment, Project, Task, User};
 use App\Repository\{AttachmentRepository, CommentRepository, TaskRepository};
 use App\Security\{ProjectVoter, TaskVoter};
-use Phem\Attribute\{Broadcast, Component, Header, Page, Path, Transactional};
-use Phem\{Event, Node, Reply, ToastType};
+use Phem\Attribute\{Broadcast, Component, Header, MapUploadedFile, Page, Path, Transactional};
+use Phem\{Node, Reply, ToastType};
 use Phem\Ui\{Tabs, ToastViewport};
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\RateLimit;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
+use Symfony\Component\Validator\Constraints as Assert;
 
 use function App\Ui\Common\BackToBoard;
 use function App\Ui\Layout\{AppShell, Document};
@@ -46,7 +48,6 @@ final class TaskPage
     public int $comments = 0;
 
     public function __construct(
-        private readonly Security $security,
         private readonly TaskRepository $tasks,
         private readonly AttachmentRepository $repository,
         private readonly CommentRepository $commentRepository,
@@ -54,39 +55,46 @@ final class TaskPage
     ) {
     }
 
-    public function mount(): void
+    public function mount(Security $security): void
     {
         $this->task = $this->tasks->getByNumber($this->project, $this->number);
-        $this->canEdit = $this->security->isGranted(TaskVoter::EDIT, $this->task);
+        $this->canEdit = $security->isGranted(TaskVoter::EDIT, $this->task);
         $this->attachments = $this->repository->findForTask($this->task);
         $this->comments = $this->commentRepository->countForTask($this->task);
     }
 
+    /**
+     * Stores the files of the upload form. When a file is not valid, the handler does not run:
+     * an error toast names the file, and the files stay in the form.
+     *
+     * @param list<UploadedFile> $files
+     */
     #[IsGranted(TaskVoter::EDIT, subject: 'task'), Transactional]
-    public function upload(Event $e, Reply $reply, #[CurrentUser] User $user): void
-    {
-        $files = $this->store->uploaded($e->files);
-
+    public function upload(
+        #[MapUploadedFile(new Assert\File(
+            maxSize: AttachmentStore::MAX_SIZE,
+            mimeTypes: AttachmentStore::TYPES,
+            maxSizeMessage: '{{ name }} is over 5 MB.',
+            mimeTypesMessage: '{{ name }} is not an image, a PDF or a text file.',
+        ))]
+        array $files,
+        Reply $reply,
+        #[CurrentUser] User $user,
+    ): void {
         if ([] === $files) {
             $reply->toast('Pick a file first.', ToastType::Warning);
 
             return;
         }
 
-        $errors = $this->store->addAll($this->task, $files, $user);
+        foreach ($files as $file) {
+            $this->store->add($this->task, $file, $user);
+        }
 
         $reply->clearFiles();
         $this->attachments = $this->repository->findForTask($this->task);
 
-        $stored = \count($files) - \count($errors);
-
-        if ($stored > 0) {
-            $reply->toast($this->task->getTitle(), ToastType::Success, title: 1 === $stored ? '1 file added' : $stored.' files added');
-        }
-
-        foreach ($errors as $error) {
-            $reply->toast($error, ToastType::Error, title: 'Not added');
-        }
+        $reply->toast($this->task->getTitle(), ToastType::Success, title: 1 === \count($files) ? '1 file added' : \count($files).' files added');
     }
 
     #[IsGranted(TaskVoter::EDIT, subject: 'task'), Transactional]

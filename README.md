@@ -59,11 +59,12 @@ Run PHP, Composer and the console in the containers, not on the host.
 | `src/Ui/` | The pages and the components (`.phem` files), one folder for each area |
 | `src/Board/` | The services that change and read the boards |
 | `src/Entity/`, `src/Repository/` | The Doctrine entities and their repositories |
-| `src/Security/` | The voters and the signed-in user |
+| `src/Security/` | The voters, the sign-in limiter and the sign-out notice |
 | `src/DataFixtures/AppFixtures.php` | The demo data |
 | `assets/styles/app.css` | The design system, on Tailwind CSS v4 |
 | `config/packages/phem.yaml` | The Phem configuration |
 | `tests/E2e/` | The tests in a real browser |
+| `tests/Ui/` | The tests of the components, with no browser |
 | `etc/docker/` | The Docker image and the services |
 
 ## Change a page
@@ -88,8 +89,9 @@ make test                        # all the tests
 make test ARGS="--filter Board"  # the tests whose name has "Board"
 ```
 
-The tests run in Chromium with Playwright, in their own container and in their own database.
-When a test fails, `var/e2e-failures/` gets a screenshot and the HTML of each page.
+The tests run in their own container and in their own database. The e2e tests run in Chromium
+with Playwright. When an e2e test fails, `var/e2e-failures/` gets a screenshot and the HTML of
+each page.
 
 ## When something does not work
 
