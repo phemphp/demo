@@ -59,6 +59,24 @@ final class FiltersTest extends E2eTestCase
         self::assertSame(['Cached public page'], $this->cards($page));
     }
 
+    public function testTheAnyOptionOfTheLabelSelectShowsAllTheCardsAgain(): void
+    {
+        $page = $this->visit('/p/PHEM', as: 'mo@example.com');
+        $all = $this->cards($page);
+        $select = $page->getByRole('combobox', ['name' => 'Label']);
+
+        $select->click();
+        $page->getByRole('option', ['name' => 'Cache'])->click();
+        $page->waitForURL('**/p/PHEM?label=Cache');
+
+        $select->click();
+        $page->getByRole('option', ['name' => 'Any'])->click();
+
+        $page->waitForURL('**/p/PHEM');
+        expect($page->getByText('hidden by the filters'))->toHaveCount(0);
+        self::assertSame($all, $this->cards($page));
+    }
+
     public function testTheSlashKeySearchesAndTheUrlKeepsTheSearch(): void
     {
         $page = $this->visit('/p/PHEM', as: 'mo@example.com');
