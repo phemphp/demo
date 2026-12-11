@@ -9,7 +9,7 @@
         "ext-iconv": "*",
         "doctrine/doctrine-bundle": "^3.4",
         "doctrine/orm": "^3.8",
-        "phem/phem": "^0.23.1",
+        "phem/phem": "^0.24.0",
         "scheb/2fa-bundle": "*",
         "scheb/2fa-totp": "*",
         "symfony/asset": "8.2.*",

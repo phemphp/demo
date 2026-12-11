@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Ui;
 
-use App\Entity\{Project, Role, Task, User};
-use App\Repository\{AttachmentRepository, ProjectRepository, TaskRepository, UserRepository};
+use App\Entity\{Comment, Project, Role, Task, User};
+use App\Repository\{AttachmentRepository, CommentRepository, ProjectRepository, TaskRepository, UserRepository};
 use App\Ui\Board\QuickAdd;
 use App\Ui\Task\{CommentFeed, TaskForm};
 use Doctrine\ORM\EntityManagerInterface;
@@ -18,10 +18,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
  * The access rules of the handlers, in the WEB project of AppFixtures. A page renders no control
  * for a viewer, so a browser cannot send these events as a viewer.
  *
- * The mount() tests of a member send an input that is not valid: the access check comes before
- * the validation, so the error shows that the member passed the check, and the handler saves
- * nothing. A handler that saves fails under mount(): the reset of the services before each
- * event clears the entity manager, so the entities of the props are detached.
+ * The tests that save data restore the data of AppFixtures, which the e2e tests use.
  */
 final class HandlerAccessTest extends KernelTestCase
 {
@@ -55,6 +52,19 @@ final class HandlerAccessTest extends KernelTestCase
             ->assertToast('Give the task a title.', ToastType::Error);
     }
 
+    public function testAMemberAddsATask(): void
+    {
+        $this->mount(QuickAdd::class, ['project' => $this->project()], user: $this->user('mo@example.com'))
+            ->submit('form', ['title' => 'Write the changelog'])
+            ->assertToast('Write the changelog', ToastType::Success);
+
+        $tasks = static::getContainer()->get(TaskRepository::class);
+        $task = $tasks->findOneBy(['title' => 'Write the changelog']);
+        self::assertSame('To do', $task->getColumn()->getName());
+
+        $this->delete($task);
+    }
+
     public function testAViewerCannotAddATask(): void
     {
         $quickAdd = $this->mount(QuickAdd::class, ['project' => $this->project()], user: $this->user('ana@example.com'));
@@ -69,6 +79,20 @@ final class HandlerAccessTest extends KernelTestCase
         $this->mount(CommentFeed::class, ['task' => $this->task(), 'canEdit' => true], user: $this->user('mo@example.com'))
             ->submit('form')
             ->assertSee('Write a comment first.');
+    }
+
+    public function testAMemberPostsAComment(): void
+    {
+        $this->mount(CommentFeed::class, ['task' => $this->task(), 'canEdit' => true], user: $this->user('mo@example.com'))
+            ->fill('textarea', 'The copy is ready.')
+            ->submit('form')
+            ->assertSee('The copy is ready.');
+
+        $comments = static::getContainer()->get(CommentRepository::class)->findForTask($this->task());
+        $comment = array_find($comments, static fn (Comment $each): bool => 'The copy is ready.' === $each->getBody());
+        self::assertSame('mo@example.com', $comment->getAuthor()->getEmail());
+
+        $this->delete($comment);
     }
 
     public function testAViewerCannotPostAComment(): void
@@ -87,6 +111,24 @@ final class HandlerAccessTest extends KernelTestCase
             ->submit('form')
             ->assertNoRedirect()
             ->assertSee('Give the task a title.');
+    }
+
+    public function testAMemberSavesATask(): void
+    {
+        $title = $this->task()->getTitle();
+
+        try {
+            $this->mount(TaskForm::class, ['task' => $this->task(), 'canEdit' => true], user: $this->user('mo@example.com'))
+                ->fill('input[maxlength="160"]', 'New landing page text')
+                ->submit('form')
+                ->assertRedirect('/p/WEB')
+                ->assertToast('New landing page text', ToastType::Success, title: 'WEB-1 saved');
+
+            self::assertSame('New landing page text', $this->task()->getTitle());
+        } finally {
+            $this->task()->rename($title);
+            static::getContainer()->get(EntityManagerInterface::class)->flush();
+        }
     }
 
     public function testAViewerCannotSaveATask(): void
@@ -126,6 +168,15 @@ final class HandlerAccessTest extends KernelTestCase
         $this->visit('/p/WEB', user: $this->user('mo@example.com'))
             ->call('[aria-label="In progress"]', ['id' => $task, 'index' => 0, 'list' => 'done'])
             ->assertStatus(400);
+    }
+
+    private function delete(object $entity): void
+    {
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->remove($entity);
+        $em->flush();
+        // The database deletes the activities of a task, but the entity manager keeps them.
+        $em->clear();
     }
 
     private function project(): Project
