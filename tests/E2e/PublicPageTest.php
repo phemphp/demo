@@ -20,7 +20,7 @@ final class PublicPageTest extends E2eTestCase
         expect($page->getByRole('button', ['name' => 'In progress ·']))->toHaveAttribute('aria-expanded', 'true');
         expect($page->getByRole('list', ['name' => 'In progress'])->getByRole('listitem')->first())->toBeVisible();
         expect($page->getByRole('link', ['name' => 'Sign in']))->toBeVisible();
-        self::assertSame('Phem Demo · Tasks Manager', $page->title());
+        self::assertSame('Phem Demo · Tasks', $page->title());
     }
 
     public function testTheSettingsOfAPublicProjectLinkThePublicPage(): void
@@ -93,6 +93,16 @@ final class PublicPageTest extends E2eTestCase
 
         expect($page->getByRole('heading', ['name' => 'Sign in']))->toBeVisible();
         self::assertStringEndsWith('/login', $page->url());
+    }
+
+    public function testTheNameOfTheAppTakesAGuestToTheHomePage(): void
+    {
+        $page = $this->visit('/public/PHEM');
+
+        $page->getByRole('banner')->getByRole('link', ['name' => 'TASKS', 'exact' => true])->click();
+
+        expect($page->getByRole('heading', ['name' => 'What the demo shows']))->toBeVisible();
+        self::assertStringEndsWith('/', $page->url());
     }
 
     protected function tearDown(): void

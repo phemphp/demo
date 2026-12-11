@@ -101,6 +101,16 @@ final class TwoFactorTest extends E2eTestCase
         self::assertStringEndsWith('/login', $page->url());
     }
 
+    public function testTheNameOfTheAppTakesAUserWhoWaitsForTheCodeToTheHomePage(): void
+    {
+        $page = $this->signInAsSam(newBrowser: true);
+
+        $page->getByRole('link', ['name' => 'TASKS', 'exact' => true])->click();
+
+        expect($page->getByRole('heading', ['name' => 'What the demo shows']))->toBeVisible();
+        self::assertStringEndsWith('/', $page->url());
+    }
+
     public function testACodeSignsInOneTimeOnly(): void
     {
         $code = $this->code();

@@ -98,6 +98,6 @@ final class SettingsTest extends E2eTestCase
 
         expect($page->locator('[data-phem-toast]'))->toContainText('Website and docs saved');
         expect($page->getByRole('link', ['name' => '← Website and docs']))->toBeVisible();
-        self::assertSame('Settings · Website and docs · Tasks Manager', $page->title());
+        self::assertSame('Settings · Website and docs · Tasks', $page->title());
     }
 }

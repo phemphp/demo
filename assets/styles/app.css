@@ -9,7 +9,7 @@
 @import "../../vendor/phem/phem/assets/ui/theme.css";
 
 /*
- * Tasks Manager design system: cream paper, black ink, thick borders, hard shadows, square corners.
+ * Tasks design system: cream paper, black ink, thick borders, hard shadows, square corners.
  * Text on every color is ink. White text on board blue does not have enough contrast.
  *
  * Paper is the page and ink is the lines and the text, so the dark theme swaps them. Board, mint

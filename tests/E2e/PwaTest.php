@@ -15,7 +15,7 @@ final class PwaTest extends E2eTestCase
         $response = static::getContainer()->get('kernel')->handle(Request::create('/manifest.webmanifest'));
         $manifest = json_decode((string) $response->getContent(), true, flags: \JSON_THROW_ON_ERROR);
 
-        self::assertSame('Tasks Manager', $manifest['name']);
+        self::assertSame('Tasks', $manifest['name']);
         self::assertSame('/projects', $manifest['start_url']);
         self::assertSame(['192x192', '512x512', '512x512'], array_column($manifest['icons'], 'sizes'));
     }
@@ -36,6 +36,16 @@ final class PwaTest extends E2eTestCase
         expect($page->getByRole('heading', ['name' => 'You are offline']))->toBeVisible();
         expect($page->getByRole('button', ['name' => 'Reload']))->toBeVisible();
         self::assertStringEndsWith('/offline', $page->url());
+    }
+
+    public function testTheOfflinePageLinksTheHomePage(): void
+    {
+        $page = $this->visit('/offline');
+
+        $page->getByRole('link', ['name' => 'TASKS', 'exact' => true])->click();
+
+        expect($page->getByRole('heading', ['name' => 'What the demo shows']))->toBeVisible();
+        self::assertStringEndsWith('/', $page->url());
     }
 
     public function testTheInstallButtonWaitsForTheBrowser(): void

@@ -17,7 +17,7 @@ final class HomeTest extends E2eTestCase
         expect($page->getByRole('heading', ['name' => 'Sign in']))->toBeVisible();
         self::assertStringEndsWith('/login', $page->url());
 
-        $page->getByRole('link', ['name' => 'Tasks Manager'])->click();
+        $page->getByRole('link', ['name' => 'TASKS', 'exact' => true])->click();
 
         expect($page->getByRole('heading', ['name' => 'What the demo shows']))->toBeVisible();
         self::assertStringEndsWith('/', $page->url());
@@ -139,6 +139,6 @@ final class HomeTest extends E2eTestCase
 
         expect($features)->toHaveCount(6);
         expect($page->getByRole('link', ['name' => 'Read the Phem docs']))->toHaveAttribute('href', 'https://phem.dev/');
-        self::assertSame('Home · Tasks Manager', $page->title());
+        self::assertSame('Home · Tasks', $page->title());
     }
 }

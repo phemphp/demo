@@ -1,6 +1,6 @@
-# Tasks Manager, the demo app of Phem
+# Tasks, the demo app of Phem
 
-Tasks Manager is a task board for small teams. It is a Symfony app, and its pages are
+Tasks is a task board for small teams. It is a Symfony app, and its pages are
 [Phem](https://phem.dev/) components: `.phem` files with PHP and markup, with no hand-written
 JavaScript. The app shows drag and drop, real-time updates, forms, a cached public page and a
 PWA.

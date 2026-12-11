@@ -1,4 +1,4 @@
-# Plan: what remains for the Tasks Manager demo
+# Plan: what remains for the Tasks demo
 
 Milestones 1 to 7 are done: the sign-in with the OTP step, the board with drag and drop and
 real time, the task modal, the comments, the activity, the filters, the insights, the settings,

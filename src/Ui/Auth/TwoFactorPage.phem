@@ -3,6 +3,7 @@
 namespace App\Ui\Auth;
 
 use App\Entity\User;
+use App\Ui\HomePage;
 use Phem\Attribute\Page;
 use Phem\Node;
 use Scheb\TwoFactorBundle\Security\TwoFactor\Provider\Totp\TotpFactory;
@@ -55,9 +56,9 @@ final class TwoFactorPage
 
         return (
             <AuthLayout title="Enter the code" docs={{ docs }}>
-                <h1 className="m-0 font-display text-[clamp(36px,8vw,52px)] leading-none">TASKS MANAGER</h1>
+                <h1 className="m-0 font-display text-[clamp(36px,8vw,52px)] leading-none"><a href={{ path(HomePage) }} className="no-underline">TASKS</a></h1>
                 <AuthCard heading="ENTER THE CODE" submit="Verify" action={{ path('2fa_login_check') }} csrf="two_factor" errorId="code-error" error={{ error }}>
-                    <p className="m-0 text-lg font-medium">{{ name }}, open your authenticator app and enter the code of Tasks Manager.</p>
+                    <p className="m-0 text-lg font-medium">{{ name }}, open your authenticator app and enter the code of Tasks.</p>
                     <div className="flex flex-col gap-2">
                         <label htmlFor="code-1" className="text-sm font-bold">Code</label>
                         <OTPField name="_auth_code" required aria-describedby={{ error ? 'code-error' : null }}>

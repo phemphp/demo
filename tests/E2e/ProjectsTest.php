@@ -72,7 +72,7 @@ final class ProjectsTest extends E2eTestCase
         self::assertStringEndsWith('/projects', $page->url());
 
         $page = $this->visit('/p/PHEM/insights', as: 'ana@example.com');
-        $page->getByRole('banner')->getByRole('link', ['name' => 'Tasks Manager'])->click();
+        $page->getByRole('banner')->getByRole('link', ['name' => 'TASKS', 'exact' => true])->click();
 
         expect($page->getByRole('heading', ['name' => 'Projects', 'level' => 1]))->toBeVisible();
         self::assertStringEndsWith('/projects', $page->url());

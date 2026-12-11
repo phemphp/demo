@@ -3,8 +3,7 @@ phem:
         # With a key, the updates of the hub are private: each page gets a cookie for its own topics.
         subscriber_key: '%env(MERCURE_SUBSCRIBER_JWT_KEY)%'
     pwa:
-        name: 'Tasks Manager'
-        short_name: 'Tasks'
+        name: 'Tasks'
         description: 'The task boards of the phem demo.'
         lang: en
         start_url: /projects
