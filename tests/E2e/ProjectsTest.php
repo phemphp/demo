@@ -89,7 +89,14 @@ final class ProjectsTest extends E2eTestCase
         expect($popup)->toBeFocused();
         expect($popup)->toHaveCSS('outline-style', 'none');
 
-        $item = $page->getByRole('menuitem', ['name' => 'All projects']);
+        // The pointer goes from the trigger to the popup through the gap of the side offset.
+        $box = $popup->boundingBox();
+        $page->mouse()->move($box['x'] + 10, $box['y'] - 4);
+
+        expect($popup)->toBeFocused();
+        expect($popup)->toHaveCSS('outline-style', 'none');
+
+        $item =$page->getByRole('menuitem', ['name' => 'All projects']);
         $item->hover();
 
         expect($item)->toBeFocused();

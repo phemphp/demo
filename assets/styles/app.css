@@ -301,9 +301,10 @@
 /*
  * Phem gives the focus to the popup of a menu that the pointer opens, and to the item under the
  * pointer. The browser shows the focus that a script gives when no click came before it. With
- * the pointer, the highlight shows the item: the outline is for the arrow keys.
+ * the pointer, the highlight shows the item: the outline is for the arrow keys. The popup has no
+ * outline in Phem (outline-hidden), but the rule above is not in a layer and wins.
  */
-[data-slot="menu"]:hover [data-slot="menu-popup"]:focus-visible,
+[data-slot="menu-popup"]:focus-visible,
 :is([data-slot="menu-item"], [data-slot="menu-link-item"], [data-slot="menu-checkbox-item"], [data-slot="menu-radio-item"], [data-slot="menu-submenu-trigger"]):hover:focus-visible {
     outline: none;
 }
