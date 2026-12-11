@@ -102,6 +102,8 @@ final class FiltersTest extends E2eTestCase
         $before = $this->cards($page, 'To do');
         $page->getByRole('searchbox', ['name' => 'Search the tasks'])->fill('pwa');
         $page->waitForURL('**/p/PHEM?q=pwa');
+        // The URL changes before the morph: read the boxes of the cards in the filtered board.
+        expect($page->getByRole('list', ['name' => 'To do', 'exact' => true])->getByRole('listitem'))->toHaveCount(2);
         $install = $page->getByRole('listitem', ['name' => 'Install button for the PWA']);
         $offline = $page->getByRole('listitem', ['name' => 'Offline page for the PWA']);
 
