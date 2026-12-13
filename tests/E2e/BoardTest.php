@@ -169,4 +169,33 @@ final class BoardTest extends E2eTestCase
         expect($card)->toBeVisible();
         self::assertStringEndsWith('/p/PHEM', $page->url());
     }
+
+    public function testTheKeyboardMovesACardToTheNextColumn(): void
+    {
+        // Sam is the admin of WEB. The card is the last one of Review.
+        $page = $this->visit('/p/WEB', as: 'sam@example.com');
+        $card = $page->getByRole('listitem', ['name' => 'Cache headers of the docs']);
+        $done = $page->getByRole('list', ['name' => 'Done', 'exact' => true]);
+        expect($page->getByRole('list', ['name' => 'Review', 'exact' => true])->getByRole('listitem')->last())->toHaveAttribute('aria-label', 'Cache headers of the docs');
+
+        // Space takes the card, the right arrow moves it to the next column, and Space drops it.
+        $card->press('Space');
+        expect($card)->toHaveAttribute('data-dragging', '');
+        $card->press('ArrowRight');
+        $card->press('Space');
+
+        expect($card)->not()->toHaveAttribute('data-dragging', '');
+        expect($done->getByRole('listitem', ['name' => 'Cache headers of the docs']))->toBeVisible();
+
+        try {
+            // The server has the move: a new page shows the card in Done.
+            $page->reload();
+
+            expect($done->getByRole('listitem', ['name' => 'Cache headers of the docs']))->toBeVisible();
+            self::assertSame(0, $page->getByRole('list', ['name' => 'Review', 'exact' => true])->getByRole('listitem', ['name' => 'Cache headers of the docs'])->count());
+        } finally {
+            // The card goes back to the end of Review, for the tests that follow.
+            $this->move('WEB-8', 'Review', 'sam@example.com');
+        }
+    }
 }

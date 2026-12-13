@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\E2e;
 
+use App\Repository\TaskRepository;
+use Doctrine\ORM\EntityManagerInterface;
+
 use function Playwright\Testing\expect;
 
 final class QuickAddTest extends E2eTestCase
@@ -85,6 +88,40 @@ final class QuickAddTest extends E2eTestCase
         expect($todo->locator('.task-card-pending'))->toHaveCount(0);
         expect($todo->locator('[data-phem-optimistic-target^="count-"]'))->toHaveText((string) $count);
         self::assertSame($count, $cards->count());
+    }
+
+    public function testANewTaskShowsOnTheBoardOfAnotherMember(): void
+    {
+        $sam = $this->visitInNewBrowser('/p/WEB', as: 'sam@example.com');
+        $mo = $this->visit('/p/WEB', as: 'mo@example.com');
+        $cards = $sam->getByRole('list', ['name' => 'To do', 'exact' => true])->getByRole('listitem');
+        $count = $cards->count();
+
+        try {
+            $mo->getByRole('button', ['name' => 'New task'])->click();
+            $dialog = $mo->getByRole('dialog', ['name' => 'New task']);
+            $dialog->getByLabel('Title')->fill('Check the links of the docs');
+            $dialog->getByRole('button', ['name' => 'Add task'])->click();
+            expect($mo->locator('[data-phem-toast]'))->toContainText('added to To do');
+
+            $this->deliver($sam);
+
+            // The board of Sam shows the card. The quick add sends no toast to the other members.
+            expect($cards)->toHaveCount($count + 1);
+            expect($cards->last())->toHaveAttribute('aria-label', 'Check the links of the docs');
+            self::assertSame(0, $sam->locator('[data-phem-toast]')->count());
+        } finally {
+            // The other tests need the tasks of AppFixtures in WEB.
+            $em = static::getContainer()->get(EntityManagerInterface::class);
+
+            foreach (static::getContainer()->get(TaskRepository::class)->findBy(['title' => 'Check the links of the docs']) as $task) {
+                $em->remove($task);
+            }
+
+            $em->flush();
+            // The database deletes the activities of a task, but the entity manager keeps them.
+            $em->clear();
+        }
     }
 
     public function testCancelClosesTheDialogAndAddsNoTask(): void

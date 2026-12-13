@@ -25,8 +25,8 @@ tests (`tests/Security/`). The CI (`.github/workflows/ci.yaml`) runs `phemc chec
 tests on each pull request and on each push to `main`. These parts remain:
 
 - **Component tests:** `TaskCard` (render and archive) and the `#[Url]` filters of `BoardPage`.
-- **E2e tests:** drag and drop with the keyboard, and the offline page when the browser is
-  offline (`PwaTest` loads `/offline` online).
+- **E2e tests:** the offline page when the browser is offline (`PwaTest` loads `/offline`
+  online).
 
 ## 3. Open questions
 

@@ -150,6 +150,45 @@ final class TaskModalTest extends E2eTestCase
         expect($badge)->toHaveText('2');
     }
 
+    public function testAReloadOfTheModalShowsTheTaskAsAFullPage(): void
+    {
+        $page = $this->visit('/p/PHEM', as: 'ana@example.com');
+        $page->getByRole('link', ['name' => 'Filters in the URL'])->click();
+        expect($this->modal($page)->getByRole('heading', ['name' => 'Filters in the URL']))->toBeVisible();
+
+        $page->reload();
+
+        // The URL of the modal is the URL of the task: the page has the app shell and no modal.
+        expect($page->getByRole('main')->getByRole('heading', ['name' => 'Filters in the URL', 'level' => 1]))->toBeVisible();
+        expect($this->modal($page))->toHaveCount(0);
+        expect($page->getByRole('link', ['name' => '← Phem Demo']))->toBeVisible();
+        self::assertMatchesRegularExpression('#/p/PHEM/t/13$#', $page->url());
+    }
+
+    public function testAMoveOfAnotherMemberShowsOnTheOpenTask(): void
+    {
+        // PHEM-10 is the last card of To do.
+        $ana = $this->visitInNewBrowser('/p/PHEM/t/10', as: 'ana@example.com');
+        $header = $ana->locator('article header');
+        expect($header->getByText('To do', ['exact' => true]))->toBeVisible();
+        $mo = $this->visit('/p/PHEM', as: 'mo@example.com');
+
+        try {
+            $mo->getByRole('button', ['name' => 'Actions of PHEM-10'])->click();
+            $mo->getByRole('menuitem', ['name' => 'Move to'])->click();
+            $mo->getByRole('menuitem', ['name' => 'Review'])->click();
+            expect($mo->locator('[data-phem-toast]'))->toContainText('PHEM-10 moved');
+
+            $this->deliver($ana);
+
+            expect($header->getByText('Review', ['exact' => true]))->toBeVisible();
+            self::assertSame(0, $header->getByText('To do', ['exact' => true])->count());
+        } finally {
+            // The card goes back to the end of To do, for the tests that follow.
+            $this->move('PHEM-10', 'To do', 'mo@example.com');
+        }
+    }
+
     /** Counts the questions of the guard (window.confirm()) in window.questions. */
     private function countQuestions(PageInterface $page): void
     {

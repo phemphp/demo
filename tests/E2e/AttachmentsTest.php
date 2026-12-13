@@ -113,6 +113,19 @@ final class AttachmentsTest extends E2eTestCase
         self::assertSame(2, $this->input($page)->evaluate('(input) => input.files.length'));
     }
 
+    public function testAFileOver5MbStopsTheUpload(): void
+    {
+        $page = $this->visit('/p/PHEM/t/5', as: 'mo@example.com');
+        $tab = $this->openFiles($page);
+
+        $this->upload($page, $this->file('large.txt', str_repeat('The notes of the meeting. ', 210_000)));
+
+        expect($this->toast($page, 'is over 5 MB.'))->toContainText('"large.txt" is over 5 MB.');
+        // The server stores no file of the upload.
+        expect($page->getByText('No files yet.'))->toBeVisible();
+        self::assertStringContainsString('0', $this->text($tab));
+    }
+
     public function testAnUploadWithNoFileAsksForAFile(): void
     {
         $page = $this->visit('/p/PHEM/t/5', as: 'mo@example.com');

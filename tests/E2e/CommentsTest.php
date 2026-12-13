@@ -56,6 +56,29 @@ final class CommentsTest extends E2eTestCase
         self::assertSame(1, $page->locator('ol[aria-label="Comments"] > li')->count());
     }
 
+    public function testACommentShowsInTheActivityOfTheProject(): void
+    {
+        $page = $this->visit('/p/PHEM/t/13', as: 'mo@example.com');
+        $comments = $this->comments($page);
+        $page->getByLabel('Add a comment')->fill('A link with ?who=mine opens my tasks.');
+        $page->getByRole('button', ['name' => 'Comment', 'exact' => true])->click();
+        expect($comments->getByRole('listitem'))->toHaveCount(2);
+
+        $page->getByRole('link', ['name' => 'Activity'])->click();
+
+        $first = $page->getByRole('list', ['name' => 'Activity'])->getByRole('listitem')->first();
+        expect($first)->toContainText('commented on');
+        self::assertStringContainsString('Mo Haddad commented on PHEM-13', $this->text($first));
+
+        // The author deletes the comment: the other tests need the comments of AppFixtures.
+        $first->getByRole('link')->click();
+        $comments = $this->comments($page);
+        $comments->getByRole('listitem')->last()->getByRole('button', ['name' => 'Delete your comment'])->click();
+
+        expect($comments->getByRole('listitem'))->toHaveCount(1);
+        self::assertStringNotContainsString('A link with ?who=mine opens my tasks.', $this->text($comments));
+    }
+
     /** Opens the Comments tab of the task page, and gives its list. */
     private function comments(PageInterface $page): \Playwright\Locator\LocatorInterface
     {
