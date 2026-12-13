@@ -8,6 +8,7 @@
         "ext-ctype": "*",
         "ext-iconv": "*",
         "doctrine/doctrine-bundle": "^3.4",
+        "doctrine/doctrine-fixtures-bundle": "^4.3",
         "doctrine/orm": "^3.8",
         "phem/phem": "^0.25.0",
         "phpdocumentor/type-resolver": "^2.1",
@@ -39,7 +40,6 @@
         "twig/twig": "^2.12|^3.0"
     },
     "require-dev": {
-        "doctrine/doctrine-fixtures-bundle": "^4.3",
         "phpunit/phpunit": "^13.5",
         "playwright-php/playwright": "^1.6",
         "playwright-php/playwright-symfony": "^0.12.0",

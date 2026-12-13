@@ -53,6 +53,31 @@ Messenger, Scheduler, RateLimiter, Workflow... Usually there is one, and
   non-interactive shell then waits forever. Pass all the arguments, with
   `--no-interaction`.
 
+## Phem
+
+The pages and the components are `.phem` files in `src/Ui/`: PHP with markup literals, which
+`phemc` compiles to PHP and Twig. `phemc` has the docs of the installed version of Phem and the
+components of the installed packages. Read them before you write `.phem` code, because the
+syntax and the components change between versions:
+
+- `vendor/bin/phemc docs cheatsheet`: the syntax and the rules that are easy to break, on one
+  page. `vendor/bin/phemc docs --toc` lists the keys of the other docs;
+- `vendor/bin/phemc search "<task>"`: the docs, the components and the examples for a task.
+  Read the best results with `phemc docs <key>`, `phemc components <name>` or
+  `phemc examples <key>`;
+- `vendor/bin/phemc components <name>`: the props and the parts of a component. Start from the
+  closest example, and use only these props and parts;
+- `vendor/bin/phemc check <file>`: the errors of a `.phem` file. Run it after each change and
+  correct all the errors. `make check` checks all the files.
+
+Run `phemc` in the `php` container, as the other commands:
+`docker compose exec php vendor/bin/phemc docs cheatsheet`.
+
+`phemc mcp` is an MCP server that gives the same texts as tools: `phem_search`, `phem_doc`,
+`phem_components`, `phem_component`, `phem_examples` and `phem_check`. Its command is
+`docker compose exec -T php vendor/bin/phemc mcp`, from the project root, with the services
+started. `phemc docs mcp-server` shows the config file of each agent.
+
 ## Tests
 
 `symfony/test-pack` provides PHPUnit: run `make test`. Extend

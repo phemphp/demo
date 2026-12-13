@@ -1,9 +1,9 @@
 # Plan: what remains for the Tasks demo
 
-Milestones 1 to 7 are done: the sign-in with the OTP step, the board with drag and drop and
+Milestones 1 to 8 are done: the sign-in with the OTP step, the board with drag and drop and
 real time, the task modal, the comments, the activity, the filters, the insights, the settings,
-the cached public page and the PWA. The git history has the full plan and the state of each
-milestone. This file lists only the work that remains.
+the cached public page, the PWA, the demo tour of the README and the prod image. The git history
+has the full plan and the state of each milestone. This file lists only the work that remains.
 
 The app runs on `phem/phem:^0.25`. A minor version of phem can break the public API. After
 each phem release, require the new version, read the **Breaking** entries of
@@ -18,15 +18,7 @@ each phem release, require the new version, read the **Breaking** entries of
 No screen shows the ScrollArea component of the first plan yet. The task modal on a phone is the
 `<dialog>` of `phem:modal` as a bottom sheet, not a Base UI Drawer.
 
-## 2. Polish (milestone 8)
-
-- **README:** add the 5-minute demo script and GIFs. The README has the steps to start the
-  app, the demo users, the commands and the layout of the code.
-- **`AGENTS.md`:** add the Phem pointers for coding agents: `vendor/bin/phemc docs cheatsheet`,
-  `vendor/bin/phemc check` and the phem MCP server.
-- **Deployment:** there is only a dev image. Add a prod image and the deployment.
-
-## 3. Tests
+## 2. Tests
 
 `make test` runs the e2e tests (`tests/E2e/`), the component tests (`tests/Ui/`) and the unit
 tests (`tests/Security/`). The CI (`.github/workflows/ci.yaml`) runs `phemc check` and these
@@ -36,6 +28,8 @@ tests on each pull request and on each push to `main`. These parts remain:
 - **E2e tests:** drag and drop with the keyboard, and the offline page when the browser is
   offline (`PwaTest` loads `/offline` online).
 
-## 4. Open questions
+## 3. Open questions
 
-- **Hosting:** for example `demo.phem.dev`, with a reset of the data each night.
+- **Hosting:** for example `demo.phem.dev`, with a reset of the data each night. The prod image
+  and `etc/docker/compose.prod.yaml` are ready (see "Deploy the app" in `README.md`). The server
+  and the job of the reset remain.

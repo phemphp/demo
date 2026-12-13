@@ -1,0 +1,16 @@
+# For the prod image, whose build context is the project root (etc/docker/compose.prod.yaml).
+.git
+.github
+.claude
+.playwright-mcp
+.phpunit.cache
+vendor
+var
+public/assets
+public/bundles
+assets/vendor
+.env.local
+.env.local.php
+.env.*.local
+docs
+tests

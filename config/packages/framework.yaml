@@ -7,9 +7,9 @@ framework:
     session:
         isolate_attributes: true
 
-    # A Host header that is not one of these gets a 400 before the page renders. Phem needs this
-    # to send the 103 Early Hints of a page.
-    trusted_hosts: ['^localhost$', '^127\.0\.0\.1$']
+    # A Host header that does not match gets a 400 before the page renders. Phem needs this to
+    # send the 103 Early Hints of a page.
+    trusted_hosts: '%env(TRUSTED_HOSTS)%'
 
     #esi: true
     #fragments: true
