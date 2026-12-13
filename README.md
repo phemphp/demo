@@ -35,40 +35,6 @@ Sam also enters a code of an authenticator app. In the demo, the page shows the 
 To see the real-time updates, sign in as a second user in another browser or in a private
 window.
 
-## Take the 5-minute tour
-
-Sign in as Mo in one window, and as Ana in a private window. Open the Phem Demo board in both
-windows, side by side. The `?` button of each page links the Phem docs of what the page does.
-
-1. **Real time.** As Mo, drag a card to another column. The board of Ana moves the card, and a
-   toast says who moved it.
-
-   ![Mo drags a card, and the board of Ana moves it](docs/real-time.gif)
-
-2. **A change before the server answers.** Press `C`, type a title and press Enter. The card
-   shows at once. Open the menu of the card and archive it, then click Undo in the toast.
-
-   ![A new task from the C key, then an archive with undo](docs/quick-add.gif)
-
-3. **A page in a modal.** Click the title of a card. The task opens in a modal, and the URL is
-   the URL of the task: a reload shows the same task as a full page.
-4. **A form that the server checks while you type.** Clear the title of the task: the error
-   shows with no submit. Add an item to the checklist and save the task.
-
-   ![The task form, with an error while the user types and a checklist](docs/task-form.gif)
-
-5. **Comments and files.** In the Comments tab, write a comment as Mo: Ana sees the comment in
-   the same task. In the Files tab, pick an image: the form shows the image before the upload.
-6. **Filters in the URL.** Press `/` and search, or click Mine. The URL keeps the filters, so a
-   shared link opens the same view.
-7. **Roles.** As Ana, open the Website board: Ana is a viewer there, and the board is read only.
-8. **Activity and insights.** Open Activity and Insights in the menu. Move a card in the other
-   window: the activity shows the move at the top, and the meters follow.
-9. **A cached public page.** Sign out and open <http://localhost:8000/>: the home page lists the
-   public boards. A shared HTTP cache serves them, and a change of the project purges them.
-10. **A second step at sign-in.** Sign in as Sam: the page asks for the code of an authenticator
-    app, and the demo shows the code.
-
 ## Commands
 
 | Command | What it does |
@@ -100,7 +66,6 @@ Run PHP, Composer and the console in the containers, not on the host.
 | `tests/E2e/` | The tests in a real browser |
 | `tests/Ui/` | The tests of the components, with no browser |
 | `etc/docker/` | The Docker images and the services, for dev and for prod |
-| `docs/` | The GIFs of this file |
 
 ## Change a page
 

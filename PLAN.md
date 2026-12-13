@@ -2,7 +2,7 @@
 
 Milestones 1 to 8 are done: the sign-in with the OTP step, the board with drag and drop and
 real time, the task modal, the comments, the activity, the filters, the insights, the settings,
-the cached public page, the PWA, the demo tour of the README and the prod image. The git history
+the cached public page, the PWA and the prod image. The git history
 has the full plan and the state of each milestone. This file lists only the work that remains.
 
 The app runs on `phem/phem:^0.25`. A minor version of phem can break the public API. After
