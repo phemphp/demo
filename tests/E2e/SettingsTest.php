@@ -21,6 +21,22 @@ final class SettingsTest extends E2eTestCase
         self::assertSame('Phem Demo', $page->getByRole('main')->getByLabel('Name')->inputValue());
     }
 
+    public function testASecondSaveOfTheRolesUpdatesTheToastOfTheFirstSave(): void
+    {
+        $page = $this->visit('/p/WEB/settings', as: 'sam@example.com');
+        $toasts = $page->locator('[data-phem-toast]');
+
+        $page->getByRole('button', ['name' => 'Save roles'])->click();
+        expect($toasts)->toContainText('Roles saved');
+        expect($toasts)->not()->toHaveAttribute('data-updated', '');
+
+        // The toast of the first save is still on the screen: it pulses, and no second toast shows.
+        $page->getByRole('button', ['name' => 'Save roles'])->click();
+        expect($toasts)->toHaveAttribute('data-updated', '');
+        expect($toasts)->toHaveCount(1);
+        self::assertStringContainsString('toast-pulse', $toasts->evaluate('(toast) => getComputedStyle(toast).animationName'));
+    }
+
     public function testTheLastAdminCannotGiveUpTheRole(): void
     {
         $page = $this->visit('/p/WEB/settings', as: 'sam@example.com');

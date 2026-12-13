@@ -86,7 +86,7 @@ final class TaskForm
         $this->draft = TaskDraft::of($this->task);
         $this->validation = new Validation();
 
-        $reply->toast->success($this->task->getTitle(), title: $this->task->getKey().' saved');
+        $reply->toast->success($this->task->getTitle(), title: $this->task->getKey().' saved', id: 'saved-'.$this->task->getId());
         $this->notifier->tell($this->task, $user, 'edited %s');
 
         return $this->redirectToBoardPage();

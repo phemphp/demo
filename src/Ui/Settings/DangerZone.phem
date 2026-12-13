@@ -40,7 +40,7 @@ final class DangerZone
     {
         $count = $this->settings->archiveDone($this->project, $user);
 
-        $reply->toast->success(\sprintf('%d %s left the board.', $count, 1 === $count ? 'task' : 'tasks'), title: $this->column.' is empty');
+        $reply->toast->success(\sprintf('%d %s left the board.', $count, 1 === $count ? 'task' : 'tasks'), title: $this->column.' is empty', id: 'done-archived');
     }
 
     public function render(): Node

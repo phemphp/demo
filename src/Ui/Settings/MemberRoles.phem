@@ -56,7 +56,7 @@ final class MemberRoles
         }
 
         $this->error = null;
-        $reply->toast->success('Each member has the new role on the next click.', title: 'Roles saved');
+        $reply->toast->success('Each member has the new role on the next click.', title: 'Roles saved', id: 'roles-saved');
     }
 
     public function render(): Node

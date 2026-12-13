@@ -40,7 +40,7 @@ final class GeneralSettings
     {
         $this->settings->change($this->project, $this->draft);
 
-        $reply->toast->success($this->project->isPublic() ? 'Anyone with the link can see the board.' : 'Only the members can see the board.', title: $this->project->getName().' saved');
+        $reply->toast->success($this->project->isPublic() ? 'Anyone with the link can see the board.' : 'Only the members can see the board.', title: $this->project->getName().' saved', id: 'settings-saved');
 
         // The page renders again, so its heading and its title show the new name.
         return new RedirectTo(SettingsPage::class, ['project' => $this->project]);

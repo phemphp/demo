@@ -54,7 +54,7 @@ final class Board
         $this->mover->moveToEnd($task, $column, $this->user);
         $this->load();
 
-        $reply->toast->success(\sprintf('It is in %s now.', $column->getName()), title: $task->getKey().' moved');
+        $reply->toast->success(\sprintf('It is in %s now.', $column->getName()), title: $task->getKey().' moved', id: 'moved-'.$task->getId());
         $this->notifier->tell($task, $this->user, 'moved %s to '.$column->getName());
     }
 

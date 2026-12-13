@@ -347,6 +347,20 @@
     color: var(--color-faded);
 }
 
+/* A toast with an id that shows again updates the toast on the screen. The pulse tells the user
+   that the action ran again. */
+@keyframes toast-pulse {
+    50% {
+        scale: 1.04;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    [data-slot="toast"][data-updated] {
+        animation: toast-pulse 0.28s ease;
+    }
+}
+
 /* The buttons of a toast are app buttons (see the button rules above): Undo in Signal. */
 [data-slot="toast-close"],
 [data-slot="toast-action"] {

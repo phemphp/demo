@@ -80,7 +80,7 @@ final class TaskPage
         #[CurrentUser] User $user,
     ): void {
         if ([] === $files) {
-            $reply->toast->warning('Pick a file first.');
+            $reply->toast->warning('Pick a file first.', id: 'upload');
 
             return;
         }
@@ -92,7 +92,7 @@ final class TaskPage
         $reply->clearFiles();
         $this->attachments = $this->repository->findForTask($this->task);
 
-        $reply->toast->success($this->task->getTitle(), title: 1 === \count($files) ? '1 file added' : \count($files).' files added');
+        $reply->toast->success($this->task->getTitle(), title: 1 === \count($files) ? '1 file added' : \count($files).' files added', id: 'upload');
     }
 
     #[IsGranted(TaskVoter::EDIT, subject: 'task'), Transactional]
