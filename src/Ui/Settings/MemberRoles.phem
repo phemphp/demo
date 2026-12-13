@@ -24,11 +24,6 @@ final class MemberRoles
 
     #[State] public ?string $error = null;
 
-    public function __construct(
-        private readonly ProjectSettings $settings,
-    ) {
-    }
-
     public function mount(): void
     {
         foreach ($this->project->getMemberships() as $membership) {
@@ -38,7 +33,7 @@ final class MemberRoles
     }
 
     #[IsGranted(ProjectVoter::ADMIN, subject: 'project'), Transactional]
-    public function save(Reply $reply): void
+    public function save(Reply $reply, ProjectSettings $settings): void
     {
         $roles = [];
         foreach ($this->members as $member) {
@@ -48,7 +43,7 @@ final class MemberRoles
         }
 
         try {
-            $this->settings->assign($this->project, $roles);
+            $settings->assign($this->project, $roles);
         } catch (\DomainException $e) {
             $this->error = $e->getMessage();
 

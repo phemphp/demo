@@ -23,20 +23,15 @@ final class NewProject
     #[State, Assert\Valid] public ProjectDraft $draft;
     #[State] public Validation $validation;
 
-    public function __construct(
-        private readonly ProjectCreator $creator,
-    ) {
-    }
-
     public function mount(): void
     {
         $this->draft = new ProjectDraft();
     }
 
     #[IsGranted('ROLE_USER'), Transactional, Validated]
-    public function create(Reply $reply, #[CurrentUser] User $user): RedirectTo
+    public function create(Reply $reply, #[CurrentUser] User $user, ProjectCreator $creator): RedirectTo
     {
-        $project = $this->creator->create($this->draft, $user);
+        $project = $creator->create($this->draft, $user);
 
         $reply->toast->success('You are the admin of the project.', title: $project->getName().' created');
 

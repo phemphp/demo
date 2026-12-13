@@ -27,19 +27,14 @@ final class QuickAdd
     /** The id of the column, or '' for the first one. */
     #[State] public string $column = '';
 
-    public function __construct(
-        private readonly TaskCreator $creator,
-    ) {
-    }
-
     /**
      * The title has the rules of the task form. The dialog closes before the server answers, so
      * the error of the title shows in a toast: the component has no Validation for it.
      */
     #[IsGranted(ProjectVoter::EDIT, subject: 'project'), Transactional]
-    public function add(#[MapForm] TaskDraft $draft, Reply $reply, #[CurrentUser] User $user): void
+    public function add(#[MapForm] TaskDraft $draft, Reply $reply, #[CurrentUser] User $user, TaskCreator $creator): void
     {
-        $task = $this->creator->add($this->project, $this->column, $draft->title, $user);
+        $task = $creator->add($this->project, $this->column, $draft->title, $user);
 
         $this->title = '';
         $reply->toast->success($task->getTitle(), title: $task->getKey().' added to '.$task->getColumn()->getName());

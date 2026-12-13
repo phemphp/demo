@@ -33,8 +33,6 @@ final class TaskForm
 
     public function __construct(
         private readonly UserRepository $users,
-        private readonly TaskEditor $editor,
-        private readonly BoardNotifier $notifier,
     ) {
     }
 
@@ -73,10 +71,10 @@ final class TaskForm
      * closes the modal.
      */
     #[IsGranted(TaskVoter::EDIT, subject: 'task'), Transactional, Validated]
-    public function save(Reply $reply, #[CurrentUser] User $user): ?RedirectTo
+    public function save(Reply $reply, #[CurrentUser] User $user, TaskEditor $editor, BoardNotifier $notifier): ?RedirectTo
     {
         try {
-            $this->editor->save($this->task, $this->draft, $user);
+            $editor->save($this->task, $this->draft, $user);
         } catch (\InvalidArgumentException) {
             $this->validation = $this->validation->withError('draft.assignee', 'Pick a member of the project.');
 
@@ -87,7 +85,7 @@ final class TaskForm
         $this->validation = new Validation();
 
         $reply->toast->success($this->task->getTitle(), title: $this->task->getKey().' saved', id: 'saved-'.$this->task->getId());
-        $this->notifier->tell($this->task, $user, 'edited %s');
+        $notifier->tell($this->task, $user, 'edited %s');
 
         return $this->redirectToBoardPage();
     }

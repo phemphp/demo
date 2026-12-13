@@ -25,20 +25,15 @@ final class GeneralSettings
 
     #[State] public Validation $validation;
 
-    public function __construct(
-        private readonly ProjectSettings $settings,
-    ) {
-    }
-
     public function mount(): void
     {
         $this->draft = ProjectSettingsDraft::of($this->project);
     }
 
     #[IsGranted(ProjectVoter::ADMIN, subject: 'project'), Transactional, Validated]
-    public function save(Reply $reply): RedirectTo
+    public function save(Reply $reply, ProjectSettings $settings): RedirectTo
     {
-        $this->settings->change($this->project, $this->draft);
+        $settings->change($this->project, $this->draft);
 
         $reply->toast->success($this->project->isPublic() ? 'Anyone with the link can see the board.' : 'Only the members can see the board.', title: $this->project->getName().' saved', id: 'settings-saved');
 

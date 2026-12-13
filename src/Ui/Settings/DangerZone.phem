@@ -22,11 +22,6 @@ final class DangerZone
 
     public string $column = '';
 
-    public function __construct(
-        private readonly ProjectSettings $settings,
-    ) {
-    }
-
     public function mount(TaskRepository $tasks): void
     {
         $columns = $this->project->getColumns();
@@ -36,9 +31,9 @@ final class DangerZone
     }
 
     #[IsGranted(ProjectVoter::ADMIN, subject: 'project'), Transactional]
-    public function archiveDone(Reply $reply, #[CurrentUser] User $user): void
+    public function archiveDone(Reply $reply, #[CurrentUser] User $user, ProjectSettings $settings): void
     {
-        $count = $this->settings->archiveDone($this->project, $user);
+        $count = $settings->archiveDone($this->project, $user);
 
         $reply->toast->success(\sprintf('%d %s left the board.', $count, 1 === $count ? 'task' : 'tasks'), title: $this->column.' is empty', id: 'done-archived');
     }
