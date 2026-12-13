@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Board;
+namespace App\Board\Dto;
 
 use App\Entity\Project;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;

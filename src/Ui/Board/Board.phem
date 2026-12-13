@@ -2,7 +2,9 @@
 
 namespace App\Ui\Board;
 
-use App\Board\{BoardQuery, BoardView, TaskFilter, TaskMover};
+use App\Board\{BoardQuery, TaskMover};
+use App\Board\Dto\{ArchiveUndo, BoardView, CardDrop, TaskFilter};
+use App\Broadcast\BoardNotifier;
 use App\Entity\{Column, Project, Task, User};
 use App\Security\{ProjectVoter, TaskVoter};
 use Phem\Attribute\{Component, MapDetail, Prop, Transactional};

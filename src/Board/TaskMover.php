@@ -29,7 +29,6 @@ final class TaskMover
         $from = $task->getColumn();
         $task->placeIn($column, \count($this->tasks->findInColumn($column)));
 
-        $this->em->flush();
         $this->renumber($from);
         $this->log->record($task, $by, ActivityType::Moved, ['from' => $from->getName(), 'column' => $column->getName()]);
     }
@@ -49,8 +48,6 @@ final class TaskMover
             $each->placeIn($column, $index);
         }
 
-        $this->em->flush();
-
         if ($from !== $column) {
             $this->renumber($from);
         }
@@ -62,7 +59,6 @@ final class TaskMover
     {
         $task->archive($this->clock->now());
 
-        $this->em->flush();
         $this->renumber($task->getColumn());
         $this->log->record($task, $by, ActivityType::Archived);
     }
@@ -82,16 +78,16 @@ final class TaskMover
         $task->restore();
         $task->placeIn($column, $position);
 
-        $this->em->flush();
         $this->log->record($task, $by, ActivityType::Restored);
     }
 
     private function renumber(Column $column): void
     {
+        // The query reads the database, which has the task that left the column until the flush.
+        $this->em->flush();
+
         foreach ($this->tasks->findInColumn($column) as $position => $task) {
             $task->placeIn($column, $position);
         }
-
-        $this->em->flush();
     }
 }

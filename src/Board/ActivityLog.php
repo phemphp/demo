@@ -24,6 +24,7 @@ final class ActivityLog
         $activity = new Activity($task, $actor, $type, $this->clock->now(), $payload);
 
         $this->em->persist($activity);
+        // The listeners push the activity to a feed, which needs the id of the activity.
         $this->em->flush();
 
         $this->dispatcher->dispatch(new ActivityRecorded($activity));

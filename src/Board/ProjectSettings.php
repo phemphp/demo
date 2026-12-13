@@ -2,14 +2,13 @@
 
 namespace App\Board;
 
+use App\Board\Dto\ProjectSettingsDraft;
 use App\Entity\{Project, Role, User};
 use App\Repository\TaskRepository;
-use Doctrine\ORM\EntityManagerInterface;
 
 final class ProjectSettings
 {
     public function __construct(
-        private readonly EntityManagerInterface $em,
         private readonly TaskRepository $tasks,
         private readonly TaskMover $mover,
     ) {
@@ -19,8 +18,6 @@ final class ProjectSettings
     {
         $project->rename(trim($draft->name));
         $project->setPublic($draft->public);
-
-        $this->em->flush();
     }
 
     /**
@@ -43,8 +40,6 @@ final class ProjectSettings
         foreach ($project->getMemberships() as $membership) {
             $membership->setRole($roles[(int) $membership->getId()] ?? $membership->getRole());
         }
-
-        $this->em->flush();
     }
 
     /**

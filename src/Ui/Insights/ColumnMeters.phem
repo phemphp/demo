@@ -2,7 +2,8 @@
 
 namespace App\Ui\Insights;
 
-use App\Board\{ColumnLoad, ProjectInsights};
+use App\Board\Dto\ColumnLoad;
+use App\Board\ProjectInsights;
 use App\Entity\Project;
 use Phem\Attribute\{Component, Prop};
 use Phem\Node;

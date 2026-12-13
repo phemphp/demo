@@ -2,6 +2,7 @@
 
 namespace App\Board;
 
+use App\Board\Dto\{ColumnLoad, Workload};
 use App\Entity\{Column, Project, Task};
 use App\Repository\TaskRepository;
 use Psr\Clock\ClockInterface;

@@ -2,7 +2,7 @@
 
 namespace App\Ui\Board;
 
-use App\Board\TaskFilter;
+use App\Board\Dto\TaskFilter;
 use App\Entity\{Label, Project, Task};
 use App\Security\ProjectVoter;
 use Phem\Attribute\{Broadcast, Page, Path, State, Url};

@@ -2,7 +2,8 @@
 
 namespace App\Ui\Projects;
 
-use App\Board\{ProjectCreator, ProjectDraft};
+use App\Board\Dto\ProjectDraft;
+use App\Board\ProjectCreator;
 use App\Entity\User;
 use App\Ui\Board\BoardPage;
 use Phem\Attribute\{Component, State, Transactional, Validated};

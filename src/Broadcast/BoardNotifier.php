@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Ui\Board;
+namespace App\Broadcast;
 
 use App\Entity\{Task, User};
+use App\Ui\Board\BoardPage;
 use Phem\Stream\Streams;
 
 /**
@@ -11,8 +12,9 @@ use Phem\Stream\Streams;
  */
 final class BoardNotifier
 {
-    public function __construct(private readonly Streams $streams)
-    {
+    public function __construct(
+        private readonly Streams $streams,
+    ) {
     }
 
     /**

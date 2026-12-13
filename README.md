@@ -57,7 +57,8 @@ Run PHP, Composer and the console in the containers, not on the host.
 | Path | Content |
 | --- | --- |
 | `src/Ui/` | The pages and the components (`.phem` files), one folder for each area |
-| `src/Board/` | The services that change and read the boards |
+| `src/Board/` | The services that change and read the boards, with their data classes in `Dto/` |
+| `src/Broadcast/` | The services that push updates to the open pages |
 | `src/Entity/`, `src/Repository/` | The Doctrine entities and their repositories |
 | `src/Security/` | The voters, the sign-in limiter and the sign-out notice |
 | `src/DataFixtures/AppFixtures.php` | The demo data |

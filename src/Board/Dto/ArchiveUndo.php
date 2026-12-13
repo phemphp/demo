@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Ui\Board;
+namespace App\Board\Dto;
 
 use Symfony\Component\Serializer\Attribute\SerializedPath;
 use Symfony\Component\Validator\Constraints as Assert;

@@ -47,8 +47,11 @@ class Project
     #[ORM\Column]
     private int $lastTaskNumber = 0;
 
-    public function __construct(string $key, string $name, string $description = '')
-    {
+    public function __construct(
+        string $key,
+        string $name,
+        string $description = '',
+    ) {
         $this->key = strtoupper($key);
         $this->name = $name;
         $this->description = $description;

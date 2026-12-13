@@ -2,6 +2,7 @@
 
 namespace App\Board;
 
+use App\Board\Dto\ProjectDraft;
 use App\Entity\{Project, Role, User};
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -28,7 +29,6 @@ final class ProjectCreator
         $project->addMember($by, Role::Admin);
 
         $this->em->persist($project);
-        $this->em->flush();
 
         return $project;
     }

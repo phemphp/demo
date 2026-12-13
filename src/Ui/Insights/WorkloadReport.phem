@@ -2,7 +2,8 @@
 
 namespace App\Ui\Insights;
 
-use App\Board\{ProjectInsights, Workload};
+use App\Board\Dto\Workload;
+use App\Board\ProjectInsights;
 use App\Entity\Project;
 use App\Ui\Task\TaskPage;
 use Phem\Attribute\{Component, Prop};

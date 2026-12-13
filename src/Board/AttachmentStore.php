@@ -36,6 +36,7 @@ final class AttachmentStore
         $file->move($this->directory, $storedName);
 
         $this->em->persist(new Attachment($task, $storedName, $filename, $mimeType, $size, $user));
+        // The handler reads the files of the task again, with a query, before its transaction ends.
         $this->em->flush();
     }
 
@@ -56,6 +57,7 @@ final class AttachmentStore
     public function remove(Attachment $attachment): void
     {
         $this->em->remove($attachment);
+        // The row goes first: when the flush fails, the file stays. The handler also reads the files again.
         $this->em->flush();
 
         $this->filesystem->remove($this->path($attachment));

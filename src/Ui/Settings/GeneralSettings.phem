@@ -2,7 +2,8 @@
 
 namespace App\Ui\Settings;
 
-use App\Board\{ProjectSettings, ProjectSettingsDraft};
+use App\Board\Dto\ProjectSettingsDraft;
+use App\Board\ProjectSettings;
 use App\Entity\Project;
 use App\Security\ProjectVoter;
 use App\Ui\Public\PublicProjectPage;

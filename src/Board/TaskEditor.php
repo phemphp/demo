@@ -2,6 +2,7 @@
 
 namespace App\Board;
 
+use App\Board\Dto\{ChecklistItemDraft, TaskDraft};
 use App\Entity\{ActivityType, Label, Task, User};
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -39,7 +40,6 @@ final class TaskEditor
             $draft->checklist,
         ));
 
-        $this->em->flush();
         $this->log->record($task, $by, ActivityType::Edited);
     }
 }

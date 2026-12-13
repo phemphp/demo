@@ -36,7 +36,6 @@ final class TaskCreator
         $task = new Task($column, trim($title), \count($this->tasks->findInColumn($column)));
 
         $this->em->persist($task);
-        $this->em->flush();
         $this->log->record($task, $by, ActivityType::Created, ['column' => $column->getName()]);
 
         return $task;

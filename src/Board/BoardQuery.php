@@ -2,13 +2,15 @@
 
 namespace App\Board;
 
+use App\Board\Dto\{BoardView, TaskFilter};
 use App\Entity\{Column, Project, Task, User};
 use App\Repository\TaskRepository;
 
 final class BoardQuery
 {
-    public function __construct(private readonly TaskRepository $tasks)
-    {
+    public function __construct(
+        private readonly TaskRepository $tasks,
+    ) {
     }
 
     public function load(Project $project, TaskFilter $filter, User $user): BoardView

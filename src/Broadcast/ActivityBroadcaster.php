@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Ui\Activity;
+namespace App\Broadcast;
 
 use App\Board\ActivityRecorded;
+use App\Ui\Activity\ActivityFeed;
 use Phem\Stream\Streams;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 
