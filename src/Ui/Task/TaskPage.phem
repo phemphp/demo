@@ -7,7 +7,7 @@ use App\Entity\{Attachment, Comment, Project, Task, User};
 use App\Repository\{AttachmentRepository, CommentRepository, TaskRepository};
 use App\Security\{ProjectVoter, TaskVoter};
 use Phem\Attribute\{Broadcast, Component, Header, MapUploadedFile, Page, Path, Transactional};
-use Phem\{Node, Reply, ToastType};
+use Phem\{Node, Reply};
 use Phem\Ui\{Tabs, ToastViewport};
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
@@ -80,7 +80,7 @@ final class TaskPage
         #[CurrentUser] User $user,
     ): void {
         if ([] === $files) {
-            $reply->toast('Pick a file first.', ToastType::Warning);
+            $reply->toast->warning('Pick a file first.');
 
             return;
         }
@@ -92,7 +92,7 @@ final class TaskPage
         $reply->clearFiles();
         $this->attachments = $this->repository->findForTask($this->task);
 
-        $reply->toast($this->task->getTitle(), ToastType::Success, title: 1 === \count($files) ? '1 file added' : \count($files).' files added');
+        $reply->toast->success($this->task->getTitle(), title: 1 === \count($files) ? '1 file added' : \count($files).' files added');
     }
 
     #[IsGranted(TaskVoter::EDIT, subject: 'task'), Transactional]
@@ -101,7 +101,7 @@ final class TaskPage
         $this->store->removeFrom($this->task, $attachment);
         $this->attachments = $this->repository->findForTask($this->task);
 
-        $reply->toast($attachment->getFilename(), title: 'File removed');
+        $reply->toast->show($attachment->getFilename(), title: 'File removed');
     }
 
     public function render(): Node
@@ -111,6 +111,7 @@ final class TaskPage
             'A page that also opens in a modal' => 'pages#open-a-page-in-a-modal',
             'The errors of the form while you type' => 'forms#validate-a-form-while-the-user-types',
             'The warning about unsaved changes' => 'forms#warn-about-unsaved-changes',
+            'The checklist as a list of objects in the draft' => 'components#keep-a-list-of-objects-in-a-draft',
             'The file uploads' => 'forms#accept-file-uploads',
             'The comments as a feed' => 'feeds#show-a-feed',
         ];

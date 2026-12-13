@@ -626,6 +626,7 @@ dialog[data-phem-modal-route]::backdrop {
 }
 
 .task-textarea[aria-invalid="true"],
+[data-slot="input"][aria-invalid="true"],
 [data-slot="field-control"][aria-invalid="true"] {
     border-color: var(--destructive);
 }

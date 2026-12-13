@@ -6,7 +6,7 @@ use App\Board\ProjectSettings;
 use App\Entity\{Project, Role};
 use App\Security\ProjectVoter;
 use Phem\Attribute\{Component, Prop, State, Transactional};
-use Phem\{Node, Reply, ToastType};
+use Phem\{Node, Reply};
 use Phem\Ui\{Button, Fieldset, Radio, RadioGroup};
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
@@ -56,7 +56,7 @@ final class MemberRoles
         }
 
         $this->error = null;
-        $reply->toast('Each member has the new role on the next click.', ToastType::Success, title: 'Roles saved');
+        $reply->toast->success('Each member has the new role on the next click.', title: 'Roles saved');
     }
 
     public function render(): Node

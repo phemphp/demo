@@ -124,6 +124,23 @@ final class AppFixtures extends Fixture
         ],
     ];
 
+    /**
+     * The checklists of some tasks, by title: the text of each item, and whether it is done.
+     *
+     * @var array<string, list<array{string, bool}>>
+     */
+    private const CHECKLISTS = [
+        'Task page in a modal' => [
+            ['Open the task from a card', true],
+            ['Keep the board under the modal', true],
+            ['Show a bottom sheet on a phone', false],
+        ],
+        'Sandbox of the docs in the browser' => [
+            ['Compile a .phem file in the browser', true],
+            ['Show the errors of phemc', false],
+        ],
+    ];
+
     public function __construct(private readonly UserPasswordHasherInterface $hasher)
     {
     }
@@ -188,6 +205,10 @@ final class AppFixtures extends Fixture
                 $task->assign(null !== $assignee ? $users[$assignee] : null);
                 $task->setPriority($priority);
                 $task->setEstimate($estimate);
+                $task->setChecklist(array_map(
+                    static fn (array $item): array => ['text' => $item[0], 'done' => $item[1]],
+                    self::CHECKLISTS[$title] ?? [],
+                ));
 
                 foreach ($labelNames as $name) {
                     $task->addLabel($labels[$name]);

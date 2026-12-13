@@ -7,7 +7,7 @@ use App\Entity\{Column, Project, Task, User};
 use App\Security\{ProjectVoter, TaskVoter};
 use Phem\Attribute\{Component, MapDetail, Prop, Transactional};
 use Phem\Html;
-use Phem\{Node, Reply, ToastType};
+use Phem\{Node, Reply};
 use Phem\Ui\ToastViewport;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
@@ -54,7 +54,7 @@ final class Board
         $this->mover->moveToEnd($task, $column, $this->user);
         $this->load();
 
-        $reply->toast(\sprintf('It is in %s now.', $column->getName()), ToastType::Success, title: $task->getKey().' moved');
+        $reply->toast->success(\sprintf('It is in %s now.', $column->getName()), title: $task->getKey().' moved');
         $this->notifier->tell($task, $this->user, 'moved %s to '.$column->getName());
     }
 
@@ -85,7 +85,7 @@ final class Board
         $this->mover->archive($task, $this->user);
         $this->load();
 
-        $reply->toast($task->getTitle(), title: $task->getKey().' archived', id: 'archive-'.$task->getId(), action: 'Undo', data: ['task' => $task->getId()]);
+        $reply->toast->show($task->getTitle(), title: $task->getKey().' archived', id: 'archive-'.$task->getId(), action: 'Undo', data: ['task' => $task->getId()]);
         $this->notifier->tell($task, $this->user, 'archived %s');
     }
 
@@ -105,7 +105,7 @@ final class Board
         $this->mover->restore($task, $this->user);
         $this->load();
 
-        $reply->toast($task->getTitle(), ToastType::Success, title: $task->getKey().' is back');
+        $reply->toast->success($task->getTitle(), title: $task->getKey().' is back');
         $this->notifier->tell($task, $this->user, 'restored %s');
     }
 

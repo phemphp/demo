@@ -2,13 +2,12 @@
 
 namespace App\Ui\Projects;
 
-use App\Board\ProjectCreator;
-use App\Entity\{Project, User};
+use App\Board\{ProjectCreator, ProjectDraft};
+use App\Entity\User;
 use App\Ui\Board\BoardPage;
 use Phem\Attribute\{Component, State, Transactional, Validated};
-use Phem\{Node, RedirectTo, Reply, ToastType, Validation};
+use Phem\{Node, RedirectTo, Reply, Validation};
 use Phem\Ui\{Button, Dialog, Field};
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -19,20 +18,9 @@ use function Phem\Ui\{DialogClose, DialogPopup, DialogTitle, FieldControl, Field
  * opens it, such as the item of the Projects menu.
  */
 #[Component]
-#[UniqueEntity(fields: ['projectKey' => 'key'], message: 'Another project has this key.', entityClass: Project::class, repositoryMethod: 'findByKeyIgnoringCase')]
 final class NewProject
 {
-    #[State, Assert\NotBlank(message: 'Give the project a name.', normalizer: 'trim')]
-    #[Assert\Length(max: 80, maxMessage: 'Keep the name under {{ limit }} characters.')]
-    public string $name = '';
-
-    #[State, Assert\NotBlank(message: 'Give the project a key.', normalizer: 'trim')]
-    #[Assert\Regex(pattern: '/^[A-Za-z][A-Za-z0-9]{1,9}$/', message: 'Use 2 to 10 letters and digits, with a letter first.', normalizer: 'trim')]
-    public string $projectKey = '';
-
-    #[State, Assert\Length(max: 500, maxMessage: 'Keep the description under {{ limit }} characters.')]
-    public string $description = '';
-
+    #[State, Assert\Valid] public ProjectDraft $draft;
     #[State] public Validation $validation;
 
     public function __construct(
@@ -40,12 +28,17 @@ final class NewProject
     ) {
     }
 
+    public function mount(): void
+    {
+        $this->draft = new ProjectDraft();
+    }
+
     #[IsGranted('ROLE_USER'), Transactional, Validated]
     public function create(Reply $reply, #[CurrentUser] User $user): RedirectTo
     {
-        $project = $this->creator->create($this->projectKey, $this->name, $this->description, $user);
+        $project = $this->creator->create($this->draft, $user);
 
-        $reply->toast('You are the admin of the project.', ToastType::Success, title: $project->getName().' created');
+        $reply->toast->success('You are the admin of the project.', title: $project->getName().' created');
 
         return new RedirectTo(BoardPage::class, ['project' => $project]);
     }
@@ -59,19 +52,19 @@ final class NewProject
                         <DialogTitle className="m-0 font-display text-2xl uppercase">New project</DialogTitle>
                         <Field id="new-project-name" className="max-w-none">
                             <FieldLabel>Name</FieldLabel>
-                            <FieldControl phem:bind={{ name }} maxlength="80" autofocus autocomplete="off" />
-                            <p phem:error={{ name }} className="task-error" />
+                            <FieldControl phem:bind={{ draft.name }} maxlength="80" autofocus autocomplete="off" />
+                            <p phem:error={{ draft.name }} className="task-error" />
                         </Field>
                         <Field id="new-project-key" className="max-w-none">
                             <FieldLabel>Key</FieldLabel>
-                            <FieldControl phem:bind={{ projectKey }} maxlength="10" autocomplete="off" className="uppercase" />
+                            <FieldControl phem:bind={{ draft.key }} maxlength="10" autocomplete="off" className="uppercase" />
                             <FieldDescription>The start of the key of each task: APP gives APP-1.</FieldDescription>
-                            <p phem:error={{ projectKey }} className="task-error" />
+                            <p phem:error={{ draft.key }} className="task-error" />
                         </Field>
                         <Field id="new-project-description" className="max-w-none">
                             <FieldLabel>Description</FieldLabel>
-                            <FieldControl phem:bind={{ description }} maxlength="500" autocomplete="off" />
-                            <p phem:error={{ description }} className="task-error" />
+                            <FieldControl phem:bind={{ draft.description }} maxlength="500" autocomplete="off" />
+                            <p phem:error={{ draft.description }} className="task-error" />
                         </Field>
                         <div className="flex justify-end gap-3">
                             <DialogClose type="button">Cancel</DialogClose>

@@ -65,7 +65,7 @@ final class ProjectsTest extends E2eTestCase
     {
         $page = $this->visit('/p/PHEM', as: 'ana@example.com');
 
-        $this->openMenu($page, 'Projects');
+        $page->getByRole('menuitem', ['name' => 'Projects'])->click();
         $page->getByRole('menuitem', ['name' => 'All projects'])->click();
 
         expect($page->getByRole('heading', ['name' => 'Projects', 'level' => 1]))->toBeVisible();

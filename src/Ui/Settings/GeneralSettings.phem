@@ -2,12 +2,12 @@
 
 namespace App\Ui\Settings;
 
-use App\Board\ProjectSettings;
+use App\Board\{ProjectSettings, ProjectSettingsDraft};
 use App\Entity\Project;
 use App\Security\ProjectVoter;
 use App\Ui\Public\PublicProjectPage;
 use Phem\Attribute\{Component, Prop, State, Transactional, Validated};
-use Phem\{Node, RedirectTo, Reply, ToastType, Validation};
+use Phem\{Node, RedirectTo, Reply, Validation};
 use Phem\Ui\{Button, Field, Fieldset, SwitchRoot};
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -21,11 +21,7 @@ final class GeneralSettings
 
     #[Prop] public bool $admin = false;
 
-    #[State, Assert\NotBlank(message: 'Give the project a name.', normalizer: 'trim')]
-    #[Assert\Length(max: 80, maxMessage: 'Keep the name under {{ limit }} characters.')]
-    public string $name = '';
-
-    #[State] public bool $public = false;
+    #[State, Assert\Valid] public ProjectSettingsDraft $draft;
 
     #[State] public Validation $validation;
 
@@ -36,16 +32,15 @@ final class GeneralSettings
 
     public function mount(): void
     {
-        $this->name = $this->project->getName();
-        $this->public = $this->project->isPublic();
+        $this->draft = ProjectSettingsDraft::of($this->project);
     }
 
     #[IsGranted(ProjectVoter::ADMIN, subject: 'project'), Transactional, Validated]
     public function save(Reply $reply): RedirectTo
     {
-        $this->settings->change($this->project, $this->name, $this->public);
+        $this->settings->change($this->project, $this->draft);
 
-        $reply->toast($this->project->isPublic() ? 'Anyone with the link can see the board.' : 'Only the members can see the board.', ToastType::Success, title: $this->project->getName().' saved');
+        $reply->toast->success($this->project->isPublic() ? 'Anyone with the link can see the board.' : 'Only the members can see the board.', title: $this->project->getName().' saved');
 
         // The page renders again, so its heading and its title show the new name.
         return new RedirectTo(SettingsPage::class, ['project' => $this->project]);
@@ -59,12 +54,12 @@ final class GeneralSettings
                     <FieldsetLegend className="mb-1 font-display text-2xl uppercase">General</FieldsetLegend>
                     <Field id="project-name" className="max-w-none">
                         <FieldLabel>Name</FieldLabel>
-                        <FieldControl phem:bind={{ name }} maxlength="80" />
-                        <p phem:error={{ name }} className="task-error" />
+                        <FieldControl phem:bind={{ draft.name }} maxlength="80" />
+                        <p phem:error={{ draft.name }} className="task-error" />
                     </Field>
                     <Field id="project-public" className="max-w-none">
                         <FieldLabel className="flex items-center gap-3">
-                            <SwitchRoot phem:bind={{ public }} disabled={{ not admin }}>
+                            <SwitchRoot phem:bind={{ draft.public }} disabled={{ not admin }}>
                                 <SwitchThumb />
                             </SwitchRoot>
                             Public board

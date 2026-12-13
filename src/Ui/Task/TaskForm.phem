@@ -2,18 +2,18 @@
 
 namespace App\Ui\Task;
 
-use App\Board\{TaskDraft, TaskEditor};
+use App\Board\{ChecklistItemDraft, TaskDraft, TaskEditor};
 use App\Entity\{Label, Task, User};
 use App\Repository\UserRepository;
 use App\Security\TaskVoter;
 use App\Ui\Board\{BoardNotifier, BoardPage};
 use Phem\Attribute\{Component, Prop, State, Transactional, Validated};
-use Phem\{Bound, Event, Node, RedirectTo, Reply, ToastType, Validation};
-use Phem\Ui\{Button, Combobox, Field, Slider};
+use Phem\{Bound, Event, Node, RedirectTo, Reply, Validation};
+use Phem\Ui\{Button, Checkbox, Combobox, Field, Slider};
 use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
 use Symfony\Component\Validator\Constraints as Assert;
 
-use function Phem\Ui\{ComboboxActions, ComboboxChip, ComboboxChipRemove, ComboboxChips, ComboboxClear, ComboboxEmpty, ComboboxInput, ComboboxInputGroup, ComboboxItem, ComboboxItemIndicator, ComboboxLabel, ComboboxList, ComboboxPopup, ComboboxStatus, ComboboxTrigger, FieldControl, FieldLabel, NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput, NumberFieldScrubArea, SliderControl, SliderIndicator, SliderLabel, SliderThumb, SliderTrack, SliderValue};
+use function Phem\Ui\{CheckboxIndicator, ComboboxActions, ComboboxChip, ComboboxChipRemove, ComboboxChips, ComboboxClear, ComboboxEmpty, ComboboxInput, ComboboxInputGroup, ComboboxItem, ComboboxItemIndicator, ComboboxLabel, ComboboxList, ComboboxPopup, ComboboxStatus, ComboboxTrigger, FieldControl, FieldLabel, Input, NumberField, NumberFieldDecrement, NumberFieldGroup, NumberFieldIncrement, NumberFieldInput, NumberFieldScrubArea, SliderControl, SliderIndicator, SliderLabel, SliderThumb, SliderTrack, SliderValue, XIcon};
 
 /**
  * The form of a task. Each field is bound to a draft: the server checks it while the user types,
@@ -53,6 +53,21 @@ final class TaskForm
         $this->people = $this->search($this->query);
     }
 
+    public function addItem(): void
+    {
+        $this->draft->checklist[] = new ChecklistItemDraft();
+    }
+
+    /**
+     * Removes an item of the checklist. The errors follow the index of an item, so the items
+     * after the removed item would show its errors: without() drops them.
+     */
+    public function removeItem(int $i): void
+    {
+        array_splice($this->draft->checklist, $i, 1);
+        $this->validation = $this->validation->without('draft.checklist');
+    }
+
     /**
      * Saves the draft and goes back to the board: in the modal, the redirect to the page under it
      * closes the modal.
@@ -71,7 +86,7 @@ final class TaskForm
         $this->draft = TaskDraft::of($this->task);
         $this->validation = new Validation();
 
-        $reply->toast($this->task->getTitle(), ToastType::Success, title: $this->task->getKey().' saved');
+        $reply->toast->success($this->task->getTitle(), title: $this->task->getKey().' saved');
         $this->notifier->tell($this->task, $user, 'edited %s');
 
         return $this->redirectToBoardPage();
@@ -118,6 +133,38 @@ final class TaskForm
                     <PriorityField phem:bind={{ draft.priority }} />
                     <EstimateField phem:bind={{ draft.estimate }} />
                     <LabelsField phem:bind={{ draft.labels }} labels={{ labels }} />
+
+                    {% if canEdit or draft.checklist is not empty %}
+                        <div role="group" aria-labelledby="task-checklist" className="flex flex-col gap-3 md:col-span-2">
+                            <span id="task-checklist" className="task-label">Checklist</span>
+                            {% if draft.checklist is not empty %}
+                                <ul className="m-0 flex list-none flex-col gap-3 p-0">
+                                    {% for i, item in draft.checklist %}
+                                        <li key={{ i }} className="flex flex-col gap-2">
+                                            <div className="flex items-center gap-3">
+                                                <Checkbox phem:bind={{ draft.checklist[i].done }} disabled={{ not canEdit }} aria-label="Item {{ i + 1 }} is done">
+                                                    <CheckboxIndicator />
+                                                </Checkbox>
+                                                <Input phem:bind={{ draft.checklist[i].text }} phem:live phem:debounce={{ 300 }} maxlength="120" aria-label="Item {{ i + 1 }}" placeholder="What is the next step?" className="min-w-0 flex-1" />
+                                                {% if canEdit %}
+                                                    <Button type="button" onClick={{ removeItem(i) }} aria-label="Remove item {{ i + 1 }}" className="size-10 shrink-0 p-0">
+                                                        <XIcon />
+                                                    </Button>
+                                                {% endif %}
+                                            </div>
+                                            <p phem:error={{ draft.checklist[i].text }} className="task-error" />
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                            <p phem:error={{ draft.checklist }} className="task-error" />
+                            {% if canEdit %}
+                                <div>
+                                    <Button type="button" onClick={{ addItem }}>Add an item</Button>
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endif %}
                 </fieldset>
 
                 {% if canEdit %}

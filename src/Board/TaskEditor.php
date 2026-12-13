@@ -34,6 +34,10 @@ final class TaskEditor
         $task->setDueAt($draft->dueAt);
         $task->setPriority($draft->priority);
         $task->setLabels($labels);
+        $task->setChecklist(array_map(
+            static fn (ChecklistItemDraft $item): array => ['text' => trim($item->text), 'done' => $item->done],
+            $draft->checklist,
+        ));
 
         $this->em->flush();
         $this->log->record($task, $by, ActivityType::Edited);

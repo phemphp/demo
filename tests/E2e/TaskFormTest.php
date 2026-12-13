@@ -154,6 +154,43 @@ final class TaskFormTest extends E2eTestCase
         self::assertSame('1', $modal->getByRole('slider', ['name' => 'Priority'])->getAttribute('aria-valuenow'));
     }
 
+    public function testARemovedItemOfTheChecklistTakesItsErrorWithItAndTheOtherItemsAreSaved(): void
+    {
+        // Sam is the admin of WEB. Another test makes Mo a viewer of WEB.
+        $page = $this->visit('/p/WEB', as: 'sam@example.com');
+        $modal = $this->openTask($page, 'Sandbox of the docs in the browser');
+        $checklist = $modal->getByRole('group', ['name' => 'Checklist']);
+        expect($checklist->getByRole('listitem'))->toHaveCount(2);
+        expect($checklist->getByRole('checkbox', ['name' => 'Item 1 is done']))->toBeChecked();
+        expect($checklist->getByRole('checkbox', ['name' => 'Item 2 is done']))->not()->toBeChecked();
+
+        $checklist->getByRole('button', ['name' => 'Add an item'])->click();
+        expect($checklist->getByRole('listitem'))->toHaveCount(3);
+        $checklist->getByRole('textbox', ['name' => 'Item 2'])->fill('');
+
+        // The server checks the items of the draft with no submit.
+        expect($checklist->getByText('Write the item, or remove it.'))->toBeVisible();
+
+        // The third item is empty, and the user did not change it. It moves to the index of the
+        // second item, which had the error.
+        $checklist->getByRole('button', ['name' => 'Remove item 2'])->click();
+
+        expect($checklist->getByRole('listitem'))->toHaveCount(2);
+        expect($checklist->getByRole('textbox', ['name' => 'Item 2']))->toHaveValue('');
+        expect($checklist->getByText('Write the item, or remove it.'))->toHaveCount(0);
+
+        $checklist->getByRole('textbox', ['name' => 'Item 2'])->fill('Share a link to a sandbox');
+        $checklist->getByRole('checkbox', ['name' => 'Item 2 is done'])->click();
+        $modal->getByRole('button', ['name' => 'Save task'])->click();
+        expect($modal)->toHaveCount(0);
+
+        $checklist = $this->openTask($page, 'Sandbox of the docs in the browser')->getByRole('group', ['name' => 'Checklist']);
+        expect($checklist->getByRole('textbox', ['name' => 'Item 1']))->toHaveValue('Compile a .phem file in the browser');
+        expect($checklist->getByRole('textbox', ['name' => 'Item 2']))->toHaveValue('Share a link to a sandbox');
+        expect($checklist->getByRole('checkbox', ['name' => 'Item 2 is done']))->toBeChecked();
+        self::assertSame(2, $checklist->getByRole('listitem')->count());
+    }
+
     /** Opens the task of a card of the board, and gives its modal. */
     private function openTask(PageInterface $page, string $title): LocatorInterface
     {

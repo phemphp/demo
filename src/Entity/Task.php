@@ -49,6 +49,10 @@ class Task
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $dueAt = null;
 
+    /** @var list<array{text: string, done: bool}> */
+    #[ORM\Column]
+    private array $checklist = [];
+
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $archivedAt = null;
 
@@ -201,6 +205,20 @@ class Task
     public function setDueAt(?\DateTimeImmutable $dueAt): void
     {
         $this->dueAt = $dueAt;
+    }
+
+    /** @return list<array{text: string, done: bool}> */
+    public function getChecklist(): array
+    {
+        return $this->checklist;
+    }
+
+    /**
+     * @param list<array{text: string, done: bool}> $checklist
+     */
+    public function setChecklist(array $checklist): void
+    {
+        $this->checklist = $checklist;
     }
 
     public function isArchived(): bool

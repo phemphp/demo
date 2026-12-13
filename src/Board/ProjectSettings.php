@@ -15,10 +15,10 @@ final class ProjectSettings
     ) {
     }
 
-    public function change(Project $project, string $name, bool $public): void
+    public function change(Project $project, ProjectSettingsDraft $draft): void
     {
-        $project->rename(trim($name));
-        $project->setPublic($public);
+        $project->rename(trim($draft->name));
+        $project->setPublic($draft->public);
 
         $this->em->flush();
     }

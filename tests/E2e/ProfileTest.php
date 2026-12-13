@@ -14,7 +14,7 @@ final class ProfileTest extends E2eTestCase
     {
         $page = $this->visit('/projects', as: 'ana@example.com');
 
-        $this->openMenu($page, 'Account of Ana Novak');
+        $page->getByRole('menuitem', ['name' => 'Account of Ana Novak'])->click();
         $page->getByRole('menuitem', ['name' => 'Profile'])->click();
 
         expect($page->getByRole('heading', ['name' => 'Ana Novak', 'level' => 1]))->toBeVisible();

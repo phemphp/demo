@@ -30,6 +30,11 @@ final class TaskDraft
     /** @var list<string> the ids of the labels */
     public array $labels = [];
 
+    /** @var list<ChecklistItemDraft> */
+    #[Assert\Valid]
+    #[Assert\Count(max: 20, maxMessage: 'A checklist has {{ limit }} items at most.')]
+    public array $checklist = [];
+
     public static function of(Task $task): self
     {
         $draft = new self();
@@ -40,6 +45,7 @@ final class TaskDraft
         $draft->dueAt = $task->getDueAt();
         $draft->priority = $task->getPriority();
         $draft->labels = array_map(static fn ($label): string => (string) $label->getId(), $task->getLabels());
+        $draft->checklist = array_map(static fn (array $item): ChecklistItemDraft => ChecklistItemDraft::of($item['text'], $item['done']), $task->getChecklist());
 
         return $draft;
     }

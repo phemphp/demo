@@ -17,9 +17,9 @@ final class ProjectCreator
     /**
      * Creates a project with the default columns. The user is its admin.
      */
-    public function create(string $key, string $name, string $description, User $by): Project
+    public function create(ProjectDraft $draft, User $by): Project
     {
-        $project = new Project(trim($key), trim($name), trim($description));
+        $project = new Project(trim($draft->key), trim($draft->name), trim($draft->description));
 
         foreach (self::COLUMNS as $column) {
             $project->addColumn($column);

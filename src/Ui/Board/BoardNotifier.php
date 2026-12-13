@@ -23,6 +23,6 @@ final class BoardNotifier
         $who = explode(' ', $by->getName())[0];
 
         $this->streams->toPage(BoardPage::class, ['project' => $task->getProject()])
-            ->toast($task->getTitle(), title: $who.' '.\sprintf($action, $task->getKey()));
+            ->toast->show($task->getTitle(), title: $who.' '.\sprintf($action, $task->getKey()));
     }
 }

@@ -7,7 +7,7 @@ use App\Entity\{Project, User};
 use App\Repository\TaskRepository;
 use App\Security\ProjectVoter;
 use Phem\Attribute\{Component, Prop, Transactional};
-use Phem\{Node, Reply, ToastType};
+use Phem\{Node, Reply};
 use Symfony\Component\Security\Http\Attribute\{CurrentUser, IsGranted};
 
 use function App\Ui\Common\ConfirmPopup;
@@ -40,7 +40,7 @@ final class DangerZone
     {
         $count = $this->settings->archiveDone($this->project, $user);
 
-        $reply->toast(\sprintf('%d %s left the board.', $count, 1 === $count ? 'task' : 'tasks'), ToastType::Success, title: $this->column.' is empty');
+        $reply->toast->success(\sprintf('%d %s left the board.', $count, 1 === $count ? 'task' : 'tasks'), title: $this->column.' is empty');
     }
 
     public function render(): Node
