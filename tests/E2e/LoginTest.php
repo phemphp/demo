@@ -86,7 +86,7 @@ final class LoginTest extends E2eTestCase
     {
         $page = $this->visit('/projects', as: 'ana@example.com');
 
-        $page->getByRole('menuitem', ['name' => 'Account of Ana Novak'])->click();
+        $this->openMenu($page, 'Account of Ana Novak');
         expect($page->getByRole('menuitem', ['name' => 'ana@example.com']))->toBeDisabled();
         $page->getByRole('menuitem', ['name' => 'Sign out'])->click();
 

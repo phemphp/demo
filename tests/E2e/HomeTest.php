@@ -42,7 +42,7 @@ final class HomeTest extends E2eTestCase
         expect($page->getByRole('heading', ['name' => 'Projects', 'level' => 1]))->toBeVisible();
         self::assertStringEndsWith('/projects', $page->url());
 
-        $page->getByRole('menuitem', ['name' => 'Help'])->click();
+        $this->openMenu($page, 'Help');
         $page->getByRole('menuitem', ['name' => 'About this demo'])->click();
 
         expect($page->getByRole('heading', ['name' => 'What the demo shows']))->toBeVisible();

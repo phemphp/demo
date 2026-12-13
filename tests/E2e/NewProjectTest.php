@@ -84,7 +84,7 @@ final class NewProjectTest extends E2eTestCase
 
     private function openDialog(PageInterface $page): LocatorInterface
     {
-        $page->getByRole('menuitem', ['name' => 'Projects'])->click();
+        $this->openMenu($page, 'Projects');
         $page->getByRole('menuitem', ['name' => 'New project'])->click();
 
         $dialog = $page->getByRole('dialog', ['name' => 'New project']);

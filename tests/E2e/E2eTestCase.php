@@ -111,6 +111,16 @@ abstract class E2eTestCase extends PlaywrightTestCase
         return $page->locator('dialog[data-phem-modal-route]');
     }
 
+    /**
+     * Opens a menu of the menubar with the keyboard. A click is flaky: when the click comes more
+     * than 100 ms after the pointer, the hover opens the menu first and the click closes it again
+     * (https://github.com/phemphp/phem/issues/41).
+     */
+    protected function openMenu(PageInterface $page, string $trigger): void
+    {
+        $page->getByRole('menuitem', ['name' => $trigger])->press('ArrowDown');
+    }
+
     /** Presses a shortcut key the way a user does, with the focus on the page. */
     protected function shortcut(PageInterface $page, string $key): void
     {
