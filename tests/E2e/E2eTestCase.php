@@ -15,6 +15,7 @@ use Playwright\Page\PageInterface;
 use Playwright\Symfony\Client\PlaywrightKernelClient;
 use Playwright\Symfony\Test\PlaywrightTestCase;
 use Symfony\Component\HttpFoundation\{Request, Response};
+use Symfony\Component\Process\Process;
 
 /**
  * A test in a real browser. visit() opens a page in the first browser, and visitInNewBrowser()
@@ -23,6 +24,9 @@ use Symfony\Component\HttpFoundation\{Request, Response};
  *
  * There is no Mercure hub: BrowserHub keeps the pushes of the app, and deliver() gives them to
  * the pages after a step that can push.
+ *
+ * The kernel of the test gets the requests of a page, not the requests of a service worker:
+ * visitOnServer() opens a page on a server of the app, for a test that needs the worker.
  *
  * When a test fails, each page goes to var/e2e-failures/: a screenshot and the HTML of the DOM.
  */
@@ -52,6 +56,7 @@ abstract class E2eTestCase extends PlaywrightTestCase
     /** @var \WeakMap<PlaywrightKernelClient, true> the clients with the fake EventSource of the hub */
     private \WeakMap $hubbed;
     private ?BrowserHub $hub = null;
+    private ?Process $server = null;
 
     protected function setUp(): void
     {
@@ -70,6 +75,20 @@ abstract class E2eTestCase extends PlaywrightTestCase
     protected function visitInNewBrowser(string $path, ?string $as = null): PageInterface
     {
         return $this->open(static::createPlaywrightClient(), $path, $as);
+    }
+
+    /**
+     * Opens the page in a new browser that sends its requests to a server of the app, with no
+     * sign-in. The server runs in the test environment, at the address that the other tests give
+     * to the kernel, and it stops at the end of the test.
+     */
+    protected function visitOnServer(string $path): PageInterface
+    {
+        $client = static::createPlaywrightClient();
+        $client->setInterceptedHosts([]);
+        $this->server ??= $this->serve($client->getBaseUrl());
+
+        return $this->pages[] = $client->visit($path);
     }
 
     /** Gives the pushes of the app to the pages, and waits until each page rendered them. */
@@ -156,6 +175,10 @@ abstract class E2eTestCase extends PlaywrightTestCase
         $this->hub = null;
 
         parent::tearDown();
+
+        // After the parent closes the pages: a page with a service worker still uses the server.
+        $this->server?->stop();
+        $this->server = null;
     }
 
     private function open(PlaywrightKernelClient $client, string $path, ?string $as): PageInterface
@@ -181,6 +204,25 @@ abstract class E2eTestCase extends PlaywrightTestCase
         }
 
         return $page;
+    }
+
+    private function serve(string $baseUrl): Process
+    {
+        ['host' => $host, 'port' => $port] = parse_url($baseUrl);
+
+        $server = new Process(['frankenphp', 'php-server', '--listen', $host.':'.$port, '--root', 'public'], \dirname(__DIR__, 2), ['APP_ENV' => 'test']);
+        $server->start();
+
+        while (false === $socket = @fsockopen($host, $port)) {
+            if (!$server->isRunning()) {
+                throw new \RuntimeException('The server of the app did not start: '.$server->getErrorOutput());
+            }
+
+            usleep(50_000);
+        }
+        fclose($socket);
+
+        return $server;
     }
 
     private function hub(): BrowserHub

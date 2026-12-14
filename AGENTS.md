@@ -100,6 +100,8 @@ data of `AppFixtures` (`bin/e2e`). Extend `E2eTestCase`:
   `visitInNewBrowser()` opens a second browser, as another user;
 - there is no Mercure hub: after a step that pushes, call `deliver($page, ...)`
   to give the pushes to the pages (`Phem\Test\BrowserHub`);
+- the kernel does not get the requests of a service worker: `visitOnServer($path)`
+  opens the page on a server of the app, for a test that needs the worker;
 - wait with `expect()`, never with a fixed sleep. A failed test saves a
   screenshot and the HTML of each page in `var/e2e-failures/`.
 

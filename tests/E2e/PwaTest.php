@@ -48,6 +48,37 @@ final class PwaTest extends E2eTestCase
         self::assertStringEndsWith('/', $page->url());
     }
 
+    public function testTheOfflinePageShowsWhenTheBrowserIsOffline(): void
+    {
+        $page = $this->visitOnServer('/');
+        // The service worker keeps the offline page when it installs.
+        $page->waitForFunction('() => null !== navigator.serviceWorker.controller');
+
+        $page->context()->setOffline(true);
+        $page->getByRole('link', ['name' => 'Open the demo'])->click();
+
+        expect($page->getByRole('heading', ['name' => 'You are offline']))->toBeVisible();
+        self::assertStringEndsWith('/projects', $page->url());
+
+        // The Reload button loads the page that the user asked for.
+        $page->context()->setOffline(false);
+        $page->getByRole('button', ['name' => 'Reload'])->click();
+
+        expect($page->getByRole('heading', ['name' => 'Sign in']))->toBeVisible();
+    }
+
+    public function testTheHomePageOpensFromItsCopyWhenTheBrowserIsOffline(): void
+    {
+        $page = $this->visitOnServer('/');
+        $page->waitForFunction('() => null !== navigator.serviceWorker.controller');
+
+        $page->context()->setOffline(true);
+        $page->reload();
+
+        expect($page->getByRole('heading', ['name' => 'What the demo shows']))->toBeVisible();
+        self::assertSame(0, $page->getByRole('heading', ['name' => 'You are offline'])->count());
+    }
+
     public function testTheInstallButtonWaitsForTheBrowser(): void
     {
         $page = $this->visit('/projects', as: 'ana@example.com');

@@ -19,18 +19,7 @@ each phem release, require the new version, read the **Breaking** entries of
 - **Drawer:** the task modal on a phone is the `<dialog>` of `phem:modal` as a bottom sheet, not
   a Base UI Drawer.
 
-## 2. Tests
-
-`make test` runs the e2e tests (`tests/E2e/`), the component tests (`tests/Ui/`) and the unit
-tests (`tests/Security/`). The CI (`.github/workflows/ci.yaml`) runs `phemc check` and these
-tests on each pull request and on each push to `main`. These parts remain:
-
-- **Component tests:** `TaskCard` (render and archive) and the `#[Url]` filters of `BoardPage`.
-- **E2e tests:** the offline page when the browser is offline (`PwaTest` loads `/offline`
-  online).
-
-## 3. Open questions
+## 2. Open questions
 
 - **Hosting:** for example `demo.phem.dev`, with a reset of the data each night. The prod image
-  and `etc/docker/compose.prod.yaml` are ready. The server
-  and the job of the reset remain.
+  and `etc/docker/compose.prod.yaml` are ready. The server and the job of the reset remain.
