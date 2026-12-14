@@ -1,5 +1,5 @@
 # The prod services: the app in the prod image, with the Mercure hub and HTTPS, and Postgres.
-# Run them from the project root, with the values of an env file (see "Deploy the app" in README.md):
+# Run them from the project root, with the values of an env file:
 #
 #   docker compose -p phem-demo-prod -f etc/docker/compose.prod.yaml --env-file .env.prod.local up -d --build
 services:

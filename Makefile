@@ -3,7 +3,7 @@
 DC := docker compose
 EXEC := $(DC) exec php
 
-.PHONY: up install down logs sh console composer seed check test
+.PHONY: up start down logs sh console composer seed check test
 
 ## Build the image, install the dependencies and start the services: http://localhost:8000
 up: vendor/autoload.php
@@ -15,7 +15,7 @@ vendor/autoload.php: composer.lock
 	@touch $@
 
 ## Get the demo ready: start the services, create the schema and load the demo data.
-install: up seed
+start: up seed
 
 ## Stop the services.
 down:

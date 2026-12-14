@@ -32,5 +32,5 @@ tests on each pull request and on each push to `main`. These parts remain:
 ## 3. Open questions
 
 - **Hosting:** for example `demo.phem.dev`, with a reset of the data each night. The prod image
-  and `etc/docker/compose.prod.yaml` are ready (see "Deploy the app" in `README.md`). The server
+  and `etc/docker/compose.prod.yaml` are ready. The server
   and the job of the reset remain.
