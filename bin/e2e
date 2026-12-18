@@ -1,9 +1,9 @@
 #!/bin/sh
-# Runs the e2e tests in the e2e container (`make test`): a new test database with the demo data,
-# the compiled .phem files and the CSS, then PHPUnit. The arguments go to PHPUnit, for example
-# `--filter Board`. The tests need no web server and no Mercure hub: the kernel in the PHPUnit
-# process handles the requests of the browser (playwright-symfony), and Phem\Test\BrowserHub
-# gives the pushes to the pages.
+# Runs the e2e tests in a container of the php service (`make test`): a new test database with
+# the demo data, the compiled .phem files and the CSS, then PHPUnit. The arguments go to PHPUnit,
+# for example `--filter Board`. The tests need no web server and no Mercure hub: the kernel in the
+# PHPUnit process handles the requests of the browser (playwright-symfony), and
+# Phem\Test\BrowserHub gives the pushes to the pages.
 set -e
 cd /app
 

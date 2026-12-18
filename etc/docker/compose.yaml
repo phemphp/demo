@@ -1,38 +1,16 @@
-# The dev services. Run them from the project root: .env sets COMPOSE_FILE and COMPOSE_PROJECT_NAME.
-x-app: &app
-  image: phem-demo-dev
-  build: { context: ./frankenphp, target: dev }
-  volumes:
-    - ../..:/app
-  # The image checks Caddy; only the php service runs it.
-  healthcheck:
-    disable: true
-
 services:
-  # The app in FrankenPHP, with the Mercure hub: http://localhost:8000. The entrypoint of the image
-  # (frankenphp/dev-entrypoint.sh) also starts the Tailwind and phemc watchers in this container.
   php:
-    <<: *app
+    image: phem-demo-dev
+    build: ./frankenphp
+    # PHPUnit is the last process of bin/e2e: as PID 1, it would not stop on Ctrl-C.
+    init: true
+    volumes:
+      - ../..:/app
     ports:
       - "${HTTP_PORT:-8000}:80"
     environment:
-      SERVER_NAME: ":80"
-      MERCURE_SUBSCRIBER_JWT_KEY: ${MERCURE_SUBSCRIBER_JWT_KEY:-!ChangeThisMercureSubscriberKey!}
+      # Caddy reads the key of the Mercure hub from the environment, not from .env.
+      MERCURE_SUBSCRIBER_JWT_KEY: ${MERCURE_SUBSCRIBER_JWT_KEY}
+    # The check of the image, more often: `make up` waits for it.
     healthcheck:
-      # The admin endpoint of Caddy: a check that does not run the app.
-      test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://localhost:2019/metrics"]
       interval: 5s
-      timeout: 5s
-      retries: 30
-      start_period: 20s
-
-  # The e2e tests (`make test`): the dev image with Node.js and Chromium. It runs only with
-  # `docker compose run`.
-  e2e:
-    <<: *app
-    image: phem-demo-e2e
-    build: { context: ./frankenphp, target: e2e }
-    profiles: [test]
-    command: ["bin/e2e"]
-    # PHPUnit is the last process of bin/e2e: as PID 1, it would not stop on Ctrl-C.
-    init: true

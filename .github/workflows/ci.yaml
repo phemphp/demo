@@ -21,27 +21,26 @@ jobs:
 
       - uses: docker/setup-buildx-action@v4
 
-      # The e2e service of etc/docker/compose.yaml has this image name, so `docker compose run`
+      # The php service of etc/docker/compose.yaml has this image name, so `docker compose run`
       # uses the image and does not build it again. The cache keeps the build of FrankenPHP and
       # the install of Chromium between the runs.
-      - name: Build the e2e image
+      - name: Build the dev image
         uses: docker/build-push-action@v7
         with:
           context: etc/docker/frankenphp
-          target: e2e
-          tags: phem-demo-e2e
+          tags: phem-demo-dev
           load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Install the dependencies
-        run: docker compose run --rm --no-deps e2e composer install --no-interaction --no-progress
+        run: docker compose run --rm --no-deps php composer install --no-interaction --no-progress
 
       - name: Check the .phem files
-        run: docker compose run --rm --no-deps e2e vendor/bin/phemc check src
+        run: docker compose run --rm --no-deps php vendor/bin/phemc check src
 
       - name: Run the tests
-        run: docker compose run --rm e2e bin/e2e
+        run: docker compose run --rm php bin/e2e
 
       - name: Upload the pages of the failed tests
         if: failure()

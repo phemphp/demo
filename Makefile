@@ -48,7 +48,7 @@ seed:
 check:
 	$(EXEC) vendor/bin/phemc check src
 
-## Run the e2e tests in Chromium (tests/E2e/), in their own container and database.
-## Pass PHPUnit options with ARGS="--filter Board".
+## Run the e2e tests in Chromium (tests/E2e/), in a second container of the php service and in
+## their own database. Pass PHPUnit options with ARGS="--filter Board".
 test:
-	$(DC) run --rm --build e2e bin/e2e $(ARGS)
+	$(DC) run --rm --build php bin/e2e $(ARGS)

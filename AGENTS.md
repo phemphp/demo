@@ -41,9 +41,6 @@ Messenger, Scheduler, RateLimiter, Workflow... Usually there is one, and
   and `phemc watch`, which compiles the `.phem` files again when you save them.
 - The database is a SQLite file: `var/data_dev.db`, and `var/data_test.db` for
   the tests. `make seed` creates the schema and loads the demo data.
-- After a change of a `.php` file, a compiled `.phem` file or the CSS,
-  FrankenPHP updates the open pages (`hot_reload` in
-  `etc/docker/frankenphp/Caddyfile`).
 - Run PHP, Composer and the console in the `php` container, never on the host:
   `make console c="debug:router"`, `make composer c="require foo/bar"`, or
   `docker compose exec php <command>`. The compose files are not in the project
@@ -101,8 +98,9 @@ helpers replace a lot of setup code:
 - `ClockSensitiveTrait::mockTime()` to control the time.
 
 The e2e tests are in `tests/E2e/`: they run in Chromium with Playwright PHP and
-its Symfony bundle, in the `e2e` container and the `var/data_test.db` database,
-with the data of `AppFixtures` (`bin/e2e`). Extend `E2eTestCase`:
+its Symfony bundle, in a second container of the `php` service and the
+`var/data_test.db` database, with the data of `AppFixtures` (`bin/e2e`). Extend
+`E2eTestCase`:
 
 - `visit($path, as: $email)` signs the user in and opens the page;
   `visitInNewBrowser()` opens a second browser, as another user;

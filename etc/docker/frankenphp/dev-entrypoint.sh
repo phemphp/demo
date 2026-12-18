@@ -7,7 +7,6 @@ set -e
 if [ "$1" = 'frankenphp' ]; then
     php bin/console tailwind:build --watch &
 
-    # FrankenPHP reloads the open pages (hot_reload in the Caddyfile), not phemc.
     vendor/bin/phemc watch src --no-hot &
 fi
 
