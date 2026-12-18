@@ -18,7 +18,6 @@
         "symfony/asset": "8.2.*",
         "symfony/asset-mapper": "8.2.*",
         "symfony/console": "8.2.*",
-        "symfony/doctrine-messenger": "8.2.*",
         "symfony/dotenv": "8.2.*",
         "symfony/expression-language": "8.2.*",
         "symfony/flex": "^2",
