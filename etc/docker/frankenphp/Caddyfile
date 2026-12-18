@@ -33,10 +33,12 @@
 	log
 	encode zstd gzip
 
-	# The hub of the #[Broadcast] pages. The issuer name must match phem.mercure.issuer.
+	# The hub of the #[Broadcast] pages. The issuer name must match phem.mercure.issuer. The hot
+	# reload subscribes with no token: its updates are public, and the updates of phem stay private.
 	mercure {
 		name phem
 		transport local
+		anonymous
 		issuer phem {
 			subscriber {
 				jwt {$MERCURE_SUBSCRIBER_JWT_KEY}
@@ -46,5 +48,16 @@
 
 	cache
 	root * /app/public
-	php_server
+
+	# The hot reload of FrankenPHP: after a change of one of these files, the open pages get their
+	# HTML again and morph (the script in Document.phem). A .phem file is not in the list: the
+	# pages reload when phemc has compiled it to var/phem.
+	php_server {
+		hot_reload {
+			watch /app/config/**/*.{php,yaml}
+			watch /app/src/**/*.php
+			watch /app/var/phem/**/*.{php,twig}
+			watch /app/var/tailwind/*.css
+		}
+	}
 }

@@ -1,5 +1,6 @@
-# Everything runs in the containers of etc/docker/compose.yaml: the app (FrankenPHP and the
-# Mercure hub), the phemc and Tailwind watchers, and Postgres. The host needs Docker only.
+# Everything runs in the php container of etc/docker/compose.yaml: the app (FrankenPHP and the
+# Mercure hub), and the phemc and Tailwind watchers. The database is a SQLite file in var/. The
+# host needs Docker only.
 DC := docker compose
 EXEC := $(DC) exec php
 

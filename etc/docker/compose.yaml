@@ -4,23 +4,18 @@ x-app: &app
   build: { context: ./frankenphp, target: dev }
   volumes:
     - ../..:/app
-  environment:
-    DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-!ChangeMe!}@database:5432/${POSTGRES_DB:-app}?serverVersion=${POSTGRES_VERSION:-16}&charset=utf8
-  depends_on:
-    database:
-      condition: service_healthy
   # The image checks Caddy; only the php service runs it.
   healthcheck:
     disable: true
 
 services:
-  # The app in FrankenPHP, with the Mercure hub: http://localhost:8000
+  # The app in FrankenPHP, with the Mercure hub: http://localhost:8000. The entrypoint of the image
+  # (frankenphp/dev-entrypoint.sh) also starts the Tailwind and phemc watchers in this container.
   php:
     <<: *app
     ports:
       - "${HTTP_PORT:-8000}:80"
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-!ChangeMe!}@database:5432/${POSTGRES_DB:-app}?serverVersion=${POSTGRES_VERSION:-16}&charset=utf8
       SERVER_NAME: ":80"
       MERCURE_SUBSCRIBER_JWT_KEY: ${MERCURE_SUBSCRIBER_JWT_KEY:-!ChangeThisMercureSubscriberKey!}
     healthcheck:
@@ -30,17 +25,6 @@ services:
       timeout: 5s
       retries: 30
       start_period: 20s
-
-  # Compiles the .phem files, and compiles them again when you save them.
-  phemc:
-    <<: *app
-    command: ["vendor/bin/phemc", "watch", "src"]
-
-  # Builds the CSS with Tailwind, and builds it again when a source changes.
-  tailwind:
-    <<: *app
-    command: ["php", "bin/console", "tailwind:build", "--watch"]
-    tty: true
 
   # The e2e tests (`make test`): the dev image with Node.js and Chromium. It runs only with
   # `docker compose run`.
@@ -52,27 +36,3 @@ services:
     command: ["bin/e2e"]
     # PHPUnit is the last process of bin/e2e: as PID 1, it would not stop on Ctrl-C.
     init: true
-
-###> doctrine/doctrine-bundle ###
-  database:
-    image: postgres:${POSTGRES_VERSION:-16}-alpine
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-app}
-      # You should definitely change the password in production
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-!ChangeMe!}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-    healthcheck:
-      test: ["CMD", "pg_isready", "-d", "${POSTGRES_DB:-app}", "-U", "${POSTGRES_USER:-app}"]
-      timeout: 5s
-      retries: 5
-      start_period: 60s
-    volumes:
-      - database_data:/var/lib/postgresql/data:rw
-      # You may use a bind-mounted host directory instead, so that it is harder to accidentally remove the volume and lose all your data!
-      # - ./docker/db/data:/var/lib/postgresql/data:rw
-###< doctrine/doctrine-bundle ###
-
-volumes:
-###> doctrine/doctrine-bundle ###
-  database_data:
-###< doctrine/doctrine-bundle ###

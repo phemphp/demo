@@ -1,7 +1,7 @@
-# syntax=docker/dockerfile:1.7
+# syntax=docker/dockerfile:1.29
 # FrankenPHP with the HTTP cache of Caddy (Souin, in cache-handler), for the #[Cache] pages. The
 # official binary has Mercure but no cache module.
-FROM dunglas/frankenphp:1-builder-php8.5 AS frankenphp
+FROM dunglas/frankenphp:1-builder-php8.6 AS frankenphp
 
 COPY --from=caddy:2-builder /usr/bin/xcaddy /usr/bin/xcaddy
 
@@ -19,9 +19,9 @@ RUN CGO_ENABLED=1 \
         --with github.com/dunglas/vulcain/caddy \
         --with github.com/caddyserver/cache-handler
 
-# The base of the dev image and of the prod image: FrankenPHP (PHP 8.5, Caddy, the Mercure hub and
+# The base of the dev image and of the prod image: FrankenPHP (PHP 8.6, Caddy, the Mercure hub and
 # the HTTP cache) with Composer.
-FROM dunglas/frankenphp:1-php8.5 AS base
+FROM dunglas/frankenphp:1-php8.6 AS base
 
 COPY --from=frankenphp /usr/local/bin/frankenphp /usr/local/bin/frankenphp
 
@@ -29,20 +29,35 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends git unzip \
  && rm -rf /var/lib/apt/lists/*
 
-RUN install-php-extensions pdo_pgsql intl opcache apcu zip
+# The PHP 8.6 image has no mbstring.
+RUN install-php-extensions intl opcache zip mbstring
+
+# APCu has no release for PHP 8.6 (https://github.com/krakjoe/apcu/issues/634), and the PHP 8.6
+# image has no pecl, which install-php-extensions needs for APCu. This commit of the main branch
+# of APCu builds with PHP 8.6. After the release of APCu 5.1.29, remove this step and add `apcu`
+# to the line above.
+ARG APCU_COMMIT=5f76aa6322da038885e4eeb2b59f9708a4266206
+RUN mkdir /tmp/apcu \
+ && curl -fsSL "https://codeload.github.com/krakjoe/apcu/tar.gz/${APCU_COMMIT}" | tar xz --strip-components=1 -C /tmp/apcu \
+ && cd /tmp/apcu \
+ && phpize && ./configure && make -j"$(nproc)" && make install \
+ && docker-php-ext-enable apcu \
+ && rm -rf /tmp/apcu
 
 COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 ENV COMPOSER_ALLOW_SUPERUSER=1
 
 # The dev image of the app. The project is mounted at /app, so a change of the code needs no
-# rebuild.
+# rebuild. For the server command, the entrypoint also starts the Tailwind and phemc watchers.
 FROM base AS dev
 
 COPY php.ini $PHP_INI_DIR/conf.d/zz-app.ini
 COPY Caddyfile /etc/frankenphp/Caddyfile
+COPY --chmod=755 dev-entrypoint.sh /usr/local/bin/dev-entrypoint
 
 WORKDIR /app
 
+ENTRYPOINT ["dev-entrypoint"]
 CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
 
 # The image of the e2e tests (`make test`): the dev image with Node.js and the Chromium of
@@ -50,12 +65,12 @@ CMD ["frankenphp", "run", "--config", "/etc/frankenphp/Caddyfile"]
 # image, so the browser and the package always have the same version.
 FROM dev AS e2e
 
-COPY --from=node:22-trixie-slim /usr/local/bin/node /usr/local/bin/node
-COPY --from=node:22-trixie-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
+COPY --from=node:26-trixie-slim /usr/local/bin/node /usr/local/bin/node
+COPY --from=node:26-trixie-slim /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
  && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
 
-ARG PLAYWRIGHT_VERSION=1.65.0
+ARG PLAYWRIGHT_VERSION=1.66.1
 ENV PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     NODE_PATH=/usr/local/lib/node_modules \
     PLAYWRIGHT_PATH=/usr/local/lib/node_modules/playwright \
@@ -64,7 +79,7 @@ RUN npm install --global --no-fund --no-audit playwright@${PLAYWRIGHT_VERSION} \
  && playwright install --with-deps --only-shell chromium \
  && rm -rf /var/lib/apt/lists/*
 
-# The prod image of the app (etc/docker/compose.prod.yaml): the code, the dependencies with no dev
+# The prod image of the app: the code, the dependencies with no dev
 # packages, and the production build of Phem. Its build context is the project root, not this
 # folder as for the other images, because it copies the code.
 FROM base AS prod

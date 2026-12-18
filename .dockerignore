@@ -1,4 +1,4 @@
-# For the prod image, whose build context is the project root (etc/docker/compose.prod.yaml).
+# For the prod image, whose build context is the project root.
 .git
 .github
 .claude

@@ -9,9 +9,8 @@ cd /app
 
 export APP_ENV=test
 
-# Each run starts with the data of AppFixtures, in the database app_test.
-bin/console doctrine:database:drop --force --if-exists --quiet
-bin/console doctrine:database:create --quiet
+# Each run starts with the data of AppFixtures, in the SQLite file of the test environment.
+rm -f var/data_test.db
 bin/console doctrine:schema:create --quiet
 bin/console doctrine:fixtures:load --no-interaction --quiet
 
