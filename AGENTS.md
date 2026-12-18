@@ -153,6 +153,10 @@ the team:
 - Keep the diff to what the task needs: no unrelated renames, reformatting or
   refactoring.
 
+## Git
+
+- Commit on `main`. Never create a branch for a change: this is a demo app.
+
 ## When a package gets in the way
 
 These rules apply to bugs, missing features, slow code paths and APIs that make
